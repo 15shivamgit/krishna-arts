@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gold: #b8860b;
+  --color-gold-dark: #8f6808;
+  --color-gold-light: #f6edd2;
+  --font-sans: "Poppins", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-white text-gray-800 font-sans;
+}

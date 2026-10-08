@@ -1,0 +1,12 @@
+{
+  "brand": "Krishna Arts",
+  "nav": { "home": "Home", "shop": "Shop", "custom": "Custom Order", "about": "About", "contact": "Contact", "cart": "Cart", "login": "Login", "register": "Register" },
+  "footer": { "tagline": "Handmade gold foil paintings from Bihar", "rights": "All rights reserved." },
+  "pages": {
+    "shop": "Shop", "painting": "Painting Detail", "cart": "Cart", "checkout": "Checkout",
+    "custom": "Custom Order", "about": "About Us", "contact": "Contact Us", "login": "Login", "register": "Register", "notFound": "Page not found"
+  },
+  "comingSoon": "This page will be built in a later phase.",
+  "health": { "title": "Server status", "loading": "Checking server...", "ok": "Server and database are running.", "error": "Cannot reach the server." },
+  "language": "हिंदी"
+}

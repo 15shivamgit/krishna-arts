@@ -1,0 +1,277 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  customer
+  admin
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  refunded
+}
+
+enum OrderStatus {
+  placed
+  packed
+  shipped
+  delivered
+  cancelled
+}
+
+enum CustomStatus {
+  requested
+  quoted
+  accepted
+  declined
+  in_progress
+  ready
+  shipped
+  delivered
+  cancelled
+}
+
+enum PaymentKind {
+  full
+  advance
+  balance
+}
+
+enum MediaType {
+  news
+  mela
+  visit
+}
+
+model User {
+  id            Int             @id @default(autoincrement())
+  name          String          @db.VarChar(100)
+  email         String          @unique @db.VarChar(150)
+  phone         String          @db.VarChar(20)
+  passwordHash  String          @map("password_hash") @db.VarChar(100)
+  role          Role            @default(customer)
+  createdAt     DateTime        @default(now()) @map("created_at")
+  addresses     Address[]
+  cartItems     CartItem[]
+  orders        Order[]
+  customRequests CustomRequest[]
+  passwordResets PasswordReset[]
+
+  @@map("users")
+}
+
+model PasswordReset {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  tokenHash String    @map("token_hash") @db.VarChar(100)
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_resets")
+}
+
+model Address {
+  id        Int     @id @default(autoincrement())
+  userId    Int     @map("user_id")
+  fullName  String  @map("full_name") @db.VarChar(100)
+  phone     String  @db.VarChar(20)
+  line1     String  @db.VarChar(200)
+  line2     String? @db.VarChar(200)
+  city      String  @db.VarChar(100)
+  state     String  @db.VarChar(100)
+  pincode   String  @db.VarChar(15)
+  country   String  @default("India") @db.VarChar(100)
+  isDefault Boolean @default(false) @map("is_default")
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  nameEn    String     @map("name_en") @db.VarChar(100)
+  nameHi    String?    @map("name_hi") @db.VarChar(100)
+  slug      String     @unique @db.VarChar(120)
+  paintings Painting[]
+
+  @@map("categories")
+}
+
+model Painting {
+  id            Int             @id @default(autoincrement())
+  slug          String          @unique @db.VarChar(160)
+  titleEn       String          @map("title_en") @db.VarChar(200)
+  titleHi       String?         @map("title_hi") @db.VarChar(200)
+  descriptionEn String?         @map("description_en") @db.Text
+  descriptionHi String?         @map("description_hi") @db.Text
+  categoryId    Int             @map("category_id")
+  price         Decimal         @db.Decimal(10, 2)
+  size          String?         @db.VarChar(50)
+  material      String?         @db.VarChar(100)
+  stock         Int             @default(1)
+  isFeatured    Boolean         @default(false) @map("is_featured")
+  isPublished   Boolean         @default(true) @map("is_published")
+  isSold        Boolean         @default(false) @map("is_sold")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+  category      Category        @relation(fields: [categoryId], references: [id])
+  images        PaintingImage[]
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+
+  @@index([categoryId, isPublished])
+  @@map("paintings")
+}
+
+model PaintingImage {
+  id         Int      @id @default(autoincrement())
+  paintingId Int      @map("painting_id")
+  imageUrl   String   @map("image_url") @db.VarChar(500)
+  sortOrder  Int      @default(0) @map("sort_order")
+  painting   Painting @relation(fields: [paintingId], references: [id], onDelete: Cascade)
+
+  @@index([paintingId])
+  @@map("painting_images")
+}
+
+model CartItem {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  paintingId Int      @map("painting_id")
+  quantity   Int      @default(1)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  painting   Painting @relation(fields: [paintingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, paintingId])
+  @@index([paintingId])
+  @@map("cart_items")
+}
+
+model Order {
+  id             Int           @id @default(autoincrement())
+  orderNumber    String        @unique @map("order_number") @db.VarChar(30)
+  userId         Int           @map("user_id")
+  addressSnapshot Json         @map("address_snapshot")
+  subtotal       Decimal       @db.Decimal(10, 2)
+  shippingCharge Decimal       @map("shipping_charge") @db.Decimal(10, 2)
+  total          Decimal       @db.Decimal(10, 2)
+  shippingZone   String        @map("shipping_zone") @db.VarChar(30)
+  paymentStatus  PaymentStatus @default(pending) @map("payment_status")
+  orderStatus    OrderStatus   @default(placed) @map("order_status")
+  courierName    String?       @map("courier_name") @db.VarChar(100)
+  trackingNumber String?       @map("tracking_number") @db.VarChar(100)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  user           User          @relation(fields: [userId], references: [id])
+  items          OrderItem[]
+  payments       Payment[]
+
+  @@index([userId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id            Int      @id @default(autoincrement())
+  orderId       Int      @map("order_id")
+  paintingId    Int      @map("painting_id")
+  titleSnapshot String   @map("title_snapshot") @db.VarChar(200)
+  priceSnapshot Decimal  @map("price_snapshot") @db.Decimal(10, 2)
+  quantity      Int      @default(1)
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  painting      Painting @relation(fields: [paintingId], references: [id])
+
+  @@index([orderId])
+  @@index([paintingId])
+  @@map("order_items")
+}
+
+model CustomRequest {
+  id             Int                  @id @default(autoincrement())
+  userId         Int                  @map("user_id")
+  description    String               @db.Text
+  size           String?              @db.VarChar(50)
+  colors         String?              @db.VarChar(200)
+  budget         Decimal?             @db.Decimal(10, 2)
+  neededBy       DateTime?            @map("needed_by") @db.Date
+  status         CustomStatus         @default(requested)
+  quotedPrice    Decimal?             @map("quoted_price") @db.Decimal(10, 2)
+  advancePercent Int?                 @map("advance_percent")
+  estimatedDays  Int?                 @map("estimated_days")
+  adminMessage   String?              @map("admin_message") @db.Text
+  courierName    String?              @map("courier_name") @db.VarChar(100)
+  trackingNumber String?              @map("tracking_number") @db.VarChar(100)
+  createdAt      DateTime             @default(now()) @map("created_at")
+  user           User                 @relation(fields: [userId], references: [id])
+  images         CustomRequestImage[]
+  payments       Payment[]
+
+  @@index([userId])
+  @@map("custom_requests")
+}
+
+model CustomRequestImage {
+  id        Int           @id @default(autoincrement())
+  requestId Int           @map("request_id")
+  imageUrl  String        @map("image_url") @db.VarChar(500)
+  request   CustomRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("custom_request_images")
+}
+
+model Payment {
+  id                Int            @id @default(autoincrement())
+  orderId           Int?           @map("order_id")
+  customRequestId   Int?           @map("custom_request_id")
+  amount            Decimal        @db.Decimal(10, 2)
+  kind              PaymentKind
+  status            PaymentStatus  @default(pending)
+  razorpayOrderId   String?        @map("razorpay_order_id") @db.VarChar(60)
+  razorpayPaymentId String?        @unique @map("razorpay_payment_id") @db.VarChar(60)
+  createdAt         DateTime       @default(now()) @map("created_at")
+  order             Order?         @relation(fields: [orderId], references: [id])
+  customRequest     CustomRequest? @relation(fields: [customRequestId], references: [id])
+
+  @@index([orderId])
+  @@index([customRequestId])
+  @@map("payments")
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String   @db.VarChar(150)
+  phone     String?  @db.VarChar(20)
+  message   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contact_messages")
+}
+
+model MediaItem {
+  id      Int       @id @default(autoincrement())
+  type    MediaType
+  titleEn String    @map("title_en") @db.VarChar(200)
+  titleHi String?   @map("title_hi") @db.VarChar(200)
+  url     String    @db.VarChar(500)
+  date    DateTime? @db.Date
+
+  @@map("media_items")
+}
+
+model Setting {
+  key   String @id @db.VarChar(60)
+  value String @db.Text
+
+  @@map("settings")
+}
