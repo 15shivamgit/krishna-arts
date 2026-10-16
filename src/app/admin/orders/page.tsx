@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { ComingNext } from "@/components/admin/coming-next";
+import { Suspense } from "react";
+import { OrdersList } from "@/components/admin/orders-list";
+import { PageHeader } from "@/components/admin/page-header";
 
 export const metadata: Metadata = { title: "Orders" };
 
 export default function AdminOrdersPage() {
   return (
-    <ComingNext
-      title="Orders"
-      what="Orders to pack and ship, with courier tracking and invoices, come in the next phase."
-    />
+    <>
+      <PageHeader
+        title="Orders"
+        description="Paid orders from the website. Open one to pack, ship or print the invoice."
+      />
+      <Suspense>
+        <OrdersList />
+      </Suspense>
+    </>
   );
 }

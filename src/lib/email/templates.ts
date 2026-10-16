@@ -47,7 +47,7 @@ function renderText(layout: Layout): string {
   ].join("\n");
 }
 
-function build(to: string, subject: string, layout: Layout): EmailMessage {
+export function build(to: string, subject: string, layout: Layout): EmailMessage {
   return { to, subject, html: renderHtml(layout), text: renderText(layout) };
 }
 
@@ -59,7 +59,7 @@ export interface TemplateContext {
 const SECURITY_FOOTER =
   "If you did not do this, reply to this email or contact us on WhatsApp right away.";
 
-function firstName(name: string | null): string {
+export function firstName(name: string | null): string {
   return name?.trim().split(/\s+/)[0] || "there";
 }
 

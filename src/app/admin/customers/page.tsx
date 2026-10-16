@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { ComingNext } from "@/components/admin/coming-next";
+import { Suspense } from "react";
+import { CustomersList } from "@/components/admin/customers-list";
+import { PageHeader } from "@/components/admin/page-header";
 
 export const metadata: Metadata = { title: "Customers" };
 
 export default function AdminCustomersPage() {
   return (
-    <ComingNext
-      title="Customers"
-      what="The customer list, their orders and admin roles come in the next phase."
-    />
+    <>
+      <PageHeader
+        title="Customers"
+        description="Everyone with an account. Open one to see their orders, or to make them an admin."
+      />
+      <Suspense>
+        <CustomersList />
+      </Suspense>
+    </>
   );
 }

@@ -62,9 +62,9 @@ Storefront pages read services directly on the server; these routes serve client
 | Banners | GET, POST /banners; PATCH, DELETE /banners/[id]; POST /banners/reorder |
 | Media | GET, POST /media; PATCH, DELETE /media/[id]; POST /media/reorder |
 | Testimonials | GET, POST /testimonials; PATCH, DELETE /testimonials/[id]; POST /testimonials/reorder |
-| Orders | GET /orders; GET, PATCH /orders/[id] (status, courier, note); POST /orders/[id]/cancel; POST /orders/[id]/mark-refunded; GET /orders/[id]/invoice; GET /orders/[id]/packing-slip; GET /orders/[id]/certificate/[itemId] |
-| Custom requests | GET /custom-requests; GET, PATCH /custom-requests/[id] (status, courier, note); POST /custom-requests/[id]/quote; POST /custom-requests/[id]/cancel |
+| Orders | GET /orders (`search, status, payment, zone, from, to`; no status = all except unpaid); GET, PATCH /orders/[id] (`{ from, to, courierName?, trackingNumber?, note? }`, `{ courierName, trackingNumber }` or `{ note }`); POST /orders/[id]/cancel; POST /orders/[id]/mark-refunded; GET /orders/[id]/invoice; GET /orders/[id]/packing-slip; GET /orders/[id]/certificate/[itemId] |
+| Custom requests | GET /custom-requests; GET, PATCH /custom-requests/[id] (`{ from, to, courierName?, trackingNumber? }` or `{ note }`); POST /custom-requests/[id]/quote `{ quotedPrice, advancePercent, estimatedDays, message? }`; POST /custom-requests/[id]/cancel `{ from, reason }` |
 | Customers | GET /customers; GET, PATCH /customers/[id] (isActive, role) |
 | Messages | GET /messages; PATCH, DELETE /messages/[id] |
-| Settings | GET, PUT /settings (only the keys sent; each validated) |
-| Export | GET /export/[resource]?format=csv\|xlsx\|pdf&<list filters> (orders, paintings, customers, custom-requests) |
+| Settings | GET, PUT /settings (only the keys sent; each validated); GET /settings/sample-certificate (PDF) |
+| Export | GET /export/[resource]?format=csv\|xlsx\|pdf&<list filters> (orders, paintings, customers, custom-requests; up to 10,000 rows) |

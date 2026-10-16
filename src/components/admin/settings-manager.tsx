@@ -643,13 +643,14 @@ export function SettingsManager({
             {tab.fields.map(renderField)}
             {tab.extra === "certificate" ? (
               <div className="space-y-1 border-t border-border pt-4">
-                <Button type="button" variant="outline" disabled>
-                  <FileBadge className="size-4" aria-hidden />
-                  Download sample certificate
+                <Button asChild variant="outline">
+                  <a href="/api/admin/settings/sample-certificate" target="_blank" rel="noopener">
+                    <FileBadge className="size-4" aria-hidden />
+                    Download sample certificate
+                  </a>
                 </Button>
                 <p className="text-xs text-muted-foreground">
-                  Available once certificates are built (next phase). Save your names and signature
-                  now; they will be used automatically.
+                  Uses the saved names and signature. Save this tab first to see your changes.
                 </p>
               </div>
             ) : null}

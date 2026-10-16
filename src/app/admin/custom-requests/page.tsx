@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { ComingNext } from "@/components/admin/coming-next";
+import { Suspense } from "react";
+import { CustomRequestsList } from "@/components/admin/custom-requests-list";
+import { PageHeader } from "@/components/admin/page-header";
 
 export const metadata: Metadata = { title: "Custom requests" };
 
-export default function AdminCustomrequestsPage() {
+export default function AdminCustomRequestsPage() {
   return (
-    <ComingNext
-      title="Custom requests"
-      what="Quotes and progress for custom paintings come in the next phase."
-    />
+    <>
+      <PageHeader
+        title="Custom requests"
+        description="Paintings customers asked you to make. Open one to send a quote or update its progress."
+      />
+      <Suspense>
+        <CustomRequestsList />
+      </Suspense>
+    </>
   );
 }

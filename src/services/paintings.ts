@@ -347,16 +347,26 @@ export async function togglePainting(
   });
 }
 
-/** Soft delete: hidden everywhere, kept for orders and certificates. */
+/**
+ * Soft delete: hidden everywhere, kept for orders and certificates. The slug becomes
+ * "<slug>-deleted-<id>" so the web address can be used by a new painting (03-data-model.md).
+ * Returns the old slug, whose page must be revalidated.
+ */
 export async function deletePainting(id: string): Promise<{ slug: string }> {
   const prisma = getPrisma();
   const current = await prisma.painting.findFirst({ where: { id, deletedAt: null } });
   if (!current) throw new AppError("NOT_FOUND", "This painting does not exist or was deleted.");
-  return prisma.painting.update({
+  const suffix = `-deleted-${id}`;
+  await prisma.painting.update({
     where: { id },
-    data: { deletedAt: new Date(), isPublished: false, isFeatured: false },
-    select: { slug: true },
+    data: {
+      deletedAt: new Date(),
+      isPublished: false,
+      isFeatured: false,
+      slug: `${current.slug.slice(0, 160 - suffix.length)}${suffix}`,
+    },
   });
+  return { slug: current.slug };
 }
 
 export type StockChange =

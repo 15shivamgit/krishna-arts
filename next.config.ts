@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   // Inline the small Tailwind stylesheet so it does not block rendering (14-performance-and-motion.md).
   experimental: { inlineCss: true },
+  // PDFs read the Noto fonts from assets/fonts at runtime; keep them in traced server output.
+  outputFileTracingIncludes: { "/api/**": ["./assets/fonts/**"] },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],

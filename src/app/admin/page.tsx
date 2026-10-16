@@ -11,140 +11,212 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { getPrisma } from "@/lib/prisma";
-import { isSampleValue, OWNER_KEYS } from "@/lib/settings-schema";
-import { readAllSettings } from "@/services/settings";
+import { SalesChart } from "@/components/admin/sales-chart";
+import { CustomStatusBadge, OrderStatusBadge } from "@/components/admin/status-badge";
+import { formatINR } from "@/lib/money";
+import type { CustomStatus, OrderStatus } from "@/lib/order-status";
+import { getDashboard } from "@/services/dashboard";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const LINKS: { href: string; label: string; help: string; icon: LucideIcon }[] = [
-  {
-    href: "/admin/paintings/new",
-    label: "Add a painting",
-    help: "Photos, price and size",
-    icon: Palette,
-  },
-  {
-    href: "/admin/paintings",
-    label: "All paintings",
-    help: "Publish, feature, mark sold",
-    icon: Palette,
-  },
-  {
-    href: "/admin/categories",
-    label: "Categories",
-    help: "Radha Krishna, Peacock ...",
-    icon: FolderTree,
-  },
-  {
-    href: "/admin/banners",
-    label: "Home banners",
-    help: "Big photos on the home page",
-    icon: ImageIcon,
-  },
-  { href: "/admin/media", label: "Media", help: "News, melas, visits", icon: Newspaper },
-  {
-    href: "/admin/testimonials",
-    label: "Testimonials",
-    help: "Words from buyers",
-    icon: MessageSquareQuote,
-  },
-  { href: "/admin/messages", label: "Messages", help: "From the Contact page", icon: Mail },
-  { href: "/admin/settings", label: "Settings", help: "WhatsApp, shipping, texts", icon: Settings },
+const SHORTCUTS: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/admin/paintings/new", label: "Add a painting", icon: Palette },
+  { href: "/admin/categories", label: "Categories", icon: FolderTree },
+  { href: "/admin/banners", label: "Home banners", icon: ImageIcon },
+  { href: "/admin/media", label: "Media", icon: Newspaper },
+  { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+  { href: "/admin/messages", label: "Messages", icon: Mail },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
-const SETTING_LABELS: Partial<Record<(typeof OWNER_KEYS)[number], string>> = {
-  "site.whatsappNumber": "WhatsApp number",
-  "site.phone": "Phone number",
-  "site.email": "Email",
-  "site.supportHours": "Hours",
-  "shipping.bihar": "Shipping charge inside Bihar",
-  "shipping.restOfIndia": "Shipping charge for the rest of India",
-  "shipping.international": "International shipping charge",
-  "home.artistsImageUrl": "Photo of the artists",
-  "certificate.artistNames": "Artist names on the certificate",
-  "certificate.signatureUrl": "Signature for the certificate",
-};
+function Stat({
+  label,
+  value,
+  href,
+  highlight,
+}: {
+  label: string;
+  value: ReactNode;
+  href?: string;
+  highlight?: boolean;
+}) {
+  const body = (
+    <>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p
+        className={`mt-1 font-heading text-2xl tabular-nums md:text-3xl ${highlight ? "text-primary" : "text-secondary"}`}
+      >
+        {value}
+      </p>
+    </>
+  );
+  const className = `block rounded-card border bg-surface p-4 ${highlight ? "border-highlight" : "border-border"}`;
+  return href ? (
+    <Link
+      href={href}
+      className={`${className} transition-[transform,box-shadow] duration-standard ease-smooth hover:-translate-y-0.5 hover:shadow-md`}
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className={className}>{body}</div>
+  );
+}
 
-// The full dashboard (sales, orders, charts) is built in Phase 5. Until then this page gives the
-// owners shortcuts and the list of things still to fill in.
-export default async function AdminHome() {
-  const prisma = getPrisma();
-  const [settings, available, sold, withoutImage, samples] = await Promise.all([
-    readAllSettings(),
-    prisma.painting.count({ where: { deletedAt: null, stock: { gt: 0 } } }),
-    prisma.painting.count({ where: { deletedAt: null, stock: 0 } }),
-    prisma.painting.count({ where: { deletedAt: null, isPublished: true, images: { none: {} } } }),
-    prisma.painting.count({ where: { deletedAt: null, titleEn: { contains: "(Sample)" } } }),
-  ]);
-
-  // Shipping charges are seeded with placeholder amounts, so they always count as "to confirm".
-  const missing = OWNER_KEYS.filter((key) => {
-    const value = settings[key];
-    return value === null || value === "" || isSampleValue(value) || key.startsWith("shipping.");
+function shortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    timeZone: "Asia/Kolkata",
   });
+}
+
+// Numbers are cached for 60 seconds and refreshed at once by any order or content change.
+export default async function AdminDashboard() {
+  const data = await getDashboard();
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Shortcuts and things still to fill in." />
+      <PageHeader title="Dashboard" description="Sales and what needs your attention today." />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        {[
-          { label: "Paintings available", value: available },
-          { label: "Paintings sold", value: sold },
-          { label: "Sample paintings to replace", value: samples },
-        ].map((card) => (
-          <div key={card.label} className="rounded-card border border-border bg-surface p-4">
-            <p className="text-sm text-muted-foreground">{card.label}</p>
-            <p className="mt-1 font-heading text-3xl tabular-nums text-secondary">{card.value}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat
+          label="Orders to pack"
+          value={data.ordersToPack}
+          href="/admin/orders?status=PLACED"
+          highlight={data.ordersToPack > 0}
+        />
+        <Stat
+          label="Requests waiting for a quote"
+          value={data.customWaitingQuote}
+          href="/admin/custom-requests?status=REQUESTED"
+          highlight={data.customWaitingQuote > 0}
+        />
+        <Stat
+          label="Custom paintings to start"
+          value={data.customWaitingWork}
+          href="/admin/custom-requests?status=ACCEPTED"
+          highlight={data.customWaitingWork > 0}
+        />
+        <Stat
+          label="Unread messages"
+          value={data.unreadMessages}
+          href="/admin/messages"
+          highlight={data.unreadMessages > 0}
+        />
+        <Stat label="Sales today" value={formatINR(data.sales.today)} />
+        <Stat label="Sales this month" value={formatINR(data.sales.month)} />
+        <Stat label="Sales all time" value={formatINR(data.sales.allTime)} />
+        <Stat
+          label="Paintings available / sold"
+          value={`${data.paintingsAvailable} / ${data.paintingsSold}`}
+          href="/admin/paintings"
+        />
       </div>
 
-      {missing.length > 0 || withoutImage > 0 ? (
-        <section className="mb-6 rounded-card border border-warning bg-surface p-4 md:p-6">
+      <section className="mt-4 rounded-card border border-border bg-surface p-4 md:p-6">
+        <SalesChart data={data.chart} />
+      </section>
+
+      {data.warnings.length > 0 ? (
+        <section className="mt-4 rounded-card border border-warning bg-surface p-4 md:p-6">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <TriangleAlert className="size-5 text-warning" aria-hidden />
-            To fill in before launch
+            To fix before launch
           </h2>
-          <ul className="mt-3 space-y-2 text-sm">
-            {missing.map((key) => (
-              <li key={key}>
-                <Link href="/admin/settings" className="underline underline-offset-2">
-                  {SETTING_LABELS[key] ?? key}
+          <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+            {data.warnings.map((warning) => (
+              <li key={warning.text}>
+                <Link
+                  href={warning.href}
+                  className="inline-flex min-h-9 items-center underline underline-offset-2"
+                >
+                  {warning.text}
                 </Link>
-                {key.startsWith("shipping.") ? " (placeholder amount, please confirm)" : ""}
               </li>
             ))}
-            {withoutImage > 0 ? (
-              <li>
-                <Link
-                  href="/admin/paintings?published=true"
-                  className="underline underline-offset-2"
-                >
-                  {withoutImage} published painting{withoutImage === 1 ? "" : "s"} without a photo
-                </Link>
-              </li>
-            ) : null}
           </ul>
         </section>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="flex min-h-20 items-center gap-3 rounded-card border border-border bg-surface p-4 transition-[transform,box-shadow] duration-standard ease-smooth hover:-translate-y-0.5 hover:shadow-md"
-          >
-            <link.icon className="size-6 shrink-0 text-secondary" strokeWidth={1.5} aria-hidden />
-            <span>
-              <span className="block font-medium">{link.label}</span>
-              <span className="block text-xs text-muted-foreground">{link.help}</span>
-            </span>
-          </Link>
-        ))}
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <section className="rounded-card border border-border bg-surface p-4 md:p-5">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-secondary">Recent orders</h2>
+            <Link href="/admin/orders" className="text-sm underline underline-offset-2">
+              All orders
+            </Link>
+          </div>
+          {data.recentOrders.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No orders yet.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {data.recentOrders.map((order) => (
+                <li key={order.id}>
+                  <Link
+                    href={`/admin/orders/${order.id}`}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm hover:bg-surface-muted"
+                  >
+                    <span className="font-medium text-secondary">{order.orderNumber}</span>
+                    <span className="min-w-0 flex-1 truncate">{order.customerName}</span>
+                    <span className="tabular-nums">{formatINR(order.total)}</span>
+                    <OrderStatusBadge status={order.status as OrderStatus} />
+                    <span className="w-14 text-right text-xs text-muted-foreground">
+                      {shortDate(order.createdAt)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="rounded-card border border-border bg-surface p-4 md:p-5">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-secondary">Recent custom requests</h2>
+            <Link href="/admin/custom-requests" className="text-sm underline underline-offset-2">
+              All requests
+            </Link>
+          </div>
+          {data.recentCustom.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No custom requests yet.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {data.recentCustom.map((request) => (
+                <li key={request.id}>
+                  <Link
+                    href={`/admin/custom-requests/${request.id}`}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm hover:bg-surface-muted"
+                  >
+                    <span className="font-medium text-secondary">{request.requestNumber}</span>
+                    <span className="min-w-0 flex-1 truncate">{request.customerName}</span>
+                    <CustomStatusBadge status={request.status as CustomStatus} />
+                    <span className="w-14 text-right text-xs text-muted-foreground">
+                      {shortDate(request.createdAt)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4 sm:grid-cols-4">
+            {SHORTCUTS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="flex min-h-11 items-center gap-2 rounded-btn px-2 text-sm hover:bg-surface-muted"
+              >
+                <link.icon
+                  className="size-4 shrink-0 text-secondary"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </>
   );

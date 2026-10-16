@@ -1,0 +1,176 @@
+import { formatINR } from "@/lib/money";
+import { build, firstName, type TemplateContext } from "./templates";
+
+// Customer emails for order and custom-request updates (05-integrations.md, Email). English with
+// the brand name; amounts in rupees; a button back to the customer's account.
+
+export function orderStatusEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    name: string;
+    orderNumber: string;
+    status: "PACKED" | "SHIPPED" | "DELIVERED";
+    courierName?: string | null;
+    trackingNumber?: string | null;
+    accountUrl: string;
+  },
+) {
+  const hi = `Namaste ${firstName(input.name)},`;
+  const content = {
+    PACKED: {
+      subject: `Your order ${input.orderNumber} is packed`,
+      heading: "Your painting is packed",
+      paragraphs: [
+        `${hi} your order ${input.orderNumber} has been carefully packed and will be handed to the courier soon.`,
+      ],
+    },
+    SHIPPED: {
+      subject: `Your order ${input.orderNumber} is on its way`,
+      heading: "Your painting is on its way",
+      paragraphs: [
+        `${hi} your order ${input.orderNumber} has been shipped.`,
+        input.courierName || input.trackingNumber
+          ? `Courier: ${input.courierName ?? "-"}. Tracking number: ${input.trackingNumber ?? "-"}.`
+          : "",
+      ].filter(Boolean),
+    },
+    DELIVERED: {
+      subject: `Your order ${input.orderNumber} was delivered`,
+      heading: "Delivered. We hope you love it!",
+      paragraphs: [
+        `${hi} your order ${input.orderNumber} has been delivered. The certificate of authenticity for your painting is ready in your account.`,
+        "If anything arrived damaged, please tell us within 48 hours with unboxing photos.",
+      ],
+    },
+  }[input.status];
+
+  return build(input.to, content.subject, {
+    siteName: ctx.siteName,
+    heading: content.heading,
+    paragraphs: content.paragraphs,
+    action: { label: "See your order", url: input.accountUrl },
+  });
+}
+
+export function orderCancelledEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    name: string;
+    orderNumber: string;
+    reason: string;
+    paid: boolean;
+    accountUrl: string;
+  },
+) {
+  return build(input.to, `Your order ${input.orderNumber} was cancelled`, {
+    siteName: ctx.siteName,
+    heading: "Your order was cancelled",
+    paragraphs: [
+      `Namaste ${firstName(input.name)}, your order ${input.orderNumber} has been cancelled.`,
+      `Reason: ${input.reason}`,
+      input.paid
+        ? "Your payment will be refunded to the original payment method within 7 working days."
+        : "",
+    ].filter(Boolean),
+    action: { label: "See your orders", url: input.accountUrl },
+  });
+}
+
+export function quoteEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    name: string;
+    requestNumber: string;
+    quotedPrice: number;
+    advance: number;
+    estimatedDays: number;
+    message: string | null;
+    updated: boolean;
+    accountUrl: string;
+  },
+) {
+  return build(
+    input.to,
+    `${input.updated ? "Updated quote" : "Your quote"} for custom painting ${input.requestNumber}`,
+    {
+      siteName: ctx.siteName,
+      heading: input.updated ? "We updated your quote" : "Your custom painting quote is ready",
+      paragraphs: [
+        `Namaste ${firstName(input.name)}, thank you for your request ${input.requestNumber}.`,
+        `Price: ${formatINR(input.quotedPrice)}. Advance to start: ${formatINR(input.advance)}. Time needed: about ${input.estimatedDays} days after the advance.`,
+        input.message ?? "",
+        "Open your account to accept the quote and pay the advance, or to decline it.",
+      ].filter(Boolean),
+      action: { label: "See the quote", url: input.accountUrl },
+    },
+  );
+}
+
+export function customStatusEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    name: string;
+    requestNumber: string;
+    status: "IN_PROGRESS" | "READY" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+    balanceDue: number;
+    courierName?: string | null;
+    trackingNumber?: string | null;
+    reason?: string | null;
+    paid?: boolean;
+    accountUrl: string;
+  },
+) {
+  const hi = `Namaste ${firstName(input.name)},`;
+  const content = {
+    IN_PROGRESS: {
+      subject: `We started your painting ${input.requestNumber}`,
+      heading: "We have started your painting",
+      paragraphs: [`${hi} work on your custom painting ${input.requestNumber} has started.`],
+    },
+    READY: {
+      subject: `Your painting ${input.requestNumber} is ready`,
+      heading: "Your painting is ready",
+      paragraphs: [
+        `${hi} your custom painting ${input.requestNumber} is finished.`,
+        input.balanceDue > 0
+          ? `Please pay the balance of ${formatINR(input.balanceDue)} from your account so we can ship it.`
+          : "We will ship it soon.",
+      ],
+    },
+    SHIPPED: {
+      subject: `Your painting ${input.requestNumber} is on its way`,
+      heading: "Your painting is on its way",
+      paragraphs: [
+        `${hi} your custom painting ${input.requestNumber} has been shipped.`,
+        `Courier: ${input.courierName ?? "-"}. Tracking number: ${input.trackingNumber ?? "-"}.`,
+      ],
+    },
+    DELIVERED: {
+      subject: `Your painting ${input.requestNumber} was delivered`,
+      heading: "Delivered. We hope you love it!",
+      paragraphs: [`${hi} your custom painting ${input.requestNumber} has been delivered.`],
+    },
+    CANCELLED: {
+      subject: `Custom painting ${input.requestNumber} was cancelled`,
+      heading: "Your custom request was cancelled",
+      paragraphs: [
+        `${hi} your custom painting request ${input.requestNumber} has been cancelled.`,
+        input.reason ? `Reason: ${input.reason}` : "",
+        input.paid
+          ? "Any amount you paid will be refunded to the original payment method within 7 working days."
+          : "",
+      ].filter(Boolean),
+    },
+  }[input.status];
+
+  return build(input.to, content.subject, {
+    siteName: ctx.siteName,
+    heading: content.heading,
+    paragraphs: content.paragraphs,
+    action: { label: "See your request", url: input.accountUrl },
+  });
+}
