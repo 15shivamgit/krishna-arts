@@ -16,10 +16,8 @@ Wrapper: (P) publicRoute, (U) userRoute, (A) adminRoute. Lists are cursor pagina
 
 ## Catalog (P)
 Storefront pages read services directly on the server; these routes serve client-side filtering and search.
-- GET /api/paintings?search=&category=&size=&minPrice=&maxPrice=&showSold=&sort=&cursor=
-- GET /api/paintings/[slug]
-- GET /api/categories
-- GET /api/settings/public
+- GET /api/paintings?search=&category=&size=small|medium|large&minPrice=&maxPrice=(rupees)&sold=1&sort=newest|price-asc|price-desc&cursor=&limit=&locale=en|hi (Shop "Load more")
+- Painting detail, categories and settings are read on the server only (no public API needed yet).
 
 ## Cart (cartRoute: user or signed guest cookie, merges on login)
 - GET /api/cart
@@ -49,7 +47,7 @@ Storefront pages read services directly on the server; these routes serve client
 - POST /api/custom-requests/[id]/pay (advance, full or balance -> Razorpay order)
 
 ## Contact (P, rate limited)
-- POST /api/contact
+- POST /api/contact `{ name, email, phone?, message, website? }` (5 per hour per IP; `website` is a honeypot: when filled, nothing is stored)
 
 ## Admin (A, all under /api/admin)
 | Area | Routes |

@@ -10,9 +10,11 @@ export const bodyFont = Poppins({
   display: "swap",
 });
 
+// One weight only: two weights pull the 38 KB variable file (14-performance-and-motion.md).
+// Still preloaded: without it the late swap shifted the Shop page (CLS 0.11 in a Lighthouse run).
 export const headingFont = Playfair_Display({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["600"],
   variable: "--font-heading",
   display: "swap",
 });

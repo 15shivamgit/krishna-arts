@@ -1,0 +1,292 @@
+import { BadgeCheck, MessageCircle, RotateCcw } from "lucide-react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { WhatsAppTopic } from "@/components/layout/whatsapp-button";
+import { PaintingGallery } from "@/components/storefront/painting-gallery";
+import { PaintingGrid } from "@/components/storefront/painting-card";
+import { Section } from "@/components/storefront/section";
+import { ShareButton } from "@/components/storefront/share-button";
+import { buttonVariants } from "@/components/ui/button";
+import { getEnv } from "@/lib/env";
+import { Link } from "@/i18n/navigation";
+import { formatINR } from "@/lib/money";
+import { getSettings } from "@/lib/settings";
+import { whatsappHref } from "@/lib/whatsapp";
+import {
+  getPainting,
+  getRelatedPaintings,
+  publicPaintingSlugs,
+  type Locale,
+} from "@/services/catalog";
+
+type Props = { params: Promise<{ locale: string; slug: string }> };
+
+// Painting pages are prerendered and revalidated by the `painting:{slug}` tag on every admin save.
+export async function generateStaticParams() {
+  const slugs = await publicPaintingSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
+
+function siteUrl(): string {
+  return getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const painting = await getPainting(slug, locale === "hi" ? "hi" : "en");
+  if (!painting) return {};
+  const description =
+    painting.metaDescription ?? painting.description?.slice(0, 160) ?? painting.title;
+  return {
+    title: painting.metaTitle ?? painting.title,
+    description,
+    alternates: {
+      canonical: `${locale === "hi" ? "/hi" : ""}/shop/${slug}`,
+      languages: { en: `/shop/${slug}`, hi: `/hi/shop/${slug}` },
+    },
+    openGraph: {
+      title: painting.title,
+      description,
+      type: "website",
+      images: painting.images[0]
+        ? [{ url: painting.images[0].url, alt: painting.images[0].alt }]
+        : undefined,
+    },
+  };
+}
+
+export default async function PaintingPage({ params }: Props) {
+  const { locale: raw, slug } = await params;
+  setRequestLocale(raw);
+  const locale: Locale = raw === "hi" ? "hi" : "en";
+  const painting = await getPainting(slug, locale);
+  if (!painting) notFound();
+
+  const [t, ts, settings, related] = await Promise.all([
+    getTranslations("painting"),
+    getTranslations("shop"),
+    getSettings(),
+    getRelatedPaintings(painting.categorySlug, painting.slug, locale),
+  ]);
+  const url = `${siteUrl()}${locale === "hi" ? "/hi" : ""}/shop/${painting.slug}`;
+  const message = t("whatsappMessage", { title: painting.title, url });
+  const ask = whatsappHref(settings["site.whatsappNumber"], message);
+  const artists = settings["certificate.artistNames"].replace(/^\[Sample\]\s*/, "");
+
+  const facts: [string, string][] = [
+    [t("size"), `${painting.size}${painting.sizeNote ? ` · ${painting.sizeNote}` : ""}`],
+    [t("material"), painting.material],
+    [t("frame"), painting.isFramed ? t("framed") : t("unframed")],
+    ...(painting.weightGrams
+      ? ([
+          [
+            t("weight"),
+            `${(painting.weightGrams / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 })} kg`,
+          ],
+        ] as [string, string][])
+      : []),
+    ...(artists && !settings["certificate.artistNames"].startsWith("[Sample]")
+      ? ([[t("artists"), artists]] as [string, string][])
+      : []),
+    [t("dispatch"), t("dispatchDays", { days: painting.dispatchDays })],
+  ];
+
+  // Product structured data, so Google can show price and availability.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: painting.title,
+    image: painting.images.map((image) =>
+      image.url.startsWith("/") ? `${siteUrl()}${image.url}` : image.url,
+    ),
+    description: painting.description ?? undefined,
+    category: painting.category,
+    offers: {
+      "@type": "Offer",
+      url,
+      priceCurrency: "INR",
+      price: (painting.price / 100).toFixed(2),
+      availability: painting.sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+    },
+  };
+
+  return (
+    <>
+      <WhatsAppTopic message={message} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+      <div className="container py-6 md:py-10">
+        <nav aria-label={t("breadcrumb")} className="mb-4 text-sm text-muted-foreground">
+          <ol className="flex flex-wrap items-center gap-1">
+            <li>
+              <Link href="/shop" className="hover:underline">
+                {ts("title")}
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li>
+              <Link href={`/shop?category=${painting.categorySlug}`} className="hover:underline">
+                {painting.category}
+              </Link>
+            </li>
+          </ol>
+        </nav>
+
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12 [&>*]:min-w-0">
+          <PaintingGallery
+            images={
+              painting.images.length > 0 ? painting.images : [{ url: "", alt: painting.title }]
+            }
+            sold={painting.sold ? t("sold") : undefined}
+            title={painting.title}
+          />
+
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <h1 className="text-secondary">{painting.title}</h1>
+              <p className="flex flex-wrap items-center gap-3">
+                <span className="font-sans text-3xl font-semibold tabular-nums text-primary">
+                  {formatINR(painting.price)}
+                </span>
+                <span
+                  className={
+                    painting.sold
+                      ? "rounded-full bg-secondary px-3 py-0.5 text-sm font-semibold text-secondary-foreground"
+                      : "rounded-full border border-success px-3 py-0.5 text-sm font-medium text-success"
+                  }
+                >
+                  {painting.sold ? t("sold") : t("available")}
+                </span>
+              </p>
+            </div>
+
+            {painting.sold ? (
+              <div className="space-y-3 rounded-card border border-border bg-surface-muted p-4">
+                <p className="text-sm">{t("soldNote")}</p>
+                <Link
+                  href={`/custom-order?like=${painting.slug}`}
+                  className={buttonVariants({ size: "lg", className: "w-full sm:w-auto" })}
+                >
+                  {t("similar")}
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {/* Add to cart and Buy now arrive with checkout (Phase 7). */}
+                <p className="text-sm text-muted-foreground">{t("buySoon")}</p>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              {ask ? (
+                <a
+                  href={ask}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({
+                    size: "lg",
+                    variant: painting.sold ? "outline" : "primary",
+                    className: "flex-1 sm:flex-none",
+                  })}
+                >
+                  <MessageCircle className="size-5" aria-hidden />
+                  {t("askWhatsApp")}
+                </a>
+              ) : (
+                <Link
+                  href="/contact"
+                  className={buttonVariants({
+                    size: "lg",
+                    variant: "outline",
+                    className: "flex-1 sm:flex-none",
+                  })}
+                >
+                  <MessageCircle className="size-5" aria-hidden />
+                  {t("askWhatsApp")}
+                </Link>
+              )}
+              <ShareButton
+                title={painting.title}
+                labels={{
+                  share: t("share"),
+                  copyLink: t("copyLink"),
+                  copied: t("linkCopied"),
+                  copyFailed: t("copyFailed"),
+                }}
+              />
+            </div>
+
+            <section
+              aria-labelledby="facts"
+              className="rounded-card border border-border bg-surface p-4"
+            >
+              <h2 id="facts" className="mb-3 font-sans text-base font-semibold">
+                {t("details")}
+              </h2>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+                {facts.map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <ul className="space-y-2 text-sm">
+              <li className="flex items-start gap-2">
+                <BadgeCheck
+                  className="mt-0.5 size-5 shrink-0 text-primary"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+                {t("certificate")}
+              </li>
+              <li className="flex items-start gap-2">
+                <RotateCcw
+                  className="mt-0.5 size-5 shrink-0 text-primary"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+                <span>
+                  {t("returns")}{" "}
+                  <Link href="/returns-policy" className="underline underline-offset-2">
+                    {t("returnsLink")}
+                  </Link>
+                </span>
+              </li>
+            </ul>
+
+            {painting.description ? (
+              <section aria-labelledby="about-painting" className="space-y-2">
+                <h2 id="about-painting" className="font-sans text-base font-semibold">
+                  {t("description")}
+                </h2>
+                <div className="space-y-3 leading-relaxed text-foreground/90">
+                  {painting.description.split(/\n{2,}/).map((paragraph, index) => (
+                    <p key={index} className="whitespace-pre-line">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {related.length > 0 ? (
+        <Section
+          title={t("more", { category: painting.category })}
+          link={{ href: `/shop?category=${painting.categorySlug}`, label: ts("title") }}
+          className="pt-4 md:pt-8"
+        >
+          <PaintingGrid paintings={related} soldLabel={ts("sold")} />
+        </Section>
+      ) : null}
+    </>
+  );
+}

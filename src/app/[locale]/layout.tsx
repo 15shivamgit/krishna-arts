@@ -58,7 +58,11 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, site] = await Promise.all([getTranslations("nav"), getSiteInfo(locale)]);
+  const [t, tw, site] = await Promise.all([
+    getTranslations("nav"),
+    getTranslations("whatsapp"),
+    getSiteInfo(locale),
+  ]);
 
   const fonts = [body.variable, heading.variable, locale === "hi" ? devanagari.variable : ""].join(
     " ",
@@ -68,6 +72,10 @@ export default async function LocaleLayout({
     // suppressHydrationWarning: next-themes sets the `dark` class before React hydrates.
     <html lang={locale === "hi" ? "hi-IN" : "en-IN"} className={fonts} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
+        {/* Images fade in once loaded (StoreImage); without JavaScript they must show at once. */}
+        <noscript>
+          <style>{"img{opacity:1!important}"}</style>
+        </noscript>
         {/* Brand look (light) by default; the visitor's choice is remembered in localStorage. */}
         <ThemeProvider
           attribute="class"
@@ -88,7 +96,11 @@ export default async function LocaleLayout({
               {children}
             </main>
             <Footer site={site} />
-            <WhatsAppButton number={site.whatsappNumber} />
+            <WhatsAppButton
+              number={site.whatsappNumber}
+              message={tw("message")}
+              label={tw("label")}
+            />
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

@@ -122,3 +122,14 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - Dashboard chart | A plain SVG bar chart instead of recharts | No chart library in the bundle; the admin stays light.
 - Painting soft delete | The slug becomes `<slug>-deleted-<id>` so the web address can be reused (03-data-model.md; missed in Phase 4) | Spec.
 - Staging deploy postponed | Phase 5 task left open until the domain and hosting are chosen | Owner decision (later).
+
+## 2026-10-17 (Phase 6 build)
+- Public painting rule | One `PUBLIC_PAINTING` filter in `services/catalog.ts`: published, not deleted, category active and not deleted. Sold paintings are hidden from the shop by default ("Show sold paintings" shows them) but keep their page | One place decides what visitors see.
+- Storefront caching | Home, About, policies and painting pages are static and revalidated by tag (5 minute safety). Shop renders per request from cached queries keyed by filters. Painting pages prerender every public slug | 14-performance-and-motion.md.
+- Hero | Up to 3 banners on CSS scroll snap with autoplay (6 s, pauses on touch/hover/focus, off with reduced motion) and a slow zoom on the active picture, instead of a crossfade | Swipe works natively with no library; same as Kratavo.
+- No cart buttons yet | Painting pages show "Ask on WhatsApp" and a note that online ordering opens soon; Add to cart / Buy now arrive with checkout (Phase 7) | No dead buttons.
+- Sample markers | Text starting "[Sample]" from the seed is shown without the marker on the store; the admin still sees it | Owners know what to replace; visitors do not see "[Sample]".
+- WhatsApp message per page | The floating button is a client component; a painting page sets its message ("I am interested in <title> (<link>)") while open | 05-integrations.md.
+- Image fade-in | StoreImage fades in on load (priority images never); a `<noscript>` style keeps images visible without JavaScript | 14-performance-and-motion.md rule: content visible without JavaScript.
+- Heading font | Playfair Display with one weight (600); two weights downloaded a 38 KB variable file | Speed.
+- No loading.tsx under /shop | It would turn a painting 404 into a 200 (as at /[locale]); filters show progress with aria-busy instead | DECISIONS 2026-10-16.

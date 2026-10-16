@@ -68,6 +68,9 @@ const config: Config = {
           "65%": { transform: "translateY(1px)" },
         },
         shimmer: { "100%": { transform: "translateX(100%)" } },
+        // Slow push-in on the active hero picture, and the slide dot filling as a progress bar.
+        "hero-zoom": { from: { transform: "scale(1)" }, to: { transform: "scale(1.06)" } },
+        progress: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
         // Fades out at the end so nothing is left behind once it has crossed.
         "gold-sheen": {
           "0%": { transform: "translateX(-120%) skewX(-20deg)", opacity: "0" },
@@ -81,6 +84,8 @@ const config: Config = {
         "fade-in": "fade-in 200ms cubic-bezier(0.2, 0, 0, 1) both",
         "cart-bounce": "cart-bounce 300ms cubic-bezier(0.2, 0, 0, 1)",
         shimmer: "shimmer 1.6s ease-in-out infinite",
+        "hero-zoom": "hero-zoom 8s ease-out both",
+        progress: "progress linear both",
         "gold-sheen": "gold-sheen 1.2s cubic-bezier(0.2, 0, 0, 1) 300ms both",
       },
     },
