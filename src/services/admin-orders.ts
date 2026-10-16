@@ -251,8 +251,9 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail> {
   };
 }
 
-function accountUrl(): string {
-  return `${templateContext().siteUrl}/account/orders`;
+/** The customer's order page (status emails link straight to it). */
+function accountUrl(orderNumber: string): string {
+  return `${templateContext().siteUrl}/account/orders/${orderNumber}`;
 }
 
 const STATUS_TIME: Partial<Record<OrderStatus, "packedAt" | "shippedAt" | "deliveredAt">> = {
@@ -348,7 +349,7 @@ export async function changeOrderStatus(
         status: input.to,
         courierName: order.courierName,
         trackingNumber: order.trackingNumber,
-        accountUrl: accountUrl(),
+        accountUrl: accountUrl(order.orderNumber),
       }),
     );
   }
@@ -429,7 +430,7 @@ export async function cancelAdminOrder(
       orderNumber: result.orderNumber,
       reason: input.reason,
       paid,
-      accountUrl: accountUrl(),
+      accountUrl: accountUrl(result.orderNumber),
     }),
   );
   return { paid };

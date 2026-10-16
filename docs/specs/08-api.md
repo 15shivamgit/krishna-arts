@@ -33,11 +33,11 @@ Storefront pages read services directly on the server; these routes serve client
 - POST /api/webhooks/razorpay (no session; raw body + signature; idempotent)
 
 ## Orders (U)
-- GET /api/orders
-- GET /api/orders/[orderNumber]
-- POST /api/orders/[orderNumber]/cancel (Phase 7: unpaid orders only; Phase 8: also paid orders before PACKED)
-- GET /api/orders/[orderNumber]/invoice
-- GET /api/orders/[orderNumber]/certificate/[itemId] (after DELIVERED)
+- GET /api/orders (`cursor, limit`; own orders, newest first)
+- GET /api/orders/[orderNumber] (own order only, otherwise 404; timeline without internal notes)
+- POST /api/orders/[orderNumber]/cancel (`{ reason? }`; unpaid orders, or paid orders still PLACED; otherwise 409)
+- GET /api/orders/[orderNumber]/invoice (PDF download)
+- GET /api/orders/[orderNumber]/certificate/[itemId] (PDF download, after DELIVERED; otherwise 409)
 
 ## Custom requests (U)
 - POST /api/uploads/custom-request/sign (signed upload for reference images, max 3)

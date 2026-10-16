@@ -143,3 +143,11 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - Cache after cron | The cancel job runs outside Next.js and cannot clear page caches; a freed painting shows as available again within 5 minutes (cache safety revalidate) | Acceptable; on-demand revalidation from cron is a later improvement.
 - Customer cancel in Phase 7 | POST /api/orders/[orderNumber]/cancel only cancels unpaid orders; paid orders before packing come in Phase 8 | Phase split.
 - Seed | The dev PENDING order now reserves its painting like a real one (stock 0, SALE movement) | Keeps stock = sum of movements under the new rule.
+
+## 2026-10-17 (Phase 8 build)
+- Order access | Every customer order query filters by the signed-in user; another customer's order number returns 404 (never 403) on the page, the API and the documents | Does not reveal that the order exists.
+- Customer timeline | Shows status changes only; same-status entries (admin notes) and "[internal]" notes are hidden; only the cancellation reason is shown as text | 07-pages.md: internal notes hidden.
+- Customer cancel | Allowed while PENDING (unpaid) or PLACED. A paid PLACED order is cancelled with a conditional update, the painting goes back on sale once, an internal "refund in Razorpay, then Mark refunded" note is added and the admin emails get an alert; the customer's page says the refund is on its way. Refunds stay manual | Same rule as admin cancel (Phase 5).
+- Certificate visibility | The certificate number and download appear to the customer only while the order is DELIVERED | 05-integrations.md.
+- Email links | Order status and cancel emails link to `/account/orders/<orderNumber>` | Phase 8 task.
+- Documents download | Customer invoice and certificate are sent as downloads (not opened inline) | Easier on phones.

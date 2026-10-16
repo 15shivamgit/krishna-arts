@@ -35,7 +35,7 @@ export async function sendOrderPlacedEmails(orderId: string): Promise<void> {
       shipping: order.shippingCharge,
       total: order.total,
       address: `${a.fullName}, ${a.line1}, ${a.city}, ${a.state} ${a.pincode}`,
-      accountUrl: `${ctx.siteUrl}/account/orders`,
+      accountUrl: `${ctx.siteUrl}/account/orders/${order.orderNumber}`,
     }),
   );
   for (const to of (await readAllSettings())["notify.adminEmails"]) {
