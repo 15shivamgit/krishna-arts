@@ -1,15 +1,19 @@
-# Phase 5: Orders and Dashboards
+# Phase 5: Admin Panel B (orders, custom requests, customers, dashboard)
 
-**Goal:** Order tracking for customers and management for admin.
+**Goal:** Every admin screen exists and works on seeded orders and custom requests, before checkout is built.
 
-Read first: specs/01-requirements.md, specs/02-architecture.md, specs/03-data-model.md
+Read first: specs/06-admin-module.md (modules 1, 2, 3, 9), specs/03-data-model.md (Orders, Custom orders), specs/05-integrations.md (PDFs, Email)
 
 ## Tasks
-- [ ] Customer dashboard: My Orders, order detail, saved addresses, profile
-- [ ] Admin orders list with status filter
-- [ ] Admin: update status, add courier and tracking number
-- [ ] Email customer on status change
-- [ ] Printable invoice and packing slip
+- [ ] `src/lib/order-status.ts` (forward-only rules) and the same for custom requests
+- [ ] Orders: list, filters, search, detail with timeline; status changes (conditional update), courier + tracking, cancel with stock return, mark refunded, internal notes; status emails
+- [ ] Custom requests: list, detail with images, send/edit quote, status flow, cancel; emails
+- [ ] PDFs: invoice, packing slip, certificate of authenticity (embedded Noto fonts, signature image, certificate number)
+- [ ] Customers: list, detail, deactivate/reactivate, make/remove admin with last-admin guard
+- [ ] Dashboard: cards, 30-day sales chart, recent lists, warnings; 60 s cache
+- [ ] Export (CSV, Excel, PDF) for orders, paintings, customers, custom requests
+- [ ] Tests: status rules, two admins changing one order, cancel returns stock once, last-admin guard
+- [ ] Staging deploy so owners can start entering real data
 
 ## Done when
-All tasks ticked, app runs without errors, owner has tested the phase.
+All admin acceptance criteria in 06-admin-module.md pass; owner has shipped a seeded order and quoted a seeded custom request on a phone; owner has tested.

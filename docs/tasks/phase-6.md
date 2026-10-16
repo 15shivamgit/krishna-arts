@@ -1,15 +1,19 @@
-# Phase 6: Custom Orders
+# Phase 6: Storefront
 
-**Goal:** Customers can request painting made to their taste.
+**Goal:** Customers can browse everything the admin entered, in English and Hindi.
 
-Read first: specs/01-requirements.md, specs/02-architecture.md, specs/03-data-model.md
+Read first: specs/07-pages.md, specs/09-design.md, specs/10-reference-sites.md, specs/02-architecture.md (Caching)
 
 ## Tasks
-- [ ] Custom order form with up to 3 reference images
-- [ ] Customer dashboard: My Custom Requests with status and messages
-- [ ] Admin: view request, send quote, time estimate, advance %
-- [ ] Customer accepts or declines quote
-- [ ] Pay full or advance via Razorpay, update status through to delivery
+- [ ] Catalog services with one "public painting" rule (published, not deleted, active category) and cached reads
+- [ ] Home: hero banners, trust row, featured, categories, meet the artists, as seen in, custom order banner, testimonials
+- [ ] Shop: grid, search, filters (category, price, size bucket, availability), sort, "Load more", filters in URL
+- [ ] Painting detail: gallery with zoom, facts (cm + inches), Sold state, Ask on WhatsApp, share, more from category; real 404 for unknown slugs
+- [ ] About (story + media), Contact (form, rate limited), policy pages from settings
+- [ ] WhatsApp button with prefilled painting name
+- [ ] Loading skeletons, empty and error states
+- [ ] Animations from 14-performance-and-motion.md (reveal, card hover, image fade, hero crossfade, cart bounce)
+- [ ] Performance check: Lighthouse mobile >= 90 and JS budget on Home, Shop, Painting
 
 ## Done when
-All tasks ticked, app runs without errors, owner has tested the phase.
+Pages in 07-pages.md render from admin data at 360px and desktop, in both languages; owner has tested.

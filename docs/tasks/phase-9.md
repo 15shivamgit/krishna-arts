@@ -1,18 +1,16 @@
-# Phase 9: Testing and Launch
+# Phase 9: Custom Orders (customer side)
 
-**Goal:** Safe, tested site live on the internet.
+**Goal:** Customers request a painting, accept a quote and pay advance and balance.
 
-Read first: specs/01-requirements.md, specs/02-architecture.md, specs/03-data-model.md
+Read first: specs/01-requirements.md (Custom order), specs/07-pages.md (Custom order, Account), specs/06-admin-module.md (module 3)
 
 ## Tasks
-- [ ] Test full flows: register, buy, custom order, admin management
-- [ ] Security review: validation, rate limiting, Helmet, CORS, secrets
-- [ ] Test Razorpay failure paths: payment cancelled, double webhook, amount tampering
-- [ ] Switch Razorpay to live keys
-- [ ] Choose hosting and domain, deploy client, server, and MySQL
-- [ ] Set up HTTPS, backups, and error logging
-- [ ] Add a staging deploy early (after Phase 4) so owners can test on a phone
-- [ ] Final owner review and go-live checklist
+- [ ] Custom order page: explainer, form, up to 3 reference images (signed upload), form kept while logging in
+- [ ] My Custom Requests: list, detail with quote, admin message, timeline
+- [ ] Accept or decline (with reason)
+- [ ] Pay advance (or full) and later the balance through Razorpay, using the same `confirmOnlinePayment`; status moves to ACCEPTED when the advance is paid
+- [ ] Emails: request received (admins), quote ready, payment received
+- [ ] Tests: cannot pay twice, cannot ship before fully paid, another customer's request is a 404
 
 ## Done when
-All tasks ticked, app runs without errors, owner has tested the phase.
+End to end on staging: request -> quote in admin -> accept -> pay advance -> READY -> pay balance -> SHIPPED -> DELIVERED; owner has tested.

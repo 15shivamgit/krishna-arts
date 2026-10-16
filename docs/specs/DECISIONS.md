@@ -1,11 +1,12 @@
 # Decisions Log
 
-Format: date | decision | reason
+Format: decision | reason. Newest at the bottom, with the date it was made.
 
+## Initial (before Phase 1)
 - Stack | React + Node.js + MySQL | Chosen by owner.
 - Login required to order | Owner requirement; also needed for dashboard and custom orders.
 - Docs in English | AI tools work best with English instructions.
-- Shipping | Flat rate per zone | Simple for owners to manage.
+- Shipping | Flat rate per zone | Simple for owners to manage. Size/weight-based shipping (option in the requirements PDF) is not built.
 - Courier tracking | Manual entry in v1 | Keeps scope small.
 - ORM | Prisma | Replaces the "Prisma or Sequelize" open choice in architecture; typed, simple migrations.
 - Auth token | JWT in httpOnly, Secure, SameSite cookie | Safer than localStorage against XSS. CORS must allow credentials from CLIENT_URL only.
@@ -15,4 +16,60 @@ Format: date | decision | reason
 - i18n | react-i18next is set up in Phase 1, not Phase 8 | Coding standard forbids hardcoded strings, so retrofitting later would mean rewriting every page.
 - Tax | Owners are not GST-registered; prices are final, invoice shows no GST | Revisit if turnover requires registration.
 - Payments table | Separate `payments` table for orders and custom requests | Advance + balance payments do not fit in one column on orders.
-- Folder name | Repo folder is `Tenjor`; `krishna-arts/` in architecture is the logical name only | Avoids confusion for AI tools.
+- Phases | 9 phases instead of the PDF's 10 | Content pages and polish merged; deployment is part of Phase 9.
+
+## 2026-10-16 (docs review)
+- Folder name | Repo folder is `krishna-arts` (the older `Tenjor` name is gone) | Matches the architecture doc.
+- Validation | Zod (already installed), not Joi | One library only.
+- Schema changes | Use `prisma migrate dev` from Phase 2 onwards, not `db push`. `database/schema.sql` is regenerated from Prisma (`prisma migrate diff`) | Production needs repeatable migrations; one source of truth.
+- No Cash on Delivery | Confirmed by owner. Online payment only | Paintings are unique and costly; COD brings fake orders and returns. In PARKING-LOT.md.
+- Sold as it is | Confirmed by owner. No frame choice; page says framed or unframed | Avoids product variants in cart and orders.
+- Certificate of authenticity | Confirmed by owner. PDF generated per order item, downloadable after Delivered | Builds trust for handmade originals (seen on memeraki.com).
+- Testimonials | Confirmed by owner. Entered by admin, shown on Home | Requirements PDF asks for testimonials; a customer review system stays out of scope.
+- Sizes | Stored as width_cm and height_cm, shown in cm and inches | Needed for the size filter; Indian buyers use both units.
+- Sold paintings stay visible | With a "Sold" badge and a link to order a similar custom painting | Shows the range of work; turns a dead end into a custom order.
+- Custom order replies | One admin_message field, WhatsApp for longer chats | A message thread is more work than v1 needs.
+- Status history | Timestamp columns on orders (paid_at, shipped_at, ...) instead of a history table | Enough for the customer timeline.
+- Multiple admins | Admin can promote a registered user to admin | Owner, brother and sister-in-law all manage the site.
+- Hosting | One VPS with Nginx + PM2 + MySQL is the default proposal | Same origin for cookies, lowest monthly cost. Owners to confirm (OPEN-QUESTIONS.md).
+
+## 2026-10-16 (stack switch, follows the Kratavo project)
+These replace the older entries they name (stack, auth token, bcrypt, guest cart in localStorage, react-i18next, 9 phases, timestamp-only status history, DECIMAL money, random order numbers). Kratavo (`D:\Code\Kratavo`, github.com/15shivamgit/Kratavo) is the reference codebase; see 13-kratavo-reuse.md.
+- Stack | Next.js 15 (App Router) + TypeScript strict, one app for storefront, admin and API. Replaces "React (Vite) + Express" | Confirmed by owner. Kratavo's tested backend and admin code can be reused; one deployable unit. Only Phase 1 existed, so the switch is cheap.
+- Phase 1 redone | The Vite `client/` and Express `server/` folders are replaced by the Next.js app at the repo root and deleted when the new Phase 1 passes | One codebase.
+- Admin before storefront | Confirmed by owner. Full admin panel right after auth (Phases 4–5), storefront after | Owners load real paintings and content early; the storefront is built on real data (same order as Kratavo).
+- Auth | NextAuth v4, credentials only, JWT session cookie with role; `requireAdmin()` re-reads the role from the database on every admin API call; admin sessions end 12 h after login. Replaces "JWT in httpOnly cookie, hand-made" | Kratavo ADR-004, 020, 021.
+- Passwords | argon2 (`@node-rs/argon2`). Replaces bcrypt | Same as Kratavo.
+- Access control in layers | middleware -> `requireUser/requireAdmin` in every route -> `requireAdminPage` in the admin layout. Every admin API is written with `adminRoute()` | Kratavo ADR-022, 024. A forgotten check is impossible.
+- API format | `{ success: true, data, meta? }` and `{ success: false, error: { code, message, fields? } }` with fixed error codes. Replaces `{ success, data, message }` | Forms can show field errors; same helpers as Kratavo.
+- Money | Integer paise in the database (`Int`), formatted at the UI edge. Replaces DECIMAL(10,2) | Kratavo ADR-001; no rounding bugs.
+- IDs and naming | `cuid()` string ids; Prisma models PascalCase, tables snake_case plural via `@@map`, columns camelCase | Kratavo conventions; code copies cleanly.
+- Prisma 7 with MariaDB adapter | Client generated in `src/generated/prisma` | Kratavo ADR-013.
+- Guest cart | Stored in the database, keyed by a signed `cart_token` cookie, merged at login. Replaces "localStorage cart" | Kratavo ADR-034; one cart code path. Login is still required to check out.
+- Sold | No `is_sold` column: a painting is sold when `stock = 0`. "Mark sold" (sold at a mela) sets stock to 0 with a stock movement | One source of truth.
+- Status history | `OrderStatusHistory` and `CustomRequestHistory` tables (who, when, note; notes starting `[internal] ` are admin-only). Replaces "timestamp columns" | Kratavo ADR-043; admins see who changed what.
+- Order numbers | `KA-<YYYY>-<6 digit sequence>` from a counter row; custom requests `KAC-<YYYY>-<4 digits>`. Replaces the random format | Kratavo ADR-038; access never depends on the number being secret.
+- Soft delete | Paintings and categories get `deletedAt`; orders keep their references | Kratavo ADR-008.
+- Settings | Key-value rows; every key, Zod schema and default lives in `src/lib/settings-schema.ts` | Kratavo ADR-011.
+- Images | Signed direct-to-Cloudinary uploads, no SDK, folder `krishna-arts/...`; without keys the uploader falls back to a paste-URL field | Kratavo ADR-026.
+- Email | Resend or Brevo through fetch; console transport in development; `sendEmail` never throws | Kratavo ADR-023.
+- PDFs | pdf-lib for invoice, packing slip, certificate and admin exports. Certificate embeds a Unicode font (Noto Sans + Noto Sans Devanagari) so Hindi names and ₹ print | Kratavo ADR-042 uses built-in fonts, which cannot print Hindi.
+- Admin export | CSV, Excel and PDF of the filtered list for orders, paintings, customers, custom requests | Kratavo ADR-049.
+- Payments | One idempotent `confirmOnlinePayment` behind verify and webhook; webhook events stored by `eventId` | Kratavo ADR-040.
+- i18n | next-intl. English at `/`, Hindi at `/hi/...`. Admin panel is English only in v1 | SEO for both languages; owners read English labels (open question in OPEN-QUESTIONS.md).
+- UI kit | Tailwind + shadcn/ui (Radix) + lucide-react icons, React Hook Form + zodResolver; Zod schemas shared by forms and API | Same as Kratavo.
+- Tests | Vitest (unit + database) and Playwright (smoke); a test asserts every `/api/admin` route returns 401 anonymous and 403 customer | Kratavo ADR-024.
+- Hosting | VPS with PM2 + Nginx (default) or Vercel; both serve one origin now | Next.js needs a Node server, not shared hosting.
+
+## 2026-10-16 (owner answers to OPEN-QUESTIONS)
+- Logo | `docs/logo/Gemini_Generated_Image_wbvjkwwbvjkwwbvj.png` (Tanjore Krishna in a gold frame, maroon lettering) | Owner's choice. It is a wide PNG on a paper background, so Phase 1 makes a cropped transparent version for the header and a simple round icon (frame + Krishna) for the favicon. Admin can replace both in Settings.
+- Everything the owners know goes in Admin > Settings | Contact details, social links, shipping charges per zone, international shipping on/off and countries, customs note, default dispatch days, default advance %, artist names and signature, About story and photos, alert emails: all editable by admins, no code change | Owner request.
+- Settings and content changes show at once | Every admin save revalidates the cache tags it touches, so the storefront shows the new value on the next page load (seconds, no redeploy). The 5 minute revalidate is only a safety net | Owner request ("add karte hi UI update ho jaye").
+- Placeholder content | The seed fills About story, artist story, testimonials and media with clearly marked dummy text (`[Sample]`); admins replace it in Settings/Media | Owner request. Dashboard warns while sample content is still published.
+- Admin language | English only | Owner answer.
+- Email | Both Resend and Brevo supported; `EMAIL_PROVIDER` picks one | Owner answer.
+- Animations | Light CSS animations only: scroll fade-up (Kratavo `reveal.tsx`), hover lift on painting cards, image fade-in, drawer/dialog transitions. No animation library on the storefront. `prefers-reduced-motion` turns them off | Owner wants animation and a fast site; CSS keeps JavaScript small.
+- Page progress bar | Thin gold bar at the top of the window during every page navigation, store and admin (Kratavo `navigation-progress.tsx`) | Owner request.
+- Performance budget | Lighthouse mobile >= 90, LCP < 2.5 s on 4G, CLS < 0.1, INP < 200 ms, first-load JS < 150 KB on Home/Shop/Painting | Owner wants a fast site; details in 14-performance-and-motion.md.
+- Images | All photos on Cloudinary, delivered through `next/image` (AVIF/WebP, right size per screen, blur placeholder) | Owner confirmed Cloudinary.
+- `.env` | Created at the repo root with every variable and comments; owner fills the values | Owner request.

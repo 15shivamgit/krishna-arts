@@ -1,0 +1,69 @@
+# API (Next.js Route Handlers, base path /api)
+
+Format, error codes and wrappers: 12-backend-conventions.md.
+Wrapper: (P) publicRoute, (U) userRoute, (A) adminRoute. Lists are cursor paginated (`?cursor=&limit=`).
+
+## Auth (NextAuth + own routes)
+- /api/auth/[...nextauth] (NextAuth credentials sign in/out)
+- POST /api/auth/register (P, rate limited)
+- POST /api/auth/forgot-password (P, rate limited, always the same answer)
+- POST /api/auth/reset-password (P)
+
+## Account (U)
+- GET, PATCH /api/account/profile
+- POST /api/account/change-password
+- GET, POST /api/addresses; PATCH, DELETE /api/addresses/[id]
+
+## Catalog (P)
+Storefront pages read services directly on the server; these routes serve client-side filtering and search.
+- GET /api/paintings?search=&category=&size=&minPrice=&maxPrice=&showSold=&sort=&cursor=
+- GET /api/paintings/[slug]
+- GET /api/categories
+- GET /api/settings/public
+
+## Cart (cartRoute: user or signed guest cookie, merges on login)
+- GET /api/cart
+- POST /api/cart/items; PATCH, DELETE /api/cart/items/[id]
+- POST /api/cart/merge
+
+## Checkout and payments
+- POST /api/checkout/quote (U): totals for the chosen address
+- POST /api/checkout/place-order (U, rate limited): `{ addressId, expectedTotal, idempotencyKey }` -> order + Razorpay order
+- POST /api/payments/razorpay/verify (U)
+- POST /api/payments/razorpay/failed (U)
+- POST /api/payments/razorpay/retry (U): pay again for a PENDING order (30 min)
+- POST /api/webhooks/razorpay (no session; raw body + signature; idempotent)
+
+## Orders (U)
+- GET /api/orders
+- GET /api/orders/[orderNumber]
+- POST /api/orders/[orderNumber]/cancel (only before PACKED)
+- GET /api/orders/[orderNumber]/invoice
+- GET /api/orders/[orderNumber]/certificate/[itemId] (after DELIVERED)
+
+## Custom requests (U)
+- POST /api/uploads/custom-request/sign (signed upload for reference images, max 3)
+- POST /api/custom-requests
+- GET /api/custom-requests; GET /api/custom-requests/[id]
+- POST /api/custom-requests/[id]/respond `{ accept: boolean, reason? }`
+- POST /api/custom-requests/[id]/pay (advance, full or balance -> Razorpay order)
+
+## Contact (P, rate limited)
+- POST /api/contact
+
+## Admin (A, all under /api/admin)
+| Area | Routes |
+|---|---|
+| Dashboard | GET /dashboard |
+| Uploads | POST /upload/sign, DELETE /upload (server-side Cloudinary delete, folder-restricted) |
+| Paintings | GET, POST /paintings; GET, PATCH, DELETE /paintings/[id]; POST /paintings/[id]/stock (adjust or mark sold) |
+| Categories | GET, POST /categories; PATCH, DELETE /categories/[id]; POST /categories/reorder |
+| Banners | GET, POST /banners; PATCH, DELETE /banners/[id]; POST /banners/reorder |
+| Media | GET, POST /media; PATCH, DELETE /media/[id]; POST /media/reorder |
+| Testimonials | GET, POST /testimonials; PATCH, DELETE /testimonials/[id]; POST /testimonials/reorder |
+| Orders | GET /orders; GET, PATCH /orders/[id] (status, courier, note); POST /orders/[id]/cancel; POST /orders/[id]/mark-refunded; GET /orders/[id]/invoice; GET /orders/[id]/packing-slip; GET /orders/[id]/certificate/[itemId] |
+| Custom requests | GET /custom-requests; GET, PATCH /custom-requests/[id] (status, courier, note); POST /custom-requests/[id]/quote; POST /custom-requests/[id]/cancel |
+| Customers | GET /customers; GET, PATCH /customers/[id] (isActive, role) |
+| Messages | GET /messages; PATCH, DELETE /messages/[id] |
+| Settings | GET, PUT /settings (only the keys sent; each validated) |
+| Export | GET /export/[resource]?format=csv\|xlsx\|pdf&<list filters> (orders, paintings, customers, custom-requests) |
