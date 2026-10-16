@@ -27,6 +27,9 @@ Chosen: `docs/logo/Gemini_Generated_Image_wbvjkwwbvjkwwbvj.png` (Tanjore Krishna
 - `navy` #1e2347 (logo background): used sparingly, e.g. the "Meet the artists" band.
 Gold stays the action colour; maroon is for headings, never for buttons next to gold.
 
+## Dark mode
+Header toggle (moon/sun). Warm near-black background #15110e, cream text #f5ecdc, gold #d4a537 buttons with dark text, soft rose #e8b4a0 for headings instead of maroon. All text pairs >= 7:1. Images and the emblem stay as they are; the full logo gets a cream plate. Default theme is light.
+
 ## Layout
 - Mobile-first, test at 360px. Max content width 1152px (`max-w-6xl`).
 - Tap targets at least 44px. Body text at least 16px.

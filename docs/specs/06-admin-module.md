@@ -115,7 +115,7 @@ Razorpay, Cloudinary and email keys are never stored in settings; the tab shows 
 - Confirm before delete, cancel and role changes; toast after every save; unsaved-changes warning on forms.
 - Every list has loading, empty ("No paintings yet. Add your first painting") and error states.
 - Works at 360px: tables become cards, forms are one column, sticky Save button at the bottom.
-- Light mode only in v1.
+- Light and dark mode, same toggle as the store (Kratavo admin has it too).
 - Gold page progress bar on every navigation; skeletons while lists load (14-performance-and-motion.md).
 
 ## Acceptance criteria

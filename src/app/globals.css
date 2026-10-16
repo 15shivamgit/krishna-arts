@@ -33,7 +33,38 @@
     --brand: #b8860b;
     --maroon: #7a1f2b;
     --navy: #1e2347;
+    /* Behind the full logo: none on cream; a cream plate in dark mode so the maroon lettering reads. */
+    --logo-plate: transparent;
     color-scheme: light;
+  }
+
+  /* Warm dark theme (header toggle). Same token names; every text pair is at least 7:1. */
+  .dark {
+    --background: #15110e;
+    --surface: #1f1914;
+    --surface-muted: #2a221b;
+    --foreground: #f5ecdc;
+    --muted-foreground: #bfae98;
+    --border: #3b3127;
+    --primary: #d4a537;
+    --primary-foreground: #1a130c;
+    --secondary: #e8b4a0;
+    --secondary-foreground: #1a130c;
+    --accent: #e0b44f;
+    --accent-foreground: #1a130c;
+    --highlight: #d4a537;
+    --highlight-foreground: #1a130c;
+    --success: #5cc49a;
+    --warning: #f0b35a;
+    --destructive: #f28b80;
+    --destructive-foreground: #1a130c;
+    --footer: #0f0b09;
+    --footer-foreground: #f5ecdc;
+    --brand: #d4a537;
+    --maroon: #e8b4a0;
+    --navy: #9fa8e0;
+    --logo-plate: #f6efe2;
+    color-scheme: dark;
   }
 
   * {

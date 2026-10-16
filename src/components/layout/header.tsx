@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/components/layout/language-switch";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavLinks } from "@/components/layout/nav-links";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 
@@ -40,6 +41,8 @@ export async function Header() {
 
         <div className="ml-auto flex items-center gap-1 md:ml-2">
           <LanguageSwitch className="hidden sm:inline-flex" />
+          {/* On phones the theme switch lives in the drawer to keep the bar uncrowded. */}
+          <ThemeToggle className="hidden sm:inline-flex" />
           <Link
             href="/account"
             className={iconLink}

@@ -22,6 +22,5 @@
 - Pincode check for delivery time
 - Google sign-in (Kratavo has it; dropped for v1)
 - Hindi labels in the admin panel
-- Dark mode
 - "Create painting from this custom request" in admin
 - Automatic Razorpay refund from the admin Cancel action

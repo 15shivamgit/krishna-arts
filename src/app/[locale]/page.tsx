@@ -41,7 +41,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </Link>
           </div>
         </div>
-        <div className="flex justify-center">
+        {/* Cream plate behind the logo in dark mode so its maroon lettering stays readable. */}
+        <div className="mx-auto rounded-card bg-logo-plate p-0 dark:p-6">
           <Image
             src={siteConfig.logo.full}
             alt=""

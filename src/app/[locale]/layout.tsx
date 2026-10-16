@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
+import { ThemeProvider } from "@/components/layout/theme-provider";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { siteConfig } from "@/config/site";
 import { routing } from "@/i18n/routing";
@@ -81,23 +82,32 @@ export default async function LocaleLayout({
   );
 
   return (
-    <html lang={locale === "hi" ? "hi-IN" : "en-IN"} className={fonts}>
+    // suppressHydrationWarning: next-themes sets the `dark` class before React hydrates.
+    <html lang={locale === "hi" ? "hi-IN" : "en-IN"} className={fonts} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
-        <NextIntlClientProvider>
-          <NavigationProgress />
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-btn focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-          >
-            {t("skipToContent")}
-          </a>
-          <Header />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <WhatsAppButton number={siteConfig.whatsappNumber} />
-        </NextIntlClientProvider>
+        {/* Brand look (light) by default; the visitor's choice is remembered in localStorage. */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          <NextIntlClientProvider>
+            <NavigationProgress />
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-btn focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+            >
+              {t("skipToContent")}
+            </a>
+            <Header />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+            <WhatsAppButton number={siteConfig.whatsappNumber} />
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

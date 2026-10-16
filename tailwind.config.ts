@@ -7,6 +7,7 @@ const token = (name: string) =>
   `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`;
 
 const config: Config = {
+  darkMode: ["class"],
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     container: {
@@ -38,6 +39,7 @@ const config: Config = {
         brand: token("--brand"),
         maroon: token("--maroon"),
         navy: token("--navy"),
+        "logo-plate": token("--logo-plate"),
       },
       // --font-devanagari exists only on Hindi pages; an undefined var() without a fallback would
       // invalidate the whole font-family and drop the page to Times, so each var has one.

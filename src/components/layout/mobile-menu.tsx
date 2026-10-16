@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { LanguageSwitch } from "@/components/layout/language-switch";
 import { NavLinks } from "@/components/layout/nav-links";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -32,8 +33,9 @@ export function MobileMenu() {
         <nav aria-label={t("menu")}>
           <NavLinks vertical onNavigate={() => setOpen(false)} />
         </nav>
-        <div className="mt-auto">
+        <div className="mt-auto flex items-center gap-2">
           <LanguageSwitch />
+          <ThemeToggle className="border border-border" />
         </div>
       </SheetContent>
     </Sheet>
