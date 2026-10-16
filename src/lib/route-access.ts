@@ -69,7 +69,10 @@ export function evaluateAccess(
   }
 
   const { prefix, path } = splitLocale(pathname);
-  if (path === "/account" || path.startsWith("/account/")) {
+  const needsLogin = ["/account", "/checkout"].some(
+    (root) => path === root || path.startsWith(`${root}/`),
+  );
+  if (needsLogin) {
     if (!authenticated) return loginRedirect(prefix, `${pathname}${search}`);
     return { type: "allow" };
   }

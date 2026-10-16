@@ -374,7 +374,11 @@ async function seedDevOrder(
       },
       select: { id: true },
     });
-    if (paid) {
+    // Placing an order reserves the painting (Phase 7), so an unpaid order holds its stock too.
+    if (paid || spec.status === "PENDING") {
+      if (spec.status === "PENDING") {
+        await tx.painting.update({ where: { id: paintingId }, data: { stock: { decrement: 1 } } });
+      }
       await tx.stockMovement.create({
         data: {
           paintingId,
@@ -382,7 +386,7 @@ async function seedDevOrder(
           reason: "SALE",
           orderId: order.id,
           note: `Order ${orderNumber}`,
-          createdAt: at(1),
+          createdAt: paid ? at(1) : createdAt,
         },
       });
     }

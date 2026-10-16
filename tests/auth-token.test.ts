@@ -91,6 +91,12 @@ describe("evaluateAccess (middleware rules)", () => {
       to: "/login?callbackUrl=%2Faccount%2Fpassword",
     });
     expect(evaluateAccess("/admin", "?tab=1", null, NOW)).toMatchObject({ type: "redirect" });
+    // Checkout needs an account (a guest cart merges in at login).
+    expect(evaluateAccess("/hi/checkout", "", null, NOW)).toEqual({
+      type: "redirect",
+      to: "/hi/login?callbackUrl=%2Fhi%2Fcheckout",
+    });
+    expect(evaluateAccess("/checkout", "", customerToken, NOW)).toEqual({ type: "allow" });
   });
 
   it("returns JSON 401 for anonymous API calls", () => {

@@ -1,5 +1,6 @@
-import { ShoppingBag, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { CartButton } from "@/components/cart/cart-button";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { LanguageSwitch } from "@/components/layout/language-switch";
 import { MobileMenu } from "@/components/layout/mobile-menu";
@@ -52,15 +53,7 @@ export async function Header({ site }: { site: SiteInfo }) {
           >
             <UserRound className="size-5" strokeWidth={1.5} aria-hidden />
           </Link>
-          <Link
-            href="/cart"
-            prefetch={false}
-            className={iconLink}
-            aria-label={t("nav.cart")}
-            title={t("nav.cart")}
-          >
-            <ShoppingBag className="size-5" strokeWidth={1.5} aria-hidden />
-          </Link>
+          <CartButton className={iconLink} />
         </div>
       </div>
     </header>

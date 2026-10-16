@@ -6,7 +6,7 @@ One Next.js app (store + admin + API), so client and API are always on the same 
 - VPS with 2 GB RAM in Mumbai (Hostinger / DigitalOcean / Lightsail).
 - Node 22, `npm run build`, run `next start` with PM2; Nginx in front (HTTPS with Let's Encrypt, gzip, `client_max_body_size` small since uploads go straight to Cloudinary).
 - MySQL 8 on the same server with a least-privilege user; daily `mysqldump` copied off the server, kept 14 days.
-- System cron: `job:cancel-unpaid` every 10 min, `job:purge-carts` daily.
+- System cron: `npm run job:cancel-unpaid` every 5 min (cancels unpaid orders after 30 min), `npm run job:purge-carts` daily.
 - `TRUSTED_PROXY_HOPS=1` so rate limits see the real client IP.
 
 ## Option B: Vercel + managed MySQL

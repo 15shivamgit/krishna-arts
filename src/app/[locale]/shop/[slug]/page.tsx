@@ -2,6 +2,7 @@ import { BadgeCheck, MessageCircle, RotateCcw } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AddToCart } from "@/components/cart/add-to-cart";
 import { WhatsAppTopic } from "@/components/layout/whatsapp-button";
 import { PaintingGallery } from "@/components/storefront/painting-gallery";
 import { PaintingGrid } from "@/components/storefront/painting-card";
@@ -174,10 +175,7 @@ export default async function PaintingPage({ params }: Props) {
                 </Link>
               </div>
             ) : (
-              <div className="space-y-3">
-                {/* Add to cart and Buy now arrive with checkout (Phase 7). */}
-                <p className="text-sm text-muted-foreground">{t("buySoon")}</p>
-              </div>
+              <AddToCart paintingId={painting.id} />
             )}
 
             <div className="flex flex-wrap gap-2">

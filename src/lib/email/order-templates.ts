@@ -174,3 +174,61 @@ export function customStatusEmail(
     action: { label: "See your request", url: input.accountUrl },
   });
 }
+
+export interface OrderEmailLine {
+  title: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export function orderConfirmationEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    name: string;
+    orderNumber: string;
+    lines: OrderEmailLine[];
+    shipping: number;
+    total: number;
+    address: string;
+    accountUrl: string;
+  },
+) {
+  return build(input.to, `Order ${input.orderNumber} confirmed - thank you!`, {
+    siteName: ctx.siteName,
+    heading: "Thank you, your order is confirmed",
+    paragraphs: [
+      `Namaste ${firstName(input.name)}, we have received your payment for order ${input.orderNumber}.`,
+      ...input.lines.map(
+        (line) => `${line.quantity} × ${line.title}: ${formatINR(line.unitPrice * line.quantity)}`,
+      ),
+      `Shipping: ${formatINR(input.shipping)}. Total paid: ${formatINR(input.total)}.`,
+      `Delivering to: ${input.address}`,
+      "We will pack your painting with care and email you the courier tracking number once it ships.",
+    ],
+    action: { label: "See your order", url: input.accountUrl },
+  });
+}
+
+export function newOrderAlertEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    orderNumber: string;
+    customer: string;
+    total: number;
+    lines: OrderEmailLine[];
+    adminUrl: string;
+  },
+) {
+  return build(input.to, `New order ${input.orderNumber} (${formatINR(input.total)})`, {
+    siteName: ctx.siteName,
+    heading: "New paid order",
+    paragraphs: [
+      `${input.customer} paid ${formatINR(input.total)} for order ${input.orderNumber}.`,
+      ...input.lines.map((line) => `${line.quantity} × ${line.title}`),
+      "Pack it and mark it as packed in the admin panel.",
+    ],
+    action: { label: "Open the order", url: input.adminUrl },
+  });
+}

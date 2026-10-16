@@ -20,22 +20,22 @@ Storefront pages read services directly on the server; these routes serve client
 - Painting detail, categories and settings are read on the server only (no public API needed yet).
 
 ## Cart (cartRoute: user or signed guest cookie, merges on login)
-- GET /api/cart
-- POST /api/cart/items; PATCH, DELETE /api/cart/items/[id]
-- POST /api/cart/merge
+- GET /api/cart?locale= (fresh prices and availability; never creates a cart)
+- POST /api/cart/items `{ paintingId, quantity? }`; PATCH `{ quantity }`, DELETE /api/cart/items/[id] (each returns the whole cart)
+- The merge happens inside every cart request once the visitor is signed in (no separate merge route).
 
 ## Checkout and payments
 - POST /api/checkout/quote (U): totals for the chosen address
 - POST /api/checkout/place-order (U, rate limited): `{ addressId, expectedTotal, idempotencyKey }` -> order + Razorpay order
 - POST /api/payments/razorpay/verify (U)
 - POST /api/payments/razorpay/failed (U)
-- POST /api/payments/razorpay/retry (U): pay again for a PENDING order (30 min)
+- POST /api/payments/razorpay/retry (U) `{ orderNumber }`: pay again for the customer's own PENDING order (30 min)
 - POST /api/webhooks/razorpay (no session; raw body + signature; idempotent)
 
 ## Orders (U)
 - GET /api/orders
 - GET /api/orders/[orderNumber]
-- POST /api/orders/[orderNumber]/cancel (only before PACKED)
+- POST /api/orders/[orderNumber]/cancel (Phase 7: unpaid orders only; Phase 8: also paid orders before PACKED)
 - GET /api/orders/[orderNumber]/invoice
 - GET /api/orders/[orderNumber]/certificate/[itemId] (after DELIVERED)
 

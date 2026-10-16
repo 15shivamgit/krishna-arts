@@ -13,6 +13,7 @@ import { pageArgs, toPage, type Page } from "@/lib/pagination";
 import { getPrisma } from "@/lib/prisma";
 import type { AdminOrderQuery } from "@/lib/validations/orders";
 import { nextSequence } from "@/services/sequences";
+import { restoreStock } from "@/services/stock";
 
 // Admin side of orders (06-admin-module.md, module 2). Every status change is a conditional
 // update on the status the admin saw, so two admins cannot both act on the same order: the second
@@ -405,25 +406,9 @@ export async function cancelAdminOrder(
         orderNumber: true,
         paymentStatus: true,
         user: { select: { name: true, email: true } },
-        items: { select: { paintingId: true, quantity: true } },
       },
     });
-    for (const item of order.items) {
-      await tx.painting.update({
-        where: { id: item.paintingId },
-        data: { stock: { increment: item.quantity } },
-      });
-      await tx.stockMovement.create({
-        data: {
-          paintingId: item.paintingId,
-          change: item.quantity,
-          reason: "CANCEL_RESTORE",
-          orderId: id,
-          note: `Order ${order.orderNumber} cancelled`,
-          adminId,
-        },
-      });
-    }
+    await restoreStock(tx, { orderId: id, orderNumber: order.orderNumber, adminId });
     await tx.orderStatusHistory.create({
       data: {
         orderId: id,

@@ -20,7 +20,9 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "tsx scripts/db-reset.ts",
     "db:studio": "prisma studio",
-    "db:placeholders": "tsx scripts/generate-placeholder-images.ts"
+    "db:placeholders": "tsx scripts/generate-placeholder-images.ts",
+    "job:cancel-unpaid": "tsx scripts/cancel-unpaid-orders.ts",
+    "job:purge-carts": "tsx scripts/purge-guest-carts.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

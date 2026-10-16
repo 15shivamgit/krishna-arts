@@ -133,3 +133,13 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - Image fade-in | StoreImage fades in on load (priority images never); a `<noscript>` style keeps images visible without JavaScript | 14-performance-and-motion.md rule: content visible without JavaScript.
 - Heading font | Playfair Display with one weight (600); two weights downloaded a 38 KB variable file | Speed.
 - No loading.tsx under /shop | It would turn a painting 404 into a 200 (as at /[locale]); filters show progress with aria-busy instead | DECISIONS 2026-10-16.
+
+## 2026-10-17 (Phase 7 build)
+- Reserve at order time | Placing an order takes the painting at once (conditional stock decrement, SALE movement) while the order is PENDING; paying makes it PLACED; an unpaid order is cancelled after 30 minutes (cron `job:cancel-unpaid`, every 5-10 minutes) and the painting goes back on sale | One-of-a-kind paintings: two buyers must never pay for the same piece.
+- Gateway call after commit | The order and its pending payment are committed first, then the Razorpay order is created; if that call fails the order is cancelled at once | No external calls inside a transaction (12-backend-conventions.md).
+- Checkout needs login; the cart does not | Guests keep a signed `cart_token` cart that merges at login; `/checkout` is login-protected in middleware and on the page | 01-requirements.md; simpler order access (no guest order tokens).
+- One unpaid order at a time | Checkout shows an open unpaid order with "Pay now" (fresh Razorpay order, same total) and "Cancel this order"; a cart painting held by it gets a clear message instead of "sold" | Seen in the browser test.
+- Paid after auto-cancel | Payment recorded PAID, order stays CANCELLED, internal history note to refund; admin then uses Mark refunded | 02-architecture.md.
+- Cache after cron | The cancel job runs outside Next.js and cannot clear page caches; a freed painting shows as available again within 5 minutes (cache safety revalidate) | Acceptable; on-demand revalidation from cron is a later improvement.
+- Customer cancel in Phase 7 | POST /api/orders/[orderNumber]/cancel only cancels unpaid orders; paid orders before packing come in Phase 8 | Phase split.
+- Seed | The dev PENDING order now reserves its painting like a real one (stock 0, SALE movement) | Keeps stock = sum of movements under the new rule.

@@ -115,3 +115,8 @@ export function getEnv(): Env {
   cached ??= parseEnv();
   return cached;
 }
+
+/** Tests only: forget the parsed environment so changed process.env values are read again. */
+export function resetEnvCache(): void {
+  cached = undefined;
+}
