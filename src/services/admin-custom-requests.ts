@@ -49,6 +49,17 @@ export interface AdminCustomDetail extends AdminCustomRow {
   courierName: string | null;
   trackingNumber: string | null;
   images: string[];
+  /** Chosen by the customer when accepting the quote. */
+  address: {
+    fullName: string;
+    phone: string;
+    line1: string;
+    line2: string | null;
+    city: string;
+    state: string;
+    pincode: string;
+    country: string;
+  } | null;
   paid: number;
   balanceDue: number;
   fullyPaid: boolean;
@@ -170,6 +181,7 @@ export async function getAdminCustomRequest(id: string): Promise<AdminCustomDeta
     courierName: request.courierName,
     trackingNumber: request.trackingNumber,
     images: request.images.map((image) => image.url),
+    address: (request.addressSnapshot as AdminCustomDetail["address"]) ?? null,
     paid,
     balanceDue: Math.max(price - paid, 0),
     fullyPaid: price > 0 && paid >= price,
@@ -193,8 +205,8 @@ export async function getAdminCustomRequest(id: string): Promise<AdminCustomDeta
   };
 }
 
-function accountUrl(): string {
-  return `${templateContext().siteUrl}/account/custom-requests`;
+function accountUrl(requestNumber: string): string {
+  return `${templateContext().siteUrl}/account/custom-requests/${requestNumber}`;
 }
 
 /** Sends (REQUESTED) or edits (QUOTED) the quote; the customer gets an email either way. */
@@ -232,6 +244,12 @@ export async function sendQuote(
       },
     });
     if (updated.count === 0) throw new AppError("CONFLICT", CHANGED_ELSEWHERE);
+    // An unfinished payment for the old amount is closed; the customer pays the new amount. If
+    // Razorpay still completes the old one, the money counts towards the new price.
+    await tx.payment.updateMany({
+      where: { customRequestId: id, status: "PENDING" },
+      data: { status: "FAILED", failureReason: "The quote was changed" },
+    });
     await tx.customRequestHistory.create({
       data: {
         requestId: id,
@@ -254,7 +272,7 @@ export async function sendQuote(
       estimatedDays: input.estimatedDays,
       message: input.message,
       updated: result.updated,
-      accountUrl: accountUrl(),
+      accountUrl: accountUrl(result.requestNumber),
     }),
   );
 }
@@ -335,7 +353,7 @@ export async function changeCustomStatus(
         balanceDue: result.balanceDue,
         courierName: input.courierName,
         trackingNumber: input.trackingNumber,
-        accountUrl: accountUrl(),
+        accountUrl: accountUrl(result.requestNumber),
       }),
     );
   }
@@ -402,7 +420,7 @@ export async function cancelCustomRequest(
       balanceDue: 0,
       reason: input.reason,
       paid: result.paid > 0,
-      accountUrl: accountUrl(),
+      accountUrl: accountUrl(result.requestNumber),
     }),
   );
   return { paid: result.paid };

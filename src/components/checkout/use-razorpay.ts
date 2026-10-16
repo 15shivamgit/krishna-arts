@@ -67,6 +67,8 @@ export interface PayRequest {
   key: string;
   orderNumber: string;
   siteName: string;
+  /** Shown in the payment sheet; "Order <number>" by default. */
+  description?: string;
   prefill: { name: string; email: string; phone: string };
 }
 
@@ -103,7 +105,7 @@ export function useRazorpay() {
         currency: "INR",
         order_id: request.razorpayOrderId,
         name: request.siteName,
-        description: `Order ${request.orderNumber}`,
+        description: request.description ?? `Order ${request.orderNumber}`,
         prefill: {
           name: request.prefill.name,
           email: request.prefill.email,

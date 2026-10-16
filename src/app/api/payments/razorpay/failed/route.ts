@@ -10,7 +10,10 @@ import { recordPaymentFailure } from "@/services/payments";
 export const POST = userRoute(async ({ request, user }) => {
   const input = paymentFailedSchema.parse(await readJson(request));
   const owned = await getPrisma().payment.count({
-    where: { razorpayOrderId: input.razorpay_order_id, order: { userId: user.id } },
+    where: {
+      razorpayOrderId: input.razorpay_order_id,
+      OR: [{ order: { userId: user.id } }, { customRequest: { userId: user.id } }],
+    },
   });
   if (owned === 0) return ok({ recorded: false });
   return ok(

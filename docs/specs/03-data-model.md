@@ -36,7 +36,7 @@
 - **WebhookEvent**: id, eventId (unique), type, receivedAt
 
 ## Custom orders
-- **CustomRequest**: id, requestNumber (unique, `KAC-2026-0001`), userId, description, size?, colors?, budgetMin?, budgetMax? (paise), neededBy? (Date), status, quotedPrice?, advancePercent?, estimatedDays?, adminMessage?, declineReason?, courierName?, trackingNumber?, quotedAt?, acceptedAt?, deliveredAt?, createdAt, updatedAt. Index (userId, createdAt), (status, createdAt).
+- **CustomRequest**: id, requestNumber (unique, `KAC-2026-0001`), userId, description, size?, colors?, budgetMin?, budgetMax? (paise), neededBy? (Date), status, quotedPrice?, advancePercent?, estimatedDays?, adminMessage?, declineReason?, courierName?, trackingNumber?, addressSnapshot? (Json, chosen when accepting the quote), quotedAt?, acceptedAt?, deliveredAt?, createdAt, updatedAt. Index (userId, createdAt), (status, createdAt).
 - **CustomRequestImage**: id, requestId, url, sortOrder (max 3 per request)
 - **CustomRequestHistory**: id, requestId, fromStatus?, toStatus, note?, adminId?, createdAt
 

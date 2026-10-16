@@ -8,6 +8,11 @@ import { AppError } from "@/lib/errors";
 import { getPrisma } from "@/lib/prisma";
 import { verifyPaymentSignature, verifyWebhookSignature } from "@/lib/razorpay";
 import { removeOrderedItems } from "@/services/cart";
+import {
+  confirmCustomPaymentTx,
+  sendCustomPaymentEmails,
+  type CustomConfirmOutcome,
+} from "@/services/custom-requests";
 import { sendOrderPlacedEmails } from "@/services/order-emails";
 
 // Online payments after the order exists (from Kratavo; 02-architecture.md, Payment safety
@@ -17,13 +22,24 @@ import { sendOrderPlacedEmails } from "@/services/order-emails";
 //   - Razorpay calls the webhook (works even if the customer closed the tab).
 // The browser can never mark an order paid by itself.
 
-export type ConfirmOutcome =
-  | { kind: "confirmed"; orderNumber: string; orderId: string }
-  | { kind: "already-paid"; orderNumber: string; orderId: string }
-  | { kind: "paid-after-cancel"; orderNumber: string; orderId: string };
+export type OrderConfirmOutcome = {
+  kind: "confirmed" | "already-paid" | "paid-after-cancel";
+  target: "order";
+  orderNumber: string;
+  orderId: string;
+};
+
+/** Orders and custom-request payments (advance, full or balance) share one confirmation. */
+export type ConfirmOutcome = OrderConfirmOutcome | CustomConfirmOutcome;
+
+/** The order or request number the customer knows the payment by. */
+export function outcomeNumber(outcome: ConfirmOutcome): string {
+  return outcome.target === "order" ? outcome.orderNumber : outcome.requestNumber;
+}
 
 /**
- * Marks the payment paid and the order PLACED, exactly once:
+ * Marks the payment paid and the order PLACED (or the custom request ACCEPTED, see
+ * `confirmCustomPaymentTx`), exactly once:
  *  - unknown Razorpay order: NOT_FOUND
  *  - amount differs from the stored payment: refused and logged, nothing is marked paid
  *  - already paid: "already-paid" (a webhook and the browser racing is harmless)
@@ -46,15 +62,26 @@ export async function confirmOnlinePayment(input: {
         where: { razorpayOrderId: input.razorpayOrderId },
         include: { order: { select: { id: true, orderNumber: true, status: true, userId: true } } },
       });
-      if (!payment?.order) throw new AppError("NOT_FOUND", "We could not find that payment.");
-      const base = { orderNumber: payment.order.orderNumber, orderId: payment.order.id };
-      if (payment.status === "PAID") return { kind: "already-paid", ...base };
-      if (payment.amount !== input.amount) {
+      if (!payment || (!payment.order && !payment.customRequestId)) {
+        throw new AppError("NOT_FOUND", "We could not find that payment.");
+      }
+      if (payment.amount !== input.amount && payment.status !== "PAID") {
         console.error(
-          `[payments] amount mismatch for ${base.orderNumber}: expected ${payment.amount}, got ${input.amount}`,
+          `[payments] amount mismatch for payment ${payment.id}: expected ${payment.amount}, got ${input.amount}`,
         );
         throw new AppError("PAYMENT_FAILED", "The payment amount did not match the order.");
       }
+      if (payment.customRequestId) {
+        return confirmCustomPaymentTx(
+          tx,
+          { ...payment, customRequestId: payment.customRequestId },
+          input.razorpayPaymentId,
+          now,
+        );
+      }
+      const order = payment.order!;
+      const base = { target: "order" as const, orderNumber: order.orderNumber, orderId: order.id };
+      if (payment.status === "PAID") return { kind: "already-paid", ...base };
 
       const paid = {
         status: "PAID" as const,
@@ -63,7 +90,7 @@ export async function confirmOnlinePayment(input: {
         paidAt: now,
       };
 
-      if (payment.order.status === "CANCELLED") {
+      if (order.status === "CANCELLED") {
         await tx.payment.update({ where: { id: payment.id }, data: paid });
         await tx.order.update({ where: { id: base.orderId }, data: { paymentStatus: "PAID" } });
         await tx.orderStatusHistory.create({
@@ -98,7 +125,7 @@ export async function confirmOnlinePayment(input: {
           changedBy: "system",
         },
       });
-      await removeOrderedItems(tx, base.orderId, payment.order.userId);
+      await removeOrderedItems(tx, base.orderId, order.userId);
       return { kind: "confirmed", ...base };
     });
   } catch (error) {
@@ -109,6 +136,19 @@ export async function confirmOnlinePayment(input: {
   }
 
   if (outcome.kind !== "already-paid") revalidateDashboard();
+  if (outcome.target === "custom") {
+    if (outcome.kind === "confirmed") {
+      await sendCustomPaymentEmails(outcome.requestId, outcome.paymentId).catch(
+        (error: unknown) => {
+          console.error(
+            "[payments] custom payment emails failed",
+            error instanceof Error ? error.message : error,
+          );
+        },
+      );
+    }
+    return outcome;
+  }
   if (outcome.kind === "confirmed") {
     // Sold paintings must show as sold on the store at once.
     const items = await getPrisma().orderItem.findMany({
@@ -163,9 +203,14 @@ export async function verifyBrowserPayment(
   // proves Razorpay confirmed this order id and payment id.
   const payment = await getPrisma().payment.findUnique({
     where: { razorpayOrderId: input.razorpayOrderId },
-    select: { amount: true, order: { select: { userId: true } } },
+    select: {
+      amount: true,
+      order: { select: { userId: true } },
+      customRequest: { select: { userId: true } },
+    },
   });
-  if (!payment?.order || payment.order.userId !== userId)
+  const owner = payment?.order?.userId ?? payment?.customRequest?.userId;
+  if (!payment || owner !== userId)
     throw new AppError("NOT_FOUND", "We could not find that payment.");
   return confirmOnlinePayment({
     razorpayOrderId: input.razorpayOrderId,

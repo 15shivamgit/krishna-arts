@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@/lib/order-status";
+import type { CustomStatus, OrderStatus } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 
 const TONE: Record<OrderStatus, string> = {
@@ -10,37 +10,72 @@ const TONE: Record<OrderStatus, string> = {
   CANCELLED: "border-destructive text-destructive",
 };
 
+const CUSTOM_TONE: Record<CustomStatus, string> = {
+  REQUESTED: "border-border text-muted-foreground",
+  QUOTED: "border-warning text-warning",
+  ACCEPTED: "border-primary text-primary",
+  IN_PROGRESS: "border-primary text-primary",
+  READY: "border-warning text-warning",
+  SHIPPED: "border-primary text-primary",
+  DELIVERED: "border-success text-success",
+  DECLINED: "border-border text-muted-foreground",
+  CANCELLED: "border-destructive text-destructive",
+};
+
+const chipClass = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium";
+
 /** The customer-facing status chip (labels come from the `orders` messages). */
 export function OrderStatusChip({ status, label }: { status: OrderStatus; label: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
-        TONE[status],
-      )}
-    >
-      {label}
-    </span>
-  );
+  return <span className={cn(chipClass, TONE[status])}>{label}</span>;
+}
+
+/** Custom request status chip (labels come from the `custom` messages). */
+export function CustomStatusChip({ status, label }: { status: CustomStatus; label: string }) {
+  return <span className={cn(chipClass, CUSTOM_TONE[status])}>{label}</span>;
 }
 
 const STEPS: OrderStatus[] = ["PLACED", "PACKED", "SHIPPED", "DELIVERED"];
+const CUSTOM_STEPS: CustomStatus[] = ["ACCEPTED", "IN_PROGRESS", "READY", "SHIPPED", "DELIVERED"];
 
 /** Placed -> Packed -> Shipped -> Delivered, with the dates reached (a skipped step shows done). */
-export function OrderProgress({
-  status,
-  labels,
-  dates,
-  title,
-}: {
+export function OrderProgress(props: {
   status: OrderStatus;
   labels: Record<OrderStatus, string>;
   dates: Partial<Record<OrderStatus, string>>;
   title: string;
 }) {
+  return <StepProgress steps={STEPS} {...props} />;
+}
+
+/** Advance paid -> Being painted -> Ready -> Shipped -> Delivered. */
+export function CustomProgress(props: {
+  status: CustomStatus;
+  labels: Record<CustomStatus, string>;
+  dates: Partial<Record<CustomStatus, string>>;
+  title: string;
+}) {
+  return <StepProgress steps={CUSTOM_STEPS} {...props} />;
+}
+
+function StepProgress<T extends string>({
+  steps: STEPS,
+  status,
+  labels,
+  dates,
+  title,
+}: {
+  steps: T[];
+  status: T;
+  labels: Record<T, string>;
+  dates: Partial<Record<T, string>>;
+  title: string;
+}) {
   const reached = STEPS.indexOf(status);
   return (
-    <ol aria-label={title} className="grid grid-cols-4 gap-1">
+    <ol
+      aria-label={title}
+      className={cn("grid gap-1", STEPS.length === 5 ? "grid-cols-5" : "grid-cols-4")}
+    >
       {STEPS.map((step, index) => {
         const done = reached >= index;
         return (

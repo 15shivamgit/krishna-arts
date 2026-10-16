@@ -68,7 +68,11 @@ export async function resizeForUpload(file: File): Promise<Blob> {
   return blob && blob.size < file.size ? blob : file;
 }
 
-export async function uploadImage(file: File): Promise<UploadResult> {
+/** `signUrl`: the admin signer by default; customers use /api/uploads/custom-request/sign. */
+export async function uploadImage(
+  file: File,
+  signUrl = "/api/admin/upload/sign",
+): Promise<UploadResult & { code?: string }> {
   if (!IMAGE_ACCEPT.split(",").includes(file.type)) {
     return { ok: false, message: `${file.name}: use a JPG, PNG, WebP or AVIF photo.` };
   }
@@ -79,8 +83,8 @@ export async function uploadImage(file: File): Promise<UploadResult> {
     };
   }
 
-  const signed = await apiRequest<UploadSignature>("/api/admin/upload/sign", "POST", {});
-  if (!signed.ok) return { ok: false, message: signed.error.message };
+  const signed = await apiRequest<UploadSignature>(signUrl, "POST", {});
+  if (!signed.ok) return { ok: false, message: signed.error.message, code: signed.error.code };
 
   const { maxBytes, uploadUrl, apiKey, timestamp, folder, allowedFormats, signature } = signed.data;
   const body = await resizeForUpload(file);

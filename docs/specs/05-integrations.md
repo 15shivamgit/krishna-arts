@@ -24,6 +24,7 @@ Sent through the provider's HTTP API (`src/lib/email`, from Kratavo); in develop
 | Custom request received | admins | customer submits |
 | Quote ready | customer | admin sends quote |
 | Payment received for custom order | customer + admins | advance/balance paid |
+| Custom quote declined | admins | customer declines |
 Emails are bilingual-light: English text with the brand name, simple HTML, no images needed. A failed email must never fail the request; log it instead.
 
 ## PDFs (pdf-lib)

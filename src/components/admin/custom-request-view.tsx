@@ -337,6 +337,25 @@ export function CustomRequestView({
               </Button>
             ) : null}
           </Panel>
+          <Panel title="Deliver to">
+            {request.address ? (
+              <address className="text-sm not-italic">
+                <span className="font-medium">{request.address.fullName}</span>
+                <br />
+                {request.address.line1}
+                {request.address.line2 ? `, ${request.address.line2}` : ""}
+                <br />
+                {request.address.city}, {request.address.state} {request.address.pincode}
+                {request.address.country !== "IN" ? ` (${request.address.country})` : ""}
+                <br />
+                {request.address.phone}
+              </address>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                The customer chooses the address when they accept the quote.
+              </p>
+            )}
+          </Panel>
           {request.courierName || request.trackingNumber ? (
             <Panel title="Courier">
               <p className="text-sm">

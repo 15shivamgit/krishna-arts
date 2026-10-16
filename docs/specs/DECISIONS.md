@@ -151,3 +151,17 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - Certificate visibility | The certificate number and download appear to the customer only while the order is DELIVERED | 05-integrations.md.
 - Email links | Order status and cancel emails link to `/account/orders/<orderNumber>` | Phase 8 task.
 - Documents download | Customer invoice and certificate are sent as downloads (not opened inline) | Easier on phones.
+
+## 2026-10-17 (Phase 9 build)
+- Delivery address for custom paintings | The customer picks a saved address when accepting the quote; it is stored on the request (`addressSnapshot`, new column) and shown in admin | A custom painting must be shipped somewhere; same snapshot rule as orders.
+- Quoted price includes delivery | No separate shipping charge on custom paintings; the admin includes it in the quote | One number for the customer.
+- Accept, then pay | "Accept" saves the address; the request becomes ACCEPTED only when the advance (or full price) payment is confirmed. A 0% advance quote is accepted at once | 01-requirements.md: "status becomes Accepted when the advance is paid".
+- One payment confirmation | Custom payments use the same `confirmOnlinePayment` (browser signature or webhook). Amount always from the server; the button amount is sent back as a guard. Money for a declined/cancelled request, or more than the price, is kept and an internal "refund in Razorpay" note is added | Same safety rules as orders.
+- Balance any time after the advance | The balance can be paid from ACCEPTED on; the page asks for it at READY; SHIPPED still needs full payment | Some customers want to pay everything at once.
+- Editing a quote | Unfinished payment attempts for the old amount are closed | The customer pays the new amount.
+- Request numbers in URLs | Customer pages and APIs use `KAC-YYYY-NNNN` instead of ids (`/account/custom-requests/KAC-2026-0001`) | Same as orders; readable in emails.
+- Form kept while logging in | The custom-order page is static; sending (or adding a photo) without a session saves the form in sessionStorage and goes to login, which returns to the page | 07-pages.md.
+- Reference photos | Signed uploads to `krishna-arts/custom-requests` for signed-in customers; the server accepts only image URLs from that folder of our Cloudinary cloud | No arbitrary links on requests.
+- Declined alert | Admins get an email when a customer declines a quote | Small addition to 05-integrations.md.
+- Page weight | Custom order page first-load JS is 165 KB (form validation); the 150 KB budget applies to Home, Shop and Painting, which are unchanged | 14-performance-and-motion.md.
+

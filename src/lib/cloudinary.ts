@@ -7,6 +7,8 @@ import { AppError } from "@/lib/errors";
 // secret). The API secret never leaves the server; the browser only receives a signature.
 
 export const UPLOAD_FOLDER = "krishna-arts/media";
+/** Customers' reference photos for custom paintings (05-integrations.md). */
+export const CUSTOM_UPLOAD_FOLDER = "krishna-arts/custom-requests";
 export const ALLOWED_FORMATS = ["jpg", "jpeg", "png", "webp", "avif"] as const;
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -52,7 +54,10 @@ export interface UploadSignature {
   maxBytes: number;
 }
 
-export function createUploadSignature(now: number = Date.now()): UploadSignature {
+export function createUploadSignature(
+  now: number = Date.now(),
+  folder: string = UPLOAD_FOLDER,
+): UploadSignature {
   const config = getCloudinaryConfig();
   if (!config) {
     throw new AppError(
@@ -65,14 +70,14 @@ export function createUploadSignature(now: number = Date.now()): UploadSignature
   // Everything the browser sends (except file and api_key) is signed, so it cannot upload to
   // another folder or with other formats.
   const signature = signParams(
-    { allowed_formats: allowedFormats, folder: UPLOAD_FOLDER, timestamp },
+    { allowed_formats: allowedFormats, folder, timestamp },
     config.apiSecret,
   );
   return {
     cloudName: config.cloudName,
     apiKey: config.apiKey,
     timestamp,
-    folder: UPLOAD_FOLDER,
+    folder,
     allowedFormats,
     signature,
     uploadUrl: `https://api.cloudinary.com/v1_1/${config.cloudName}/image/upload`,
@@ -97,6 +102,20 @@ export function publicIdFromUrl(url: string): string | null {
     );
   const publicId = match?.[1];
   return publicId && isManagedPublicId(publicId) ? publicId : null;
+}
+
+/**
+ * True only for a reference photo uploaded to our cloud's custom-request folder, so a customer
+ * cannot attach arbitrary links to a request.
+ */
+export function isCustomRequestImageUrl(url: string, env = getEnv()): boolean {
+  const cloud = env.CLOUDINARY_CLOUD_NAME;
+  if (!cloud) return false;
+  const prefix = `https://res.cloudinary.com/${cloud}/image/upload/`;
+  if (!url.startsWith(prefix) || url.includes("..")) return false;
+  return /^(?:v\d+\/)?krishna-arts\/custom-requests\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|avif)$/.test(
+    url.slice(prefix.length),
+  );
 }
 
 /** Deletes an uploaded image. Returns false (never throws) so callers can treat it as best effort. */

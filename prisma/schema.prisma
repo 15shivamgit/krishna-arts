@@ -379,30 +379,32 @@ model WebhookEvent {
 // ---------- Custom orders ----------
 
 model CustomRequest {
-  id             String       @id @default(cuid())
-  requestNumber  String       @unique @db.VarChar(30)
-  userId         String
-  description    String       @db.Text
-  size           String?      @db.VarChar(100)
-  colors         String?      @db.VarChar(200)
-  budgetMin      Int? // paise
-  budgetMax      Int? // paise
-  neededBy       DateTime?    @db.Date
-  status         CustomStatus @default(REQUESTED)
-  quotedPrice    Int? // paise
-  advancePercent Int?
-  estimatedDays  Int?
-  adminMessage   String?      @db.Text
-  declineReason  String?      @db.VarChar(500)
-  cancelReason   String?      @db.VarChar(500)
-  courierName    String?      @db.VarChar(100)
-  trackingNumber String?      @db.VarChar(100)
-  quotedAt       DateTime?
-  acceptedAt     DateTime?
-  shippedAt      DateTime?
-  deliveredAt    DateTime?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  id              String       @id @default(cuid())
+  requestNumber   String       @unique @db.VarChar(30)
+  userId          String
+  description     String       @db.Text
+  size            String?      @db.VarChar(100)
+  colors          String?      @db.VarChar(200)
+  budgetMin       Int? // paise
+  budgetMax       Int? // paise
+  neededBy        DateTime?    @db.Date
+  status          CustomStatus @default(REQUESTED)
+  quotedPrice     Int? // paise
+  advancePercent  Int?
+  estimatedDays   Int?
+  adminMessage    String?      @db.Text
+  declineReason   String?      @db.VarChar(500)
+  cancelReason    String?      @db.VarChar(500)
+  courierName     String?      @db.VarChar(100)
+  trackingNumber  String?      @db.VarChar(100)
+  /// Delivery address chosen when the customer accepts the quote (same shape as Order).
+  addressSnapshot Json?
+  quotedAt        DateTime?
+  acceptedAt      DateTime?
+  shippedAt       DateTime?
+  deliveredAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   user     User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
   images   CustomRequestImage[]

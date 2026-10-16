@@ -40,11 +40,12 @@ Storefront pages read services directly on the server; these routes serve client
 - GET /api/orders/[orderNumber]/certificate/[itemId] (PDF download, after DELIVERED; otherwise 409)
 
 ## Custom requests (U)
-- POST /api/uploads/custom-request/sign (signed upload for reference images, max 3)
-- POST /api/custom-requests
-- GET /api/custom-requests; GET /api/custom-requests/[id]
-- POST /api/custom-requests/[id]/respond `{ accept: boolean, reason? }`
-- POST /api/custom-requests/[id]/pay (advance, full or balance -> Razorpay order)
+Requests are addressed by their number (`KAC-2026-0001`); another customer's number is a 404.
+- POST /api/uploads/custom-request/sign (signed upload to `krishna-arts/custom-requests`, 30 per hour)
+- POST /api/custom-requests `{ description, size?, colors?, budgetMin?, budgetMax? (paise), neededBy? (YYYY-MM-DD, after today), images: url[] (max 3, only our Cloudinary folder) }` (5 per hour; a resend within 10 minutes returns the same request)
+- GET /api/custom-requests (`cursor, limit`); GET /api/custom-requests/[requestNumber]
+- POST /api/custom-requests/[requestNumber]/respond `{ accept: true, addressId }` or `{ accept: false, reason? }` (QUOTED only; returns `{ status, due }`)
+- POST /api/custom-requests/[requestNumber]/pay `{ expectedAmount }` (advance, full price or balance, computed on the server -> Razorpay order; a different amount is 409 with `fields.expectedAmount`). Completed by /api/payments/razorpay/verify or the webhook, like orders
 
 ## Contact (P, rate limited)
 - POST /api/contact `{ name, email, phone?, message, website? }` (5 per hour per IP; `website` is a honeypot: when filled, nothing is stored)

@@ -232,3 +232,113 @@ export function newOrderAlertEmail(
     action: { label: "Open the order", url: input.adminUrl },
   });
 }
+
+export function customRequestAlertEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    requestNumber: string;
+    customer: string;
+    description: string;
+    budget: string | null;
+    neededBy: string | null;
+    images: number;
+    adminUrl: string;
+  },
+) {
+  return build(input.to, `New custom painting request ${input.requestNumber}`, {
+    siteName: ctx.siteName,
+    heading: "New custom painting request",
+    paragraphs: [
+      `${input.customer} asked for a custom painting (${input.requestNumber}).`,
+      input.description.length > 400 ? `${input.description.slice(0, 400)}…` : input.description,
+      input.budget ? `Budget: ${input.budget}.` : "",
+      input.neededBy ? `Needed by: ${input.neededBy}.` : "",
+      input.images > 0 ? `Reference photos: ${input.images}.` : "",
+      "Send a quote from the admin panel.",
+    ].filter(Boolean),
+    action: { label: "Open the request", url: input.adminUrl },
+  });
+}
+
+export function customPaymentEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    name: string;
+    requestNumber: string;
+    amount: number;
+    paid: number;
+    price: number;
+    started: boolean;
+    estimatedDays: number | null;
+    accountUrl: string;
+  },
+) {
+  const balance = Math.max(input.price - input.paid, 0);
+  return build(input.to, `Payment received for custom painting ${input.requestNumber}`, {
+    siteName: ctx.siteName,
+    heading: "Thank you, we received your payment",
+    paragraphs: [
+      `Namaste ${firstName(input.name)}, we received ${formatINR(input.amount)} for your custom painting ${input.requestNumber}.`,
+      `Paid so far: ${formatINR(input.paid)} of ${formatINR(input.price)}.`,
+      input.started
+        ? `We will start painting now${input.estimatedDays ? ` (about ${input.estimatedDays} days)` : ""}.`
+        : "",
+      balance > 0
+        ? `The balance of ${formatINR(balance)} is paid when the painting is ready. We will email you.`
+        : "Your painting is fully paid. We will email you the tracking number once it ships.",
+    ].filter(Boolean),
+    action: { label: "See your request", url: input.accountUrl },
+  });
+}
+
+export function customPaymentAlertEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    requestNumber: string;
+    customer: string;
+    amount: number;
+    paid: number;
+    price: number;
+    note: string;
+    adminUrl: string;
+  },
+) {
+  return build(
+    input.to,
+    `${input.customer} paid ${formatINR(input.amount)} for ${input.requestNumber}`,
+    {
+      siteName: ctx.siteName,
+      heading: "Custom painting payment received",
+      paragraphs: [
+        `${input.customer} paid ${formatINR(input.amount)} for custom painting ${input.requestNumber}.`,
+        `Paid so far: ${formatINR(input.paid)} of ${formatINR(input.price)}.`,
+        input.note,
+      ].filter(Boolean),
+      action: { label: "Open the request", url: input.adminUrl },
+    },
+  );
+}
+
+export function customDeclinedAlertEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    requestNumber: string;
+    customer: string;
+    reason: string | null;
+    adminUrl: string;
+  },
+) {
+  return build(input.to, `Quote declined for ${input.requestNumber}`, {
+    siteName: ctx.siteName,
+    heading: "A customer declined the quote",
+    paragraphs: [
+      `${input.customer} declined the quote for custom painting ${input.requestNumber}.`,
+      input.reason ? `Reason given: ${input.reason}` : "No reason was given.",
+    ],
+    action: { label: "Open the request", url: input.adminUrl },
+  });
+}
