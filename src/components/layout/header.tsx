@@ -1,0 +1,58 @@
+import { ShoppingBag, UserRound } from "lucide-react";
+import Image from "next/image";
+import { getTranslations } from "next-intl/server";
+import { LanguageSwitch } from "@/components/layout/language-switch";
+import { MobileMenu } from "@/components/layout/mobile-menu";
+import { NavLinks } from "@/components/layout/nav-links";
+import { siteConfig } from "@/config/site";
+import { Link } from "@/i18n/navigation";
+
+const iconLink =
+  "inline-flex size-11 items-center justify-center rounded-btn text-foreground transition-colors duration-micro ease-smooth hover:bg-surface-muted hover:text-primary";
+
+// Server component: only the menu, active link and language toggle hydrate.
+// The logo image says "KRISHNA ART"; the brand name is set in text beside it (OPEN-QUESTIONS #1).
+export async function Header() {
+  const t = await getTranslations();
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
+      <div className="container flex h-16 items-center gap-2 md:h-20">
+        <MobileMenu />
+
+        <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={t("brand.name")}>
+          <Image
+            src={siteConfig.logo.emblem}
+            alt=""
+            width={72}
+            height={60}
+            priority
+            className="h-11 w-auto md:h-14"
+          />
+          <span className="truncate font-heading text-xl font-semibold text-secondary md:text-2xl">
+            {t("brand.name")}
+          </span>
+        </Link>
+
+        <nav aria-label={t("nav.menu")} className="ml-auto hidden md:block">
+          <NavLinks />
+        </nav>
+
+        <div className="ml-auto flex items-center gap-1 md:ml-2">
+          <LanguageSwitch className="hidden sm:inline-flex" />
+          <Link
+            href="/account"
+            className={iconLink}
+            aria-label={t("nav.account")}
+            title={t("nav.account")}
+          >
+            <UserRound className="size-5" strokeWidth={1.5} aria-hidden />
+          </Link>
+          <Link href="/cart" className={iconLink} aria-label={t("nav.cart")} title={t("nav.cart")}>
+            <ShoppingBag className="size-5" strokeWidth={1.5} aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

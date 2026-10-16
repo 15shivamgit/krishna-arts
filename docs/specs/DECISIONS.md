@@ -73,3 +73,13 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - Performance budget | Lighthouse mobile >= 90, LCP < 2.5 s on 4G, CLS < 0.1, INP < 200 ms, first-load JS < 150 KB on Home/Shop/Painting | Owner wants a fast site; details in 14-performance-and-motion.md.
 - Images | All photos on Cloudinary, delivered through `next/image` (AVIF/WebP, right size per screen, blur placeholder) | Owner confirmed Cloudinary.
 - `.env` | Created at the repo root with every variable and comments; owner fills the values | Owner request.
+
+## 2026-10-16 (Phase 1 build)
+- MySQL port | This machine's MySQL 8.4 (service MySQL84) listens on 3306, not 3307 | Found while connecting; `.env`, `.env.example` and docs updated.
+- Node | `.nvmrc` 24 (installed LTS); engines `>=22` | Matches the machine and Kratavo.
+- Tailwind 3 (not 4) | Same version and config style as Kratavo so its components copy unchanged | Reuse.
+- Header wordmark | Header shows the round emblem image plus "Krishna Arts" as text, not the full logo image | The full logo says "KRISHNA ART" (OPEN-QUESTIONS #1) and is unreadable at header size; text is sharper and lighter.
+- Hindi font on demand | Noto Sans Devanagari is attached only on `/hi` pages; every font `var()` has a fallback | Keeps English pages light. Without the fallback an undefined variable dropped the page to Times (bug found and fixed in Phase 1).
+- No `loading.tsx` at `[locale]` level | Loading skeletons go on individual dynamic routes, with existence checks in a segment layout | A root loading boundary streams before `notFound()` and turns 404s into 200s (same as Kratavo ADR-032).
+- Remembered language | next-intl keeps the visitor's last language in a cookie, so `/` opens Hindi for someone who chose Hindi | next-intl default; search engines (no cookie) always get English at `/`.
+- WhatsApp button without a number | Opens the Contact page until Admin > Settings has a real number | A made-up number would send customers to a stranger.

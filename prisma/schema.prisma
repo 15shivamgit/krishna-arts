@@ -1,0 +1,11 @@
+// Krishna Arts Prisma schema (Prisma 7). Models are added in Phase 2 from docs/specs/03-data-model.md.
+// Money fields are Int paise; tables are snake_case plural via @@map (docs/specs/12-backend-conventions.md).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql" // the URL lives in prisma.config.ts
+}

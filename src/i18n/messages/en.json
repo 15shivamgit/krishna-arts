@@ -1,0 +1,66 @@
+{
+  "brand": {
+    "name": "Krishna Arts",
+    "tagline": "Handmade gold foil paintings from Bihar"
+  },
+  "nav": {
+    "home": "Home",
+    "shop": "Shop",
+    "custom": "Custom Order",
+    "about": "About",
+    "contact": "Contact",
+    "cart": "Cart",
+    "account": "My account",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content",
+    "switchLanguage": "हिंदी में देखें",
+    "languageShort": "हिं"
+  },
+  "footer": {
+    "about": "Original handmade paintings in gold foil, made by an artist couple in Bihar.",
+    "explore": "Explore",
+    "help": "Help",
+    "shipping": "Shipping policy",
+    "returns": "Returns and refunds",
+    "privacy": "Privacy policy",
+    "terms": "Terms and conditions",
+    "securePayments": "Secure payments by Razorpay",
+    "rights": "All rights reserved."
+  },
+  "whatsapp": {
+    "label": "Chat with us on WhatsApp",
+    "message": "Namaste, I would like to know more about your paintings."
+  },
+  "home": {
+    "heroTitle": "Handmade gold foil paintings",
+    "heroText": "Original art from Bihar, made by hand and delivered to your door.",
+    "shopNow": "Shop now",
+    "customOrder": "Order a custom painting",
+    "trustHandmade": "Handmade original",
+    "trustCertificate": "Certificate of authenticity",
+    "trustPacking": "Safe packaging",
+    "trustPayment": "Secure online payment",
+    "status": "Setup status",
+    "statusLoading": "Checking server...",
+    "statusOk": "Server and database are running.",
+    "statusDbDown": "Server is running, but the database is not reachable.",
+    "statusError": "Cannot reach the server."
+  },
+  "pages": {
+    "comingSoon": "This page is being built.",
+    "backHome": "Back to home",
+    "goToShop": "Go to the shop"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has moved."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "Please try again. If it keeps happening, contact us on WhatsApp.",
+    "retry": "Try again",
+    "reference": "Reference"
+  }
+}

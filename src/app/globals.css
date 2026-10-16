@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens: docs/specs/09-design.md. Components use tokens only, never raw colours. */
+@layer base {
+  :root {
+    --background: #fffdf8;
+    --surface: #ffffff;
+    --surface-muted: #f6edd2;
+    --foreground: #2b1d16;
+    --muted-foreground: #6b5a4c;
+    --border: #eadfc6;
+    /* Gold, darkened from the foil gold (#b8860b) so white text on it passes 4.5:1 (5.06). */
+    --primary: #8f6808;
+    --primary-foreground: #ffffff;
+    /* Maroon from the logo lettering: headings accents and secondary buttons (10.2:1 with white). */
+    --secondary: #7a1f2b;
+    --secondary-foreground: #ffffff;
+    /* Focus ring and links. */
+    --accent: #7d5a08;
+    --accent-foreground: #ffffff;
+    /* Bright foil gold for chips and badges, always with dark text. */
+    --highlight: #d4a537;
+    --highlight-foreground: #2b1d16;
+    --success: #1b6f48;
+    --warning: #8a5300;
+    --destructive: #b3261e;
+    --destructive-foreground: #ffffff;
+    --footer: #5c1620;
+    --footer-foreground: #fbf3e6;
+    /* Foil gold for decorative lines and the progress bar only; never carries text. */
+    --brand: #b8860b;
+    --maroon: #7a1f2b;
+    --navy: #1e2347;
+    color-scheme: light;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-base leading-normal text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-semibold leading-tight;
+  }
+
+  h1 {
+    @apply text-[2rem] md:text-5xl;
+  }
+  h2 {
+    @apply text-[1.625rem] md:text-4xl;
+  }
+  h3 {
+    @apply text-xl md:text-2xl;
+  }
+
+  /* Devanagari needs more line height and no negative tracking. */
+  :lang(hi) h1,
+  :lang(hi) h2,
+  :lang(hi) h3 {
+    @apply leading-snug;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Hover lift for painting cards: transform + a fading shadow layer. Hover-capable pointers only. */
+  .lift {
+    position: relative;
+    transition: transform 250ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .lift::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 10px 28px rgb(43 29 22 / 0.12);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      transform: translateY(-4px);
+    }
+    .lift:hover::after {
+      opacity: 1;
+    }
+    .lift:hover .lift-zoom {
+      transform: scale(1.04);
+    }
+  }
+  .lift-zoom {
+    transition: transform 400ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Scroll reveal (src/components/motion/reveal.tsx). Visible by default; only elements below the
+     fold are marked pending after hydration. */
+  .reveal {
+    transition:
+      opacity 500ms cubic-bezier(0.2, 0, 0, 1) var(--reveal-delay, 0ms),
+      transform 500ms cubic-bezier(0.2, 0, 0, 1) var(--reveal-delay, 0ms);
+  }
+  .reveal[data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  /* One-time gold sheen across an element (logo, home heading). */
+  .gold-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .gold-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 236 179 / 0.55), transparent);
+    pointer-events: none;
+    @apply animate-gold-sheen;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .reveal[data-reveal="pending"] {
+      opacity: 1;
+      transform: none;
+    }
+    .skeleton::after,
+    .gold-sheen::after {
+      display: none;
+    }
+  }
+}

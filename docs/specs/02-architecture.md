@@ -22,7 +22,7 @@ One Next.js app serves the storefront, the admin panel and the API. Kratavo (`D:
 | Rate limit | Upstash Redis, in-memory fallback | |
 | Charts | Recharts, admin only, dynamic import | |
 | Tests | Vitest, Playwright | |
-| Node | 22 LTS | |
+| Node | 22 or newer (24 on this machine) | |
 
 ## Folder structure
 ```
@@ -87,7 +87,7 @@ Storefront reads use `unstable_cache` with tags `paintings`, `painting:{slug}`, 
 ## Environment variables (`.env` at repo root, documented in `.env.example`)
 | Name | Needed from | Note |
 |---|---|---|
-| DATABASE_URL, SHADOW_DATABASE_URL | Phase 1 | `mysql://user:pass@localhost:3307/krishna_arts?allowPublicKeyRetrieval=true` locally; shadow database `krishna_arts_shadow` is for `prisma migrate dev` |
+| DATABASE_URL, SHADOW_DATABASE_URL | Phase 1 | `mysql://user:pass@localhost:3306/krishna_arts?allowPublicKeyRetrieval=true` locally; shadow database `krishna_arts_shadow` is for `prisma migrate dev` |
 | NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_SITE_NAME | Phase 1 | |
 | AUTH_SECRET, NEXTAUTH_URL | Phase 3 | `openssl rand -base64 32`; NEXTAUTH_URL required in production |
 | SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD | Phase 2 | used only by the seed; 12+ chars in production |
