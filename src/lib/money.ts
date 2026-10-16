@@ -49,3 +49,9 @@ function assertPaise(value: number): void {
     throw new RangeError(`Money must be an integer number of paise, received ${value}`);
   }
 }
+
+/** Admin form input ("18,500", "18500.50") to paise, or null when it is not a rupee amount. */
+export function rupeesToPaise(value: string): number | null {
+  const clean = value.trim().replace(/,/g, "");
+  return RUPEES_PATTERN.test(clean) ? toPaise(clean) : null;
+}

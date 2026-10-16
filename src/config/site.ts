@@ -1,5 +1,5 @@
-// Static site facts usable on server and client. Business values the owners edit (WhatsApp number,
-// phone, social links) move to Admin > Settings in Phase 4 and replace these placeholders.
+// Static site facts usable on server and client. Business values the owners edit (name, logo,
+// WhatsApp number, phone, social links) live in Admin > Settings (src/lib/site-info.ts).
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_SITE_NAME || "Krishna Arts",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
@@ -7,8 +7,6 @@ export const siteConfig = {
     emblem: "/brand/logo-emblem.webp",
     full: "/brand/logo-full.webp",
   },
-  // [OWNER] Placeholder until Settings exist (Phase 4). Null keeps the WhatsApp button on /contact.
-  whatsappNumber: null as string | null,
 } as const;
 
 /** Main menu, in order (docs/specs/07-pages.md). Keys are next-intl message keys under `nav`. */

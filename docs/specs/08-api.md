@@ -55,9 +55,10 @@ Storefront pages read services directly on the server; these routes serve client
 | Area | Routes |
 |---|---|
 | Dashboard | GET /dashboard |
-| Uploads | POST /upload/sign, DELETE /upload (server-side Cloudinary delete, folder-restricted) |
-| Paintings | GET, POST /paintings; GET, PATCH, DELETE /paintings/[id]; POST /paintings/[id]/stock (adjust or mark sold) |
+| Uploads | POST /upload/sign, DELETE /upload `{ publicId, url? }` (server-side Cloudinary delete, our folder only, refused while the image is in use) |
+| Paintings | GET, POST /paintings; GET, PATCH, DELETE /paintings/[id] (PATCH: full form with `expectedUpdatedAt`, or `{ isPublished }` / `{ isFeatured }`); POST /paintings/[id]/stock `{ action: "sold", note }` or `{ action: "adjust", stock, note? }` |
 | Categories | GET, POST /categories; PATCH, DELETE /categories/[id]; POST /categories/reorder |
+| (content) | Categories, banners, media, testimonials: lists are returned whole (no cursor); PATCH `{ enabled }` switches active/published |
 | Banners | GET, POST /banners; PATCH, DELETE /banners/[id]; POST /banners/reorder |
 | Media | GET, POST /media; PATCH, DELETE /media/[id]; POST /media/reorder |
 | Testimonials | GET, POST /testimonials; PATCH, DELETE /testimonials/[id]; POST /testimonials/reorder |

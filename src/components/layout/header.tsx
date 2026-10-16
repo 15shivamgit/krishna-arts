@@ -1,19 +1,20 @@
 import { ShoppingBag, UserRound } from "lucide-react";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { LanguageSwitch } from "@/components/layout/language-switch";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavLinks } from "@/components/layout/nav-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
+import type { SiteInfo } from "@/lib/site-info";
 
 const iconLink =
   "inline-flex size-11 items-center justify-center rounded-btn text-foreground transition-colors duration-micro ease-smooth hover:bg-surface-muted hover:text-primary";
 
 // Server component: only the menu, active link and language toggle hydrate.
 // The logo image says "KRISHNA ART"; the brand name is set in text beside it (OPEN-QUESTIONS #1).
-export async function Header() {
+// Name and logo come from Admin > Settings.
+export async function Header({ site }: { site: SiteInfo }) {
   const t = await getTranslations();
 
   return (
@@ -21,17 +22,16 @@ export async function Header() {
       <div className="container flex h-16 items-center gap-2 md:h-20">
         <MobileMenu />
 
-        <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={t("brand.name")}>
-          <Image
-            src={siteConfig.logo.emblem}
-            alt=""
+        <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={site.name}>
+          <BrandLogo
+            src={site.logoUrl}
             width={72}
             height={60}
             priority
             className="h-11 w-auto md:h-14"
           />
           <span className="truncate font-heading text-xl font-semibold text-secondary md:text-2xl">
-            {t("brand.name")}
+            {site.name}
           </span>
         </Link>
 

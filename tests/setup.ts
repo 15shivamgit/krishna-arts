@@ -13,6 +13,10 @@ for (const key of [
   "RAZORPAY_KEY_SECRET",
   "RAZORPAY_WEBHOOK_SECRET",
   "EMAIL_REPLY_TO",
+  // Image cleanup must never delete real photos from the owners' Cloudinary account.
+  "CLOUDINARY_CLOUD_NAME",
+  "CLOUDINARY_API_KEY",
+  "CLOUDINARY_API_SECRET",
 ]) {
   process.env[key] = "";
 }

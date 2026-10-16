@@ -121,6 +121,6 @@ Razorpay, Cloudinary and email keys are never stored in settings; the tab shows 
 ## Acceptance criteria
 - A customer or anonymous user gets 403/401 on every `/api/admin` route (automated test) and is redirected away from `/admin`.
 - An owner can, on a phone: add a painting with 3 images, publish it, mark it sold, send a custom-order quote, ship an order with tracking, and change the WhatsApp number, without help.
-- Duplicate slug, missing image on publish, or a 6 MB image show clear messages.
+- Duplicate slug and a missing image on publish show clear messages. Big phone photos are shrunk to 2400 px before upload; a file that is not an image, over 25 MB, or still over 5 MB after shrinking shows a clear message.
 - Two admins changing the same order: the second gets "Someone else changed this order, reload".
 - Exports match the filtered list.

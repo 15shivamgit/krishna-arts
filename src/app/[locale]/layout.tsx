@@ -15,6 +15,7 @@ import { ThemeProvider } from "@/components/layout/theme-provider";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { siteConfig } from "@/config/site";
 import { routing } from "@/i18n/routing";
+import { getSiteInfo } from "@/lib/site-info";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -57,7 +58,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations("nav");
+  const [t, site] = await Promise.all([getTranslations("nav"), getSiteInfo(locale)]);
 
   const fonts = [body.variable, heading.variable, locale === "hi" ? devanagari.variable : ""].join(
     " ",
@@ -82,12 +83,12 @@ export default async function LocaleLayout({
             >
               {t("skipToContent")}
             </a>
-            <Header />
+            <Header site={site} />
             <main id="main" className="flex-1">
               {children}
             </main>
-            <Footer />
-            <WhatsAppButton number={siteConfig.whatsappNumber} />
+            <Footer site={site} />
+            <WhatsAppButton number={site.whatsappNumber} />
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

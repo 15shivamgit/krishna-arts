@@ -6,8 +6,8 @@ const className =
   "fixed bottom-5 right-4 z-30 inline-flex size-14 items-center justify-center rounded-full bg-success text-destructive-foreground shadow-lg transition-transform duration-micro ease-smooth hover:scale-105 md:right-6";
 
 /**
- * Floating chat button on every page. Until the owners enter a real number (Admin > Settings,
- * Phase 4) it opens the Contact page instead: a made-up number would send customers to a stranger.
+ * Floating chat button on every page. Until the owners enter a real number (Admin > Settings >
+ * Contact) it opens the Contact page instead: a made-up number would send customers to a stranger.
  * Phase 6 passes the painting name on painting pages.
  */
 export async function WhatsAppButton({
