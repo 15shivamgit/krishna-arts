@@ -1,6 +1,6 @@
 # Data Model (Prisma, MySQL 8)
 
-`prisma/schema.prisma` becomes the source of truth once Phase 2 writes it. Conventions in 12-backend-conventions.md: `cuid()` ids, money in integer paise, models PascalCase mapped to snake_case plural tables, columns camelCase, `createdAt`/`updatedAt` on mutable tables, enums UPPER_SNAKE_CASE.
+`prisma/schema.prisma` is the source of truth (written in Phase 2). Conventions in 12-backend-conventions.md: `cuid()` ids, money in integer paise, models PascalCase mapped to snake_case plural tables, columns camelCase, `createdAt`/`updatedAt` on mutable tables, enums UPPER_SNAKE_CASE.
 
 ## Enums
 - Role: CUSTOMER, ADMIN
@@ -28,11 +28,11 @@
 - **CartItem**: id, cartId, paintingId, quantity, createdAt. Unique (cartId, paintingId). No price stored (Kratavo ADR-033).
 
 ## Orders and payments
-- **OrderCounter**: year (PK), lastNumber. Also used for custom requests with a separate row key (`kind`, `year`).
+- **SequenceCounter**: name (PK, e.g. `order-2026`, `custom-2026`, `certificate-2026`), lastNumber. Incremented atomically by `src/services/sequences.ts`.
 - **Order**: id, orderNumber (unique, `KA-2026-000001`), userId, status, paymentStatus, addressSnapshot (Json), shippingZone, subtotal, shippingCharge, total (all paise), courierName?, trackingNumber?, customerNote?, idempotencyKey (unique), placedAt?, packedAt?, shippedAt?, deliveredAt?, cancelledAt?, cancelReason?, createdAt, updatedAt. Index (userId, createdAt), (status, createdAt).
 - **OrderItem**: id, orderId, paintingId, titleSnapshot, slugSnapshot, imageSnapshot?, sizeSnapshot, materialSnapshot, unitPrice, quantity, certificateNumber? (unique, set at DELIVERED, `KA-COA-2026-000123`)
 - **OrderStatusHistory**: id, orderId, fromStatus?, toStatus, note?, adminId?, createdAt. Notes starting `[internal] ` are hidden from customers.
-- **Payment**: id, orderId?, customRequestId? (exactly one is set, CHECK constraint), kind, amount, status, razorpayOrderId (unique), razorpayPaymentId? (unique), failureReason?, paidAt?, createdAt, updatedAt
+- **Payment**: id, orderId?, customRequestId? (exactly one is set; enforced by the payment services and tested, because MySQL refuses CHECKs on cascading foreign-key columns), kind, amount, status, razorpayOrderId (unique), razorpayPaymentId? (unique), failureReason?, paidAt?, createdAt, updatedAt
 - **WebhookEvent**: id, eventId (unique), type, receivedAt
 
 ## Custom orders

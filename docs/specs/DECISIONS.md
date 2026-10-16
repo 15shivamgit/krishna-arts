@@ -84,3 +84,11 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - Remembered language | next-intl keeps the visitor's last language in a cookie, so `/` opens Hindi for someone who chose Hindi | next-intl default; search engines (no cookie) always get English at `/`.
 - WhatsApp button without a number | Opens the Contact page until Admin > Settings has a real number | A made-up number would send customers to a stranger.
 - Dark mode | Owner request (after Phase 1). Moon/sun button in the header (in the drawer on phones), warm dark palette in `globals.css` `.dark`, next-themes with no flash. Default is light (the brand look); the choice is remembered per browser. The full logo sits on a cream plate in dark mode. Admin gets the same toggle. Replaces "light mode only / dark mode in PARKING-LOT" | Owner request.
+
+## 2026-10-16 (Phase 2 build)
+- Counters | One `SequenceCounter` table with named rows (`order-2026`, `custom-2026`, `certificate-2026`) instead of separate counter tables; the year is the IST calendar year | One atomic upsert for every number type.
+- Payment parent rule | "Exactly one of orderId / customRequestId" is enforced in the payment services and a test, not a CHECK | MySQL error 3823: CHECKs cannot use columns of a cascading foreign key.
+- Test database | Database tests run on the dev database and leave it unchanged (read-only, the idempotent seed, or a transaction that is always rolled back). No second test database | Simpler setup for the owners; same approach as Kratavo.
+- Database collation | Keep MySQL 8's default `utf8mb4_0900_ai_ci` on the existing databases (also case-insensitive) | The databases were already created; no benefit in changing.
+- Dev logins | Seeded dev customers (asha/rohan/anita .dev@example.com) use the same password as SEED_ADMIN_PASSWORD; skipped in production | No extra secrets to manage in development.
+- Sample stock | Sold sample paintings either belong to a seeded dev order (SALE movement) or are marked "sold at a mela" (SOLD_OFFLINE), so stock always equals the sum of stock movements | The invariant is tested.

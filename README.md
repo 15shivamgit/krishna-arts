@@ -16,7 +16,14 @@ Project docs are in `docs/` (start with `docs/README.md`). Current phase: see `d
    CREATE DATABASE krishna_arts_shadow CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
 3. `npm run db:check` should print the MySQL version.
-4. `npm run dev` and open http://localhost:3000 (Hindi: http://localhost:3000/hi). The home page shows "Server and database are running."
+4. `npm run db:migrate` creates the tables, `npm run db:seed` adds the admin, settings and sample data (safe to run again).
+5. `npm run dev` and open http://localhost:3000 (Hindi: http://localhost:3000/hi). The home page shows "Server and database are running."
+
+### Development logins (seeded, development only)
+- Admin: `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` from `.env`
+- Customers: `asha.dev@example.com`, `rohan.dev@example.com`, `anita.dev@example.com`, same password as the admin
+
+Sample paintings, banners, media and testimonials are marked "(Sample)" / "[Sample]"; the owners replace them in the admin panel.
 
 ## Scripts
 | Command | Does |
@@ -26,6 +33,11 @@ Project docs are in `docs/` (start with `docs/README.md`). Current phase: see `d
 | `npm run lint` / `npm run typecheck` / `npm test` | Checks (all must pass before a phase is done) |
 | `npm run format` | Prettier |
 | `npm run db:check` | Test the MySQL connection |
+| `npm run db:migrate` / `npm run db:deploy` | Apply migrations (development / production) |
+| `npm run db:seed` | Add missing seed data; never overwrites |
+| `npm run db:reset` | Development only: drop everything, migrate, seed again |
+| `npm run db:studio` | Browse the database in the browser (Prisma Studio) |
+| `npm run db:placeholders` | Regenerate the sample images in `public/placeholders` |
 
 ## Folders
-`src/app` pages and API routes, `src/components` UI, `src/lib` helpers, `src/i18n` English/Hindi text, `prisma` database schema, `public/brand` logo files, `tests` unit tests.
+`src/app` pages and API routes, `src/components` UI, `src/lib` helpers, `src/i18n` English/Hindi text, `src/services` business logic, `prisma` schema, migrations and seed, `public/brand` logo files, `public/placeholders` sample images, `tests` unit and database tests.
