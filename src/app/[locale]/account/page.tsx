@@ -1,19 +1,28 @@
-import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ComingSoon } from "@/components/layout/coming-soon";
+import { AccountSection } from "@/components/account/account-section";
+import { ProfileForm } from "@/components/account/profile-form";
+import { requireUserPage } from "@/lib/session";
+import { getProfile } from "@/services/auth";
 
-// Placeholder until its phase (docs/specs/04-roadmap.md).
-type Props = { params: Promise<{ locale: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "nav" });
-  return { title: t("account"), robots: { index: false } };
+  const t = await getTranslations({ locale, namespace: "account" });
+  return { title: t("title") };
 }
 
-export default async function Page({ params }: Props) {
+export default async function AccountPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("nav");
-  return <ComingSoon title={t("account")} />;
+  const user = await requireUserPage(locale, "/account");
+  const profile = await getProfile(user.id);
+  const t = await getTranslations("account");
+
+  return (
+    <AccountSection title={t("profileTitle")}>
+      <ProfileForm
+        email={profile?.email ?? ""}
+        initial={{ name: profile?.name ?? "", phone: profile?.phone ?? "" }}
+      />
+    </AccountSection>
+  );
 }

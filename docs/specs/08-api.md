@@ -5,14 +5,14 @@ Wrapper: (P) publicRoute, (U) userRoute, (A) adminRoute. Lists are cursor pagina
 
 ## Auth (NextAuth + own routes)
 - /api/auth/[...nextauth] (NextAuth credentials sign in/out)
-- POST /api/auth/register (P, rate limited)
-- POST /api/auth/forgot-password (P, rate limited, always the same answer)
+- POST /api/auth/register?locale=en|hi (P, rate limited; locale picks the link language in the welcome email)
+- POST /api/auth/forgot-password (P, rate limited, always the same answer; body `{ email, locale? }`)
 - POST /api/auth/reset-password (P)
 
 ## Account (U)
 - GET, PATCH /api/account/profile
 - POST /api/account/change-password
-- GET, POST /api/addresses; PATCH, DELETE /api/addresses/[id]
+- GET, POST /api/account/addresses; PATCH, DELETE /api/account/addresses/[id] (under /api/account so the middleware login check covers them; body `{ address, isDefault }`)
 
 ## Catalog (P)
 Storefront pages read services directly on the server; these routes serve client-side filtering and search.

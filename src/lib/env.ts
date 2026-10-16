@@ -29,8 +29,7 @@ const baseEnvSchema = z.object({
     .min(1, "DATABASE_URL is required")
     .startsWith("mysql://", "DATABASE_URL must be a mysql:// URL"),
 
-  // Required from Phase 3 (auth).
-  AUTH_SECRET: optional(z.string().min(32, "AUTH_SECRET must be at least 32 characters")),
+  AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters (see .env.example)"),
   NEXTAUTH_URL: optional(z.url()),
 
   // Used only by prisma/seed.ts.
@@ -74,7 +73,6 @@ const envSchema = baseEnvSchema.superRefine((env, ctx) => {
   const require = (key: string, present: boolean, message: string) => {
     if (!present) ctx.addIssue({ code: "custom", path: [key], message });
   };
-  require("AUTH_SECRET", Boolean(env.AUTH_SECRET), "Set AUTH_SECRET in production");
   require("NEXTAUTH_URL", Boolean(env.NEXTAUTH_URL), "Set NEXTAUTH_URL in production");
   require("EMAIL_PROVIDER", Boolean(
     env.EMAIL_PROVIDER,

@@ -28,7 +28,7 @@ export async function verifyPassword(
 }
 
 // Short list of passwords that satisfy "8+ characters with a letter and a number" but are
-// trivially guessable (security.md: check against trivially weak passwords).
+// trivially guessable (docs/specs/02-architecture.md, Security).
 const WEAK_PASSWORDS = new Set([
   "password1",
   "password12",

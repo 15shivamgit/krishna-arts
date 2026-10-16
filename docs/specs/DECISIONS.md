@@ -92,3 +92,12 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - Database collation | Keep MySQL 8's default `utf8mb4_0900_ai_ci` on the existing databases (also case-insensitive) | The databases were already created; no benefit in changing.
 - Dev logins | Seeded dev customers (asha/rohan/anita .dev@example.com) use the same password as SEED_ADMIN_PASSWORD; skipped in production | No extra secrets to manage in development.
 - Sample stock | Sold sample paintings either belong to a seeded dev order (SALE movement) or are marked "sold at a mela" (SOLD_OFFLINE), so stock always equals the sum of stock movements | The invariant is tested.
+
+## 2026-10-16 (Phase 3 build)
+- Phone numbers | Stored with country code: Indian mobiles typed as 10 digits (or with 0 / 91) become +91XXXXXXXXXX; other countries need a leading + and 8-15 digits | Buyers abroad; Kratavo accepted Indian numbers only.
+- Translated form errors | Zod messages are i18n keys (`validation.*`), with a global default key for rules without a message; forms translate them, server field errors use the same keys; a test checks every key used in the code exists in English and Hindi | One schema for browser and API, errors in both languages.
+- Addresses | Country (ISO code) first; India uses the state list and a 6-digit pincode, other countries a free state/region and postal code; the canonical Indian state name is stored so the shipping zone is reliable. API under /api/account/addresses (replaces /api/addresses) | Middleware login check covers it; international buyers.
+- Locale-aware auth | Account and auth pages exist in English and Hindi; middleware redirects keep the /hi prefix; the reset link opens in the language it was requested from | Hindi visitors stay in Hindi.
+- Admin panel root | /admin has its own root layout (English, outside the locale routing) that calls requireAdminPage | A new admin page cannot skip the check.
+- No email verification and no Google login in v1 | Already in PARKING-LOT.md | Smaller scope; login is still required to order.
+- Production needs an email provider | The server refuses to start in production without EMAIL_PROVIDER/EMAIL_FROM (password reset must work) | Seen in a local production test; deliberate.

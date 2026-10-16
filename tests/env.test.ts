@@ -5,7 +5,8 @@ const base = {
   NODE_ENV: "development",
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
   NEXT_PUBLIC_SITE_NAME: "Krishna Arts",
-  DATABASE_URL: "mysql://user:pass@localhost:3307/krishna_arts",
+  DATABASE_URL: "mysql://user:pass@localhost:3306/krishna_arts",
+  AUTH_SECRET: "x".repeat(32),
 };
 
 describe("parseEnv", () => {
@@ -31,7 +32,12 @@ describe("parseEnv", () => {
     );
   });
 
-  it("requires auth and email settings in production", () => {
-    expect(() => parseEnv({ ...base, NODE_ENV: "production" })).toThrow(/AUTH_SECRET/);
+  it("requires a long AUTH_SECRET", () => {
+    expect(() => parseEnv({ ...base, AUTH_SECRET: "short" })).toThrow(/AUTH_SECRET/);
+  });
+
+  it("requires email and the site URL settings in production", () => {
+    expect(() => parseEnv({ ...base, NODE_ENV: "production" })).toThrow(/EMAIL_PROVIDER/);
+    expect(() => parseEnv({ ...base, NODE_ENV: "production" })).toThrow(/NEXTAUTH_URL/);
   });
 });

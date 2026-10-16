@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Devanagari, Playfair_Display, Poppins } from "next/font/google";
+import {
+  bodyFont as body,
+  devanagariFont as devanagari,
+  headingFont as heading,
+} from "@/app/fonts";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -12,28 +16,6 @@ import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { siteConfig } from "@/config/site";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
-
-// Self-hosted by next/font, only the weights in use (docs/specs/09-design.md).
-const body = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-body",
-  display: "swap",
-});
-const heading = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-heading",
-  display: "swap",
-});
-// Loaded only on Hindi pages (its variable is applied only there), so English pages stay light.
-const devanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["400", "500", "600"],
-  variable: "--font-devanagari",
-  display: "swap",
-  preload: false,
-});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

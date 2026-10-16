@@ -12,7 +12,7 @@ export function hashToken(token: string): string {
 }
 
 /**
- * CSRF defence for custom state-changing routes (security.md): the browser-sent Origin must match
+ * CSRF defence for custom state-changing routes (docs/specs/02-architecture.md): the browser-sent Origin must match
  * this site. NextAuth's own routes use its CSRF token instead.
  */
 export function assertSameOrigin(request: Request, siteUrl: string): void {
