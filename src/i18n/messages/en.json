@@ -17,7 +17,8 @@
     "skipToContent": "Skip to content",
     "toggleTheme": "Switch light / dark mode",
     "switchLanguage": "हिंदी में देखें",
-    "languageShort": "हिं"
+    "languageShort": "हिं",
+    "blog": "Blog"
   },
   "footer": {
     "contact": "Contact",
@@ -29,7 +30,8 @@
     "privacy": "Privacy policy",
     "terms": "Terms and conditions",
     "securePayments": "Secure payments by Razorpay",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "followUs": "Follow us on {name}"
   },
   "whatsapp": {
     "label": "Chat with us on WhatsApp",
@@ -523,5 +525,44 @@
     "whatsappMessage": "Namaste, I have a question about my custom painting request {number}.",
     "secure": "Secure payment by Razorpay",
     "uploadFailed": "That photo could not be uploaded. Use a JPG, PNG or WebP photo and try again."
+  },
+  "blog": {
+    "title": "Blog",
+    "eyebrow": "Krishna Arts journal",
+    "heading": "Stories from our studio",
+    "all": "All",
+    "filterStory": "Stories",
+    "filterPhotos": "Photos",
+    "filterVideo": "Videos",
+    "filterNewspaper": "In the news",
+    "STORY": "Story",
+    "PHOTOS": "Photo gallery",
+    "VIDEO": "Video",
+    "NEWSPAPER": "In the news",
+    "featured": "Featured",
+    "readMore": "Read more",
+    "watch": "Watch the video",
+    "photoCount": "{count, plural, one {# photo} other {# photos}}",
+    "empty": "No posts here yet.",
+    "emptyText": "Check back soon, or follow us on Instagram for the latest from our studio.",
+    "newer": "Newer posts",
+    "older": "Older posts",
+    "pageOf": "Page {page} of {pages}",
+    "back": "All posts",
+    "gallery": "Photos",
+    "source": "Published in {name}",
+    "readOriginal": "Read the original",
+    "playVideo": "Play video: {title}",
+    "more": "More from the blog",
+    "englishOnly": "This post is available in English only.",
+    "openImage": "Enlarge photo {number} of {total}",
+    "closeImage": "Close",
+    "ctaTitle": "Like what you see?",
+    "ctaText": "Every painting is handmade in gold foil. Visit the shop, or ask us to paint one just for you.",
+    "ctaShop": "Visit the shop",
+    "ctaCustom": "Order a custom painting",
+    "filters": "Filter posts",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo"
   }
 }

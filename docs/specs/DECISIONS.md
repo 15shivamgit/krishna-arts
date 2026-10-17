@@ -178,3 +178,11 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - Lighthouse on this computer | 81-84 (About 75) instead of >= 90; images appear in about 0.5 s but the simulation multiplies this computer's slow CPU timings. The target stays; it is checked with PageSpeed Insights on staging | Honest result; no hosting yet.
 - Known English bits on Hindi pages | Painting material, city and the shop's own admin-entered texts without a Hindi version, server error messages for rare conflicts, and emails stay English | Owner-entered or by design (05-integrations.md).
 
+## 2026-10-17 (owner requests after Phase 10)
+- Instagram | `social.instagram` defaults to https://www.instagram.com/krishna_arts_tanjore_painting (the share-tracking part of the link removed) | Owner gave the link.
+- Footer social icons | Round outline icons (Instagram, Facebook, YouTube drawn as small SVGs because lucide has no brand icons; WhatsApp when a number is set) under the brand line; the text links in the Contact column were removed | Owner request with a screenshot.
+- Blog | A full blog (posts with their own pages), chosen by the owner over a simple gallery: new tables BlogPost and BlogImage, Admin > Blog, /blog and /blog/[slug], in the menu and sitemap, Settings > Blog (show in menu, intro). Media items (About page "As seen in") stay as they are | Photos, videos and newspaper features with text, editable later.
+- Blog samples | Five "[Sample]" posts with placeholder photos are seeded only when the blog is empty, so deleted posts never come back | Owner asked for dummy content to replace later.
+- Blog delete | Permanent, with photo cleanup (posts are not referenced by orders) | Simpler than soft delete for content.
+- Blog page weight | Post page first-load JS 153 KB (gallery lightbox, video, share); the 150 KB budget covers Home, Shop and Painting, which are unchanged (Home 142 KB) | 14-performance-and-motion.md.
+

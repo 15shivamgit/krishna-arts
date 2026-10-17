@@ -17,7 +17,8 @@
     "skipToContent": "मुख्य सामग्री पर जाएँ",
     "toggleTheme": "लाइट / डार्क मोड बदलें",
     "switchLanguage": "View in English",
-    "languageShort": "EN"
+    "languageShort": "EN",
+    "blog": "ब्लॉग"
   },
   "footer": {
     "contact": "संपर्क",
@@ -29,7 +30,8 @@
     "privacy": "गोपनीयता नीति",
     "terms": "नियम और शर्तें",
     "securePayments": "Razorpay द्वारा सुरक्षित भुगतान",
-    "rights": "सर्वाधिकार सुरक्षित।"
+    "rights": "सर्वाधिकार सुरक्षित।",
+    "followUs": "{name} पर हमें फ़ॉलो करें"
   },
   "whatsapp": {
     "label": "WhatsApp पर बात करें",
@@ -523,5 +525,44 @@
     "whatsappMessage": "नमस्ते, मेरी कस्टम पेंटिंग रिक्वेस्ट {number} के बारे में एक सवाल है।",
     "secure": "Razorpay से सुरक्षित भुगतान",
     "uploadFailed": "यह फ़ोटो अपलोड नहीं हो पाई। JPG, PNG या WebP फ़ोटो से फिर कोशिश करें।"
+  },
+  "blog": {
+    "title": "ब्लॉग",
+    "eyebrow": "कृष्णा आर्ट्स की डायरी",
+    "heading": "हमारे स्टूडियो की कहानियाँ",
+    "all": "सभी",
+    "filterStory": "कहानियाँ",
+    "filterPhotos": "तस्वीरें",
+    "filterVideo": "वीडियो",
+    "filterNewspaper": "अख़बार में",
+    "STORY": "कहानी",
+    "PHOTOS": "फ़ोटो गैलरी",
+    "VIDEO": "वीडियो",
+    "NEWSPAPER": "अख़बार में",
+    "featured": "ख़ास",
+    "readMore": "पूरा पढ़ें",
+    "watch": "वीडियो देखें",
+    "photoCount": "{count, plural, one {# फ़ोटो} other {# फ़ोटो}}",
+    "empty": "यहाँ अभी कोई पोस्ट नहीं है।",
+    "emptyText": "जल्द ही फिर देखें, या स्टूडियो की ताज़ा ख़बरों के लिए Instagram पर हमें फ़ॉलो करें।",
+    "newer": "नई पोस्ट",
+    "older": "पुरानी पोस्ट",
+    "pageOf": "पेज {page} / {pages}",
+    "back": "सभी पोस्ट",
+    "gallery": "तस्वीरें",
+    "source": "{name} में प्रकाशित",
+    "readOriginal": "मूल ख़बर पढ़ें",
+    "playVideo": "वीडियो चलाएँ: {title}",
+    "more": "ब्लॉग से और",
+    "englishOnly": "यह पोस्ट अभी सिर्फ़ अंग्रेज़ी में है।",
+    "openImage": "फ़ोटो {number} / {total} बड़ी करें",
+    "closeImage": "बंद करें",
+    "ctaTitle": "पसंद आया?",
+    "ctaText": "हर पेंटिंग हाथ से गोल्ड फ़ॉइल में बनती है। दुकान देखें, या अपने लिए ख़ास पेंटिंग बनवाएँ।",
+    "ctaShop": "दुकान देखें",
+    "ctaCustom": "कस्टम पेंटिंग बनवाएँ",
+    "filters": "पोस्ट छाँटें",
+    "prevPhoto": "पिछली फ़ोटो",
+    "nextPhoto": "अगली फ़ोटो"
   }
 }

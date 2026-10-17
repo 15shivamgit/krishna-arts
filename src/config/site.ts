@@ -19,6 +19,7 @@ export const mainNav = [
   { href: "/shop", key: "shop", prefetch: undefined },
   { href: "/custom-order", key: "custom", prefetch: false },
   { href: "/about", key: "about", prefetch: undefined },
+  { href: "/blog", key: "blog", prefetch: undefined },
   { href: "/contact", key: "contact", prefetch: false },
 ] as const;
 

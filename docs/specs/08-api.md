@@ -58,6 +58,7 @@ Requests are addressed by their number (`KAC-2026-0001`); another customer's num
 | Paintings | GET, POST /paintings; GET, PATCH, DELETE /paintings/[id] (PATCH: full form with `expectedUpdatedAt`, or `{ isPublished }` / `{ isFeatured }`); POST /paintings/[id]/stock `{ action: "sold", note }` or `{ action: "adjust", stock, note? }` |
 | Categories | GET, POST /categories; PATCH, DELETE /categories/[id]; POST /categories/reorder |
 | (content) | Categories, banners, media, testimonials: lists are returned whole (no cursor); PATCH `{ enabled }` switches active/published |
+| Blog | GET, POST /blog (`search, type, published`); GET, PATCH, DELETE /blog/[id] (PATCH: full form with `expectedUpdatedAt`, or `{ isPublished }` / `{ isFeatured }`) |
 | Banners | GET, POST /banners; PATCH, DELETE /banners/[id]; POST /banners/reorder |
 | Media | GET, POST /media; PATCH, DELETE /media/[id]; POST /media/reorder |
 | Testimonials | GET, POST /testimonials; PATCH, DELETE /testimonials/[id]; POST /testimonials/reorder |

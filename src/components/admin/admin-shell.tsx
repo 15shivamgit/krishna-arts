@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   FolderTree,
   Image as ImageIcon,
   LayoutDashboard,
@@ -61,6 +62,7 @@ const NAV: NavItem[] = [
   { href: "/admin/paintings", label: "Paintings", icon: Palette },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
+  { href: "/admin/blog", label: "Blog", icon: BookOpen },
   { href: "/admin/media", label: "Media", icon: Newspaper },
   { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
   { href: "/admin/customers", label: "Customers", icon: Users },

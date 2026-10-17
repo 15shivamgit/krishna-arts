@@ -17,11 +17,12 @@ const iconLink =
 // Name and logo come from Admin > Settings.
 export async function Header({ site }: { site: SiteInfo }) {
   const t = await getTranslations();
+  const hidden = site.showBlog ? [] : ["/blog"];
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
       <div className="container flex h-16 items-center gap-2 md:h-20">
-        <MobileMenu />
+        <MobileMenu hidden={hidden} />
 
         <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={site.name}>
           <BrandLogo
@@ -37,7 +38,7 @@ export async function Header({ site }: { site: SiteInfo }) {
         </Link>
 
         <nav aria-label={t("nav.menu")} className="ml-auto hidden md:block">
-          <NavLinks />
+          <NavLinks hidden={hidden} />
         </nav>
 
         <div className="ml-auto flex items-center gap-1 md:ml-2">

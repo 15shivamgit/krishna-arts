@@ -180,6 +180,24 @@ const TABS: TabDef[] = [
     ],
   },
   {
+    id: "blog",
+    label: "Blog",
+    intro: "Posts are added in Admin > Blog.",
+    fields: [
+      {
+        key: "blog.showInMenu",
+        label: "Show Blog in the website menu",
+        kind: "boolean",
+      },
+      {
+        key: "blog.intro",
+        label: "Intro text on the Blog page",
+        kind: "bilingualLong",
+        max: 400,
+      },
+    ],
+  },
+  {
     id: "home",
     label: "Home and About",
     fields: [

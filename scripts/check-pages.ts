@@ -101,12 +101,20 @@ async function main(): Promise<void> {
 
   const paintings = await json<{ slug: string }[]>(page, "/api/paintings?limit=1");
   const slug = paintings?.[0]?.slug;
+  await page.goto(`${BASE}/blog`, { waitUntil: "domcontentloaded" });
+  const post = await page
+    .locator('main a[href^="/blog/"]')
+    .first()
+    .getAttribute("href")
+    .catch(() => null);
   const publicPaths = [
     "/",
     "/shop",
     ...(slug ? [`/shop/${slug}`] : []),
     "/custom-order",
     "/about",
+    "/blog",
+    ...(post ? [post] : []),
     "/contact",
     "/shipping-policy",
     "/returns-policy",

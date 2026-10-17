@@ -2,22 +2,23 @@ import { destroyImage, publicIdFromUrl } from "@/lib/cloudinary";
 import { getPrisma } from "@/lib/prisma";
 import { SETTING_KEYS } from "@/lib/settings-schema";
 
-// Removing an image from a painting, category, banner, media item, testimonial or setting deletes
+// Removing an image from a painting, blog post, category, banner, media item, testimonial or setting deletes
 // it from Cloudinary when nothing else still shows it (06-admin-module.md, module 4). Only images
 // we uploaded (our Cloudinary folder) are ever deleted; pasted links and site paths are left alone.
 
 /** True when any row or setting still references the image (by URL or Cloudinary public id). */
 export async function isImageInUse(url: string, publicId: string): Promise<boolean> {
   const prisma = getPrisma();
-  const [paintings, categories, banners, media, testimonials, settings] = await Promise.all([
+  const [paintings, blog, categories, banners, media, testimonials, settings] = await Promise.all([
     prisma.paintingImage.count({ where: { OR: [{ url }, { publicId }] } }),
+    prisma.blogImage.count({ where: { OR: [{ url }, { publicId }] } }),
     prisma.category.count({ where: { imageUrl: url } }),
     prisma.banner.count({ where: { OR: [{ imageUrl: url }, { mobileImageUrl: url }] } }),
     prisma.mediaItem.count({ where: { imageUrl: url } }),
     prisma.testimonial.count({ where: { photoUrl: url } }),
     prisma.setting.findMany({ where: { key: { in: [...SETTING_KEYS] } }, select: { value: true } }),
   ]);
-  if (paintings + categories + banners + media + testimonials > 0) return true;
+  if (paintings + blog + categories + banners + media + testimonials > 0) return true;
   return settings.some((row) => JSON.stringify(row.value).includes(publicId));
 }
 

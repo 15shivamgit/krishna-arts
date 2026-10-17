@@ -1,8 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { SocialIcons } from "@/components/layout/social-icons";
 import { mainNav, policyNav } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import type { SiteInfo } from "@/lib/site-info";
+import { whatsappHref } from "@/lib/whatsapp";
 
 const linkClass =
   "inline-flex min-h-9 items-center text-footer-foreground/85 hover:text-footer-foreground hover:underline";
@@ -14,9 +16,12 @@ const headingClass =
 export async function Footer({ site }: { site: SiteInfo }) {
   const t = await getTranslations();
   const year = new Date().getFullYear();
-  const hasContact = Boolean(
-    site.phone || site.email || site.city || site.supportHours || site.social.length,
-  );
+  const hasContact = Boolean(site.phone || site.email || site.city || site.supportHours);
+  const whatsapp = whatsappHref(site.whatsappNumber, t("whatsapp.message"));
+  const social = [
+    ...site.social.map((item) => ({ network: item.label, href: item.href })),
+    ...(whatsapp ? [{ network: "WhatsApp" as const, href: whatsapp }] : []),
+  ];
 
   return (
     <footer className="mt-16 bg-footer text-footer-foreground">
@@ -29,18 +34,25 @@ export async function Footer({ site }: { site: SiteInfo }) {
             <span className="font-heading text-2xl font-semibold">{site.name}</span>
           </div>
           <p className="mt-4 max-w-sm text-sm text-footer-foreground/85">{t("footer.about")}</p>
+          <SocialIcons
+            className="mt-5"
+            links={social}
+            label={(name) => t("footer.followUs", { name })}
+          />
         </div>
 
         <nav aria-label={t("footer.explore")}>
           <h2 className={headingClass}>{t("footer.explore")}</h2>
           <ul className="mt-3 space-y-1 text-sm">
-            {mainNav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} prefetch={item.prefetch} className={linkClass}>
-                  {t(`nav.${item.key}`)}
-                </Link>
-              </li>
-            ))}
+            {mainNav
+              .filter((item) => site.showBlog || item.href !== "/blog")
+              .map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} prefetch={item.prefetch} className={linkClass}>
+                    {t(`nav.${item.key}`)}
+                  </Link>
+                </li>
+              ))}
           </ul>
         </nav>
 
@@ -77,21 +89,6 @@ export async function Footer({ site }: { site: SiteInfo }) {
               ) : null}
               {site.city ? <li className="py-1">{site.city}</li> : null}
               {site.supportHours ? <li className="py-1">{site.supportHours}</li> : null}
-              {site.social.length > 0 ? (
-                <li className="flex flex-wrap gap-x-4">
-                  {site.social.map((item) => (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={linkClass}
-                    >
-                      {item.label}
-                    </a>
-                  ))}
-                </li>
-              ) : null}
             </ul>
           </div>
         ) : null}

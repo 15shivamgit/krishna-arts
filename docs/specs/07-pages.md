@@ -4,9 +4,9 @@ Rule: any customer should be able to buy within a few clicks. Large painting ima
 Patterns taken from reference sites are explained in 10-reference-sites.md.
 
 ## Header and footer (every page)
-- Header: logo, Home, Shop, Custom Order, About, Contact, cart icon (with count), login/account icon, EN / हिं toggle.
+- Header: logo, Home, Shop, Custom Order, About, Blog (can be hidden in Settings > Blog), Contact, cart icon (with count), login/account icon, EN / हिं toggle.
 - On mobile (< 768px): logo, cart icon, menu button. The menu opens a drawer with the other links.
-- Footer: short brand line, quick links, policy links, contact (phone, email, WhatsApp), social links, "Secure payments by Razorpay".
+- Footer: short brand line with round social icons under it (Instagram, Facebook, YouTube from Settings, plus WhatsApp), quick links, policy links, contact (phone, email, city), "Secure payments by Razorpay".
 - Floating WhatsApp button, bottom right, on every page except checkout.
 
 ## Home
@@ -50,6 +50,12 @@ Short explainer (how it works in 4 steps, typical time, advance payment) then th
 
 ## About
 Story of the artists, journey, photos, news coverage, mela photos, notable visitors (CM of Bihar). Media items grouped by type, newest first. Videos are links (YouTube) shown as embedded players.
+
+## Blog (/blog, /blog/[slug])
+Owner request (2026-10-17). Stories, photo galleries (melas, exhibitions, visits), YouTube videos and newspaper / TV features, managed in Admin > Blog.
+- List: band with heading and intro (Settings > Blog), filter chips (All, Stories, Photos, Videos, In the news; with counts, empty types hidden), the newest featured post as a large card, then a grid of cards (picture with type badge, play icon or photo count, date and source, title, two lines, "Read more"). 12 per page with Newer / Older links (`?type=photos&page=2`).
+- Post: back link, type badge, title, summary, date, source, share; the video (click to play) or the first photo; the text (drop cap in English); the other photos as a gallery with a lightbox (previous / next, arrow keys); "Read the original" box for a source link; three more posts; a band linking to the shop and custom orders.
+- Hindi text falls back to English with a short note. Posts are static pages refreshed by the `blog` tags on every admin save.
 
 ## Contact
 Form (name, email, phone, message), WhatsApp button, phone, email, social links, city/state (no full address unless owners want it).

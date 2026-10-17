@@ -109,6 +109,16 @@ export const SETTING_DEFINITIONS = {
     },
   },
 
+  // ---------- Blog ----------
+  "blog.showInMenu": { schema: z.boolean(), default: true },
+  "blog.intro": {
+    schema: bilingual(400),
+    default: {
+      en: "Stories from our studio: melas and exhibitions, the people who visit us, videos of the work, and what the newspapers wrote.",
+      hi: "हमारे स्टूडियो की कहानियाँ: मेले और प्रदर्शनियाँ, हमसे मिलने आए लोग, काम के वीडियो, और अख़बारों ने क्या लिखा।",
+    },
+  },
+
   // ---------- Home and About ----------
   "home.trustChips": {
     schema: z.array(bilingual(40)).max(4),

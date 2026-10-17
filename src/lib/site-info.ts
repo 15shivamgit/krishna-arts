@@ -16,6 +16,8 @@ export interface SiteInfo {
   city: string | null;
   supportHours: string | null;
   social: { label: "Instagram" | "Facebook" | "YouTube"; href: string }[];
+  /** Admin > Settings > Blog: show Blog in the menu and footer. */
+  showBlog: boolean;
 }
 
 export async function getSiteInfo(locale: string): Promise<SiteInfo> {
@@ -47,5 +49,6 @@ export async function getSiteInfo(locale: string): Promise<SiteInfo> {
     city: settings["site.city"],
     supportHours: settings["site.supportHours"],
     social,
+    showBlog: settings["blog.showInMenu"],
   };
 }
