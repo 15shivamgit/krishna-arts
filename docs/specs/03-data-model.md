@@ -1,19 +1,54 @@
-# Data Model (MySQL)
+# Data Model (Prisma, MySQL 8)
 
-- **users:** id, name, email, phone, password_hash, role (customer/admin), created_at
-- **addresses:** id, user_id, full_name, phone, line1, line2, city, state, pincode, country, is_default
-- **password_resets:** id, user_id, token_hash, expires_at, used_at
-- **categories:** id, name_en, name_hi, slug
-- **paintings:** id, slug, title_en, title_hi, description_en, description_hi, category_id, price, size, material, stock, is_featured, is_published, is_sold, created_at, updated_at
-- **painting_images:** id, painting_id, image_url, sort_order
-- **cart_items:** id, user_id, painting_id, quantity
-- **orders:** id, order_number, user_id, address_snapshot (JSON), subtotal, shipping_charge, total, payment_status (pending/paid/failed/refunded), order_status (placed/packed/shipped/delivered/cancelled), shipping_zone, courier_name, tracking_number, created_at
-- **order_items:** id, order_id, painting_id, title_snapshot, price_snapshot, quantity
-- **payments:** id, order_id (nullable), custom_request_id (nullable), amount, kind (full/advance/balance), status, razorpay_order_id, razorpay_payment_id, created_at
-- **custom_requests:** id, user_id, description, size, colors, budget, needed_by, status, quoted_price, advance_percent, estimated_days, admin_message, courier_name, tracking_number, created_at
-- **custom_request_images:** id, request_id, image_url
-- **contact_messages:** id, name, email, phone, message, created_at
-- **media_items:** id, type (news/mela/visit), title_en, title_hi, url, date
-- **settings:** key, value (whatsapp, phone, email, shipping rates, social links, banner)
+`prisma/schema.prisma` is the source of truth (written in Phase 2). Conventions in 12-backend-conventions.md: `cuid()` ids, money in integer paise, models PascalCase mapped to snake_case plural tables, columns camelCase, `createdAt`/`updatedAt` on mutable tables, enums UPPER_SNAKE_CASE.
 
-Notes: store money as integer paise or DECIMAL(10,2), never float. Unique index on users.email, paintings.slug, orders.order_number, payments.razorpay_payment_id. snapshot title/price in order_items so old orders never change. Add indexes on foreign keys and on paintings(category_id, is_published).
+## Enums
+- Role: CUSTOMER, ADMIN
+- OrderStatus: PENDING (awaiting payment), PLACED (paid), PACKED, SHIPPED, DELIVERED, CANCELLED
+- PaymentStatus: PENDING, PAID, FAILED, REFUNDED
+- PaymentKind: FULL, ADVANCE, BALANCE
+- CustomStatus: REQUESTED, QUOTED, ACCEPTED, DECLINED, IN_PROGRESS, READY, SHIPPED, DELIVERED, CANCELLED
+- ShippingZone: BIHAR, REST_OF_INDIA, INTERNATIONAL
+- StockReason: INITIAL, SALE, CANCEL_RESTORE, SOLD_OFFLINE, ADJUSTMENT
+- MediaType: NEWS, MELA, VISIT
+
+## Accounts
+- **User** (`users`): id, name, email (unique), phone, passwordHash, role, isActive, passwordChangedAt?, lastLoginAt?, createdAt, updatedAt
+- **PasswordResetToken**: id, userId, tokenHash (unique), expiresAt, usedAt?, createdAt
+- **Address**: id, userId, fullName, phone, line1, line2?, city, state, pincode, country (ISO code, default "IN"), isDefault, createdAt, updatedAt
+
+## Catalog
+- **Category**: id, nameEn, nameHi?, slug (unique), imageUrl?, sortOrder, isActive, deletedAt?, createdAt, updatedAt
+- **Painting**: id, slug (unique), titleEn, titleHi?, descriptionEn?, descriptionHi?, categoryId, price (Int paise), widthCm (Decimal 5,1), heightCm (Decimal 5,1), sizeNote?, material, isFramed, weightGrams?, dispatchDays (default 3), stock (default 1), isFeatured, isPublished, metaTitle?, metaDescription?, deletedAt?, createdAt, updatedAt. Index (categoryId, isPublished, deletedAt), (isFeatured, isPublished). Sold = `stock = 0`.
+- **PaintingImage**: id, paintingId, url, publicId? (Cloudinary, for deletion), alt?, sortOrder. First by sortOrder is the cover.
+- **StockMovement**: id, paintingId, change (Int, + or -), reason, note?, orderId?, adminId?, createdAt
+
+## Cart
+- **Cart**: id, userId? (unique), guestToken? (unique), createdAt, updatedAt
+- **CartItem**: id, cartId, paintingId, quantity, createdAt. Unique (cartId, paintingId). No price stored (Kratavo ADR-033).
+
+## Orders and payments
+- **SequenceCounter**: name (PK, e.g. `order-2026`, `custom-2026`, `certificate-2026`), lastNumber. Incremented atomically by `src/services/sequences.ts`.
+- **Order**: id, orderNumber (unique, `KA-2026-000001`), userId, status, paymentStatus, addressSnapshot (Json), shippingZone, subtotal, shippingCharge, total (all paise), courierName?, trackingNumber?, customerNote?, idempotencyKey (unique), placedAt?, packedAt?, shippedAt?, deliveredAt?, cancelledAt?, cancelReason?, createdAt, updatedAt. Index (userId, createdAt), (status, createdAt).
+- **OrderItem**: id, orderId, paintingId, titleSnapshot, slugSnapshot, imageSnapshot?, sizeSnapshot, materialSnapshot, unitPrice, quantity, certificateNumber? (unique, set at DELIVERED, `KA-COA-2026-000123`)
+- **OrderStatusHistory**: id, orderId, fromStatus?, toStatus, note?, adminId?, createdAt. Notes starting `[internal] ` are hidden from customers.
+- **Payment**: id, orderId?, customRequestId? (exactly one is set; enforced by the payment services and tested, because MySQL refuses CHECKs on cascading foreign-key columns), kind, amount, status, razorpayOrderId (unique), razorpayPaymentId? (unique), failureReason?, paidAt?, createdAt, updatedAt
+- **WebhookEvent**: id, eventId (unique), type, receivedAt
+
+## Custom orders
+- **CustomRequest**: id, requestNumber (unique, `KAC-2026-0001`), userId, description, size?, colors?, budgetMin?, budgetMax? (paise), neededBy? (Date), status, quotedPrice?, advancePercent?, estimatedDays?, adminMessage?, declineReason?, courierName?, trackingNumber?, addressSnapshot? (Json, chosen when accepting the quote), quotedAt?, acceptedAt?, deliveredAt?, createdAt, updatedAt. Index (userId, createdAt), (status, createdAt).
+- **CustomRequestImage**: id, requestId, url, sortOrder (max 3 per request)
+- **CustomRequestHistory**: id, requestId, fromStatus?, toStatus, note?, adminId?, createdAt
+
+## Content
+- **Banner**: id, imageUrl, mobileImageUrl?, titleEn, titleHi?, subtitleEn?, subtitleHi?, ctaLabelEn?, ctaLabelHi?, ctaHref?, sortOrder, isActive, startsAt?, endsAt?, createdAt, updatedAt. At most 3 active.
+- **MediaItem**: id, type, titleEn, titleHi?, url? (news link or YouTube), imageUrl?, date?, isPublished, sortOrder, createdAt, updatedAt
+- **Testimonial**: id, name, city?, quoteEn, quoteHi?, photoUrl?, isPublished, sortOrder, createdAt, updatedAt
+- **ContactMessage**: id, name, email, phone?, message, isRead, createdAt
+- **Setting**: key (PK), value (Json), updatedAt. Keys listed in 06-admin-module.md (Settings).
+
+## Rules
+- CHECK constraints (in a migration, Prisma does not model them): stock >= 0, price > 0, quantities > 0, amounts >= 0, advancePercent between 0 and 100, Payment has exactly one parent.
+- Snapshots in OrderItem and Order.addressSnapshot so old orders never change.
+- Orders, payments and custom requests are never deleted. Users with orders are deactivated, not deleted.
+- Paintings in any order cannot be hard-deleted; soft delete renames the slug to `<slug>-deleted-<id>` so it can be reused.

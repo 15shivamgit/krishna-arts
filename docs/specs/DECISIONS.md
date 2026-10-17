@@ -1,11 +1,12 @@
 # Decisions Log
 
-Format: date | decision | reason
+Format: decision | reason. Newest at the bottom, with the date it was made.
 
+## Initial (before Phase 1)
 - Stack | React + Node.js + MySQL | Chosen by owner.
 - Login required to order | Owner requirement; also needed for dashboard and custom orders.
 - Docs in English | AI tools work best with English instructions.
-- Shipping | Flat rate per zone | Simple for owners to manage.
+- Shipping | Flat rate per zone | Simple for owners to manage. Size/weight-based shipping (option in the requirements PDF) is not built.
 - Courier tracking | Manual entry in v1 | Keeps scope small.
 - ORM | Prisma | Replaces the "Prisma or Sequelize" open choice in architecture; typed, simple migrations.
 - Auth token | JWT in httpOnly, Secure, SameSite cookie | Safer than localStorage against XSS. CORS must allow credentials from CLIENT_URL only.
@@ -15,4 +16,165 @@ Format: date | decision | reason
 - i18n | react-i18next is set up in Phase 1, not Phase 8 | Coding standard forbids hardcoded strings, so retrofitting later would mean rewriting every page.
 - Tax | Owners are not GST-registered; prices are final, invoice shows no GST | Revisit if turnover requires registration.
 - Payments table | Separate `payments` table for orders and custom requests | Advance + balance payments do not fit in one column on orders.
-- Folder name | Repo folder is `Tenjor`; `krishna-arts/` in architecture is the logical name only | Avoids confusion for AI tools.
+- Phases | 9 phases instead of the PDF's 10 | Content pages and polish merged; deployment is part of Phase 9.
+
+## 2026-10-16 (docs review)
+- Folder name | Repo folder is `krishna-arts` (the older `Tenjor` name is gone) | Matches the architecture doc.
+- Validation | Zod (already installed), not Joi | One library only.
+- Schema changes | Use `prisma migrate dev` from Phase 2 onwards, not `db push`. `database/schema.sql` is regenerated from Prisma (`prisma migrate diff`) | Production needs repeatable migrations; one source of truth.
+- No Cash on Delivery | Confirmed by owner. Online payment only | Paintings are unique and costly; COD brings fake orders and returns. In PARKING-LOT.md.
+- Sold as it is | Confirmed by owner. No frame choice; page says framed or unframed | Avoids product variants in cart and orders.
+- Certificate of authenticity | Confirmed by owner. PDF generated per order item, downloadable after Delivered | Builds trust for handmade originals (seen on memeraki.com).
+- Testimonials | Confirmed by owner. Entered by admin, shown on Home | Requirements PDF asks for testimonials; a customer review system stays out of scope.
+- Sizes | Stored as width_cm and height_cm, shown in cm and inches | Needed for the size filter; Indian buyers use both units.
+- Sold paintings stay visible | With a "Sold" badge and a link to order a similar custom painting | Shows the range of work; turns a dead end into a custom order.
+- Custom order replies | One admin_message field, WhatsApp for longer chats | A message thread is more work than v1 needs.
+- Status history | Timestamp columns on orders (paid_at, shipped_at, ...) instead of a history table | Enough for the customer timeline.
+- Multiple admins | Admin can promote a registered user to admin | Owner, brother and sister-in-law all manage the site.
+- Hosting | One VPS with Nginx + PM2 + MySQL is the default proposal | Same origin for cookies, lowest monthly cost. Owners to confirm (OPEN-QUESTIONS.md).
+
+## 2026-10-16 (stack switch, follows the Kratavo project)
+These replace the older entries they name (stack, auth token, bcrypt, guest cart in localStorage, react-i18next, 9 phases, timestamp-only status history, DECIMAL money, random order numbers). Kratavo (`D:\Code\Kratavo`, github.com/15shivamgit/Kratavo) is the reference codebase; see 13-kratavo-reuse.md.
+- Stack | Next.js 15 (App Router) + TypeScript strict, one app for storefront, admin and API. Replaces "React (Vite) + Express" | Confirmed by owner. Kratavo's tested backend and admin code can be reused; one deployable unit. Only Phase 1 existed, so the switch is cheap.
+- Phase 1 redone | The Vite `client/` and Express `server/` folders are replaced by the Next.js app at the repo root and deleted when the new Phase 1 passes | One codebase.
+- Admin before storefront | Confirmed by owner. Full admin panel right after auth (Phases 4–5), storefront after | Owners load real paintings and content early; the storefront is built on real data (same order as Kratavo).
+- Auth | NextAuth v4, credentials only, JWT session cookie with role; `requireAdmin()` re-reads the role from the database on every admin API call; admin sessions end 12 h after login. Replaces "JWT in httpOnly cookie, hand-made" | Kratavo ADR-004, 020, 021.
+- Passwords | argon2 (`@node-rs/argon2`). Replaces bcrypt | Same as Kratavo.
+- Access control in layers | middleware -> `requireUser/requireAdmin` in every route -> `requireAdminPage` in the admin layout. Every admin API is written with `adminRoute()` | Kratavo ADR-022, 024. A forgotten check is impossible.
+- API format | `{ success: true, data, meta? }` and `{ success: false, error: { code, message, fields? } }` with fixed error codes. Replaces `{ success, data, message }` | Forms can show field errors; same helpers as Kratavo.
+- Money | Integer paise in the database (`Int`), formatted at the UI edge. Replaces DECIMAL(10,2) | Kratavo ADR-001; no rounding bugs.
+- IDs and naming | `cuid()` string ids; Prisma models PascalCase, tables snake_case plural via `@@map`, columns camelCase | Kratavo conventions; code copies cleanly.
+- Prisma 7 with MariaDB adapter | Client generated in `src/generated/prisma` | Kratavo ADR-013.
+- Guest cart | Stored in the database, keyed by a signed `cart_token` cookie, merged at login. Replaces "localStorage cart" | Kratavo ADR-034; one cart code path. Login is still required to check out.
+- Sold | No `is_sold` column: a painting is sold when `stock = 0`. "Mark sold" (sold at a mela) sets stock to 0 with a stock movement | One source of truth.
+- Status history | `OrderStatusHistory` and `CustomRequestHistory` tables (who, when, note; notes starting `[internal] ` are admin-only). Replaces "timestamp columns" | Kratavo ADR-043; admins see who changed what.
+- Order numbers | `KA-<YYYY>-<6 digit sequence>` from a counter row; custom requests `KAC-<YYYY>-<4 digits>`. Replaces the random format | Kratavo ADR-038; access never depends on the number being secret.
+- Soft delete | Paintings and categories get `deletedAt`; orders keep their references | Kratavo ADR-008.
+- Settings | Key-value rows; every key, Zod schema and default lives in `src/lib/settings-schema.ts` | Kratavo ADR-011.
+- Images | Signed direct-to-Cloudinary uploads, no SDK, folder `krishna-arts/...`; without keys the uploader falls back to a paste-URL field | Kratavo ADR-026.
+- Email | Resend or Brevo through fetch; console transport in development; `sendEmail` never throws | Kratavo ADR-023.
+- PDFs | pdf-lib for invoice, packing slip, certificate and admin exports. Certificate embeds a Unicode font (Noto Sans + Noto Sans Devanagari) so Hindi names and ₹ print | Kratavo ADR-042 uses built-in fonts, which cannot print Hindi.
+- Admin export | CSV, Excel and PDF of the filtered list for orders, paintings, customers, custom requests | Kratavo ADR-049.
+- Payments | One idempotent `confirmOnlinePayment` behind verify and webhook; webhook events stored by `eventId` | Kratavo ADR-040.
+- i18n | next-intl. English at `/`, Hindi at `/hi/...`. Admin panel is English only in v1 | SEO for both languages; owners read English labels (open question in OPEN-QUESTIONS.md).
+- UI kit | Tailwind + shadcn/ui (Radix) + lucide-react icons, React Hook Form + zodResolver; Zod schemas shared by forms and API | Same as Kratavo.
+- Tests | Vitest (unit + database) and Playwright (smoke); a test asserts every `/api/admin` route returns 401 anonymous and 403 customer | Kratavo ADR-024.
+- Hosting | VPS with PM2 + Nginx (default) or Vercel; both serve one origin now | Next.js needs a Node server, not shared hosting.
+
+## 2026-10-16 (owner answers to OPEN-QUESTIONS)
+- Logo | `docs/logo/Gemini_Generated_Image_wbvjkwwbvjkwwbvj.png` (Tanjore Krishna in a gold frame, maroon lettering) | Owner's choice. It is a wide PNG on a paper background, so Phase 1 makes a cropped transparent version for the header and a simple round icon (frame + Krishna) for the favicon. Admin can replace both in Settings.
+- Everything the owners know goes in Admin > Settings | Contact details, social links, shipping charges per zone, international shipping on/off and countries, customs note, default dispatch days, default advance %, artist names and signature, About story and photos, alert emails: all editable by admins, no code change | Owner request.
+- Settings and content changes show at once | Every admin save revalidates the cache tags it touches, so the storefront shows the new value on the next page load (seconds, no redeploy). The 5 minute revalidate is only a safety net | Owner request ("add karte hi UI update ho jaye").
+- Placeholder content | The seed fills About story, artist story, testimonials and media with clearly marked dummy text (`[Sample]`); admins replace it in Settings/Media | Owner request. Dashboard warns while sample content is still published.
+- Admin language | English only | Owner answer.
+- Email | Both Resend and Brevo supported; `EMAIL_PROVIDER` picks one | Owner answer.
+- Animations | Light CSS animations only: scroll fade-up (Kratavo `reveal.tsx`), hover lift on painting cards, image fade-in, drawer/dialog transitions. No animation library on the storefront. `prefers-reduced-motion` turns them off | Owner wants animation and a fast site; CSS keeps JavaScript small.
+- Page progress bar | Thin gold bar at the top of the window during every page navigation, store and admin (Kratavo `navigation-progress.tsx`) | Owner request.
+- Performance budget | Lighthouse mobile >= 90, LCP < 2.5 s on 4G, CLS < 0.1, INP < 200 ms, first-load JS < 150 KB on Home/Shop/Painting | Owner wants a fast site; details in 14-performance-and-motion.md.
+- Images | All photos on Cloudinary, delivered through `next/image` (AVIF/WebP, right size per screen, blur placeholder) | Owner confirmed Cloudinary.
+- `.env` | Created at the repo root with every variable and comments; owner fills the values | Owner request.
+
+## 2026-10-16 (Phase 1 build)
+- MySQL port | This machine's MySQL 8.4 (service MySQL84) listens on 3306, not 3307 | Found while connecting; `.env`, `.env.example` and docs updated.
+- Node | `.nvmrc` 24 (installed LTS); engines `>=22` | Matches the machine and Kratavo.
+- Tailwind 3 (not 4) | Same version and config style as Kratavo so its components copy unchanged | Reuse.
+- Header wordmark | Header shows the round emblem image plus "Krishna Arts" as text, not the full logo image | The full logo says "KRISHNA ART" (OPEN-QUESTIONS #1) and is unreadable at header size; text is sharper and lighter.
+- Hindi font on demand | Noto Sans Devanagari is attached only on `/hi` pages; every font `var()` has a fallback | Keeps English pages light. Without the fallback an undefined variable dropped the page to Times (bug found and fixed in Phase 1).
+- No `loading.tsx` at `[locale]` level | Loading skeletons go on individual dynamic routes, with existence checks in a segment layout | A root loading boundary streams before `notFound()` and turns 404s into 200s (same as Kratavo ADR-032).
+- Remembered language | next-intl keeps the visitor's last language in a cookie, so `/` opens Hindi for someone who chose Hindi | next-intl default; search engines (no cookie) always get English at `/`.
+- WhatsApp button without a number | Opens the Contact page until Admin > Settings has a real number | A made-up number would send customers to a stranger.
+- Dark mode | Owner request (after Phase 1). Moon/sun button in the header (in the drawer on phones), warm dark palette in `globals.css` `.dark`, next-themes with no flash. Default is light (the brand look); the choice is remembered per browser. The full logo sits on a cream plate in dark mode. Admin gets the same toggle. Replaces "light mode only / dark mode in PARKING-LOT" | Owner request.
+
+## 2026-10-16 (Phase 2 build)
+- Counters | One `SequenceCounter` table with named rows (`order-2026`, `custom-2026`, `certificate-2026`) instead of separate counter tables; the year is the IST calendar year | One atomic upsert for every number type.
+- Payment parent rule | "Exactly one of orderId / customRequestId" is enforced in the payment services and a test, not a CHECK | MySQL error 3823: CHECKs cannot use columns of a cascading foreign key.
+- Test database | Database tests run on the dev database and leave it unchanged (read-only, the idempotent seed, or a transaction that is always rolled back). No second test database | Simpler setup for the owners; same approach as Kratavo.
+- Database collation | Keep MySQL 8's default `utf8mb4_0900_ai_ci` on the existing databases (also case-insensitive) | The databases were already created; no benefit in changing.
+- Dev logins | Seeded dev customers (asha/rohan/anita .dev@example.com) use the same password as SEED_ADMIN_PASSWORD; skipped in production | No extra secrets to manage in development.
+- Sample stock | Sold sample paintings either belong to a seeded dev order (SALE movement) or are marked "sold at a mela" (SOLD_OFFLINE), so stock always equals the sum of stock movements | The invariant is tested.
+
+## 2026-10-16 (Phase 3 build)
+- Phone numbers | Stored with country code: Indian mobiles typed as 10 digits (or with 0 / 91) become +91XXXXXXXXXX; other countries need a leading + and 8-15 digits | Buyers abroad; Kratavo accepted Indian numbers only.
+- Translated form errors | Zod messages are i18n keys (`validation.*`), with a global default key for rules without a message; forms translate them, server field errors use the same keys; a test checks every key used in the code exists in English and Hindi | One schema for browser and API, errors in both languages.
+- Addresses | Country (ISO code) first; India uses the state list and a 6-digit pincode, other countries a free state/region and postal code; the canonical Indian state name is stored so the shipping zone is reliable. API under /api/account/addresses (replaces /api/addresses) | Middleware login check covers it; international buyers.
+- Locale-aware auth | Account and auth pages exist in English and Hindi; middleware redirects keep the /hi prefix; the reset link opens in the language it was requested from | Hindi visitors stay in Hindi.
+- Admin panel root | /admin has its own root layout (English, outside the locale routing) that calls requireAdminPage | A new admin page cannot skip the check.
+- No email verification and no Google login in v1 | Already in PARKING-LOT.md | Smaller scope; login is still required to order.
+- Production needs an email provider | The server refuses to start in production without EMAIL_PROVIDER/EMAIL_FROM (password reset must work) | Seen in a local production test; deliberate.
+
+## 2026-10-17 (Phase 4 build)
+- Content admin API | Categories, banners, media and testimonials share one route factory (`src/lib/admin-content-routes.ts`): GET/POST list, PATCH/DELETE item, POST reorder. PATCH with only `{ enabled }` switches active/published from the list. These lists are short and returned whole (no cursor), because drag-to-reorder needs the full list | Same rules everywhere; less code.
+- Optimistic lock on paintings | The painting form sends the `updatedAt` it loaded; a newer value in the database returns 409 "Someone else changed this painting" | Three admins share the panel (06-admin-module.md acceptance).
+- Stock edits | Changing stock in the form writes an ADJUSTMENT movement; "Mark sold" writes SOLD_OFFLINE with a required note and uses a conditional update, so it cannot overwrite a sale that happened a moment earlier | Stock always equals the sum of movements.
+- Deletes | Paintings and categories are soft deleted (kept for orders and certificates); a category with live paintings cannot be deleted (message gives the count). Banners, media, testimonials and messages are deleted for good | Orders and certificates must keep pointing at real rows.
+- Photo size | Photos are shrunk in the browser to 2400 px on the longer side before upload (JPEG 90%, PNG kept for transparency). Files over 25 MB, wrong types, or still over 5 MB after shrinking are refused with a clear message. So a normal 6 MB phone photo uploads fine instead of being refused | Owners upload from phones on mobile data.
+- Image cleanup | Removing or replacing an image (paintings, content, image settings) deletes it from Cloudinary after the save, only if it is in our `krishna-arts/media` folder and nothing else uses it. An image uploaded and removed before saving is deleted at once. Tests blank the Cloudinary keys | No orphaned files, never a deleted image that is still shown.
+- Live settings on the store | Header, footer and WhatsApp button read name, logo, contact details and social links from Settings (cached, tag `settings`); a save revalidates the tag and the `[locale]` layout | Owner rule: every business value editable, visible at once.
+- Admin dashboard in Phase 4 | A light start page (counts, "to fill in before launch", shortcuts); Orders, Custom requests and Customers show a "next phase" page. The full dashboard and paintings export come in Phase 5 with the other exports | Keeps the menu complete without half-built screens.
+
+## 2026-10-17 (Phase 5 build)
+- Unpaid orders | The Orders list and exports hide PENDING (unpaid) orders unless "Awaiting payment" is chosen; the dashboard's recent orders hide them too | They are not work yet and cancel themselves after 30 minutes.
+- Status changes | Every order and custom-request change sends the status the admin saw (`from`) and updates only if it still matches; otherwise 409 "Someone else changed this order". Steps may be skipped forward (PACKED can go straight to DELIVERED for hand delivery); SHIPPED always needs courier and tracking | Two or three admins on phones.
+- Certificate numbers | Given to each painting when its order is marked DELIVERED (KA-COA-YYYY-NNNNNN); the certificate PDF exists only after that | 05-integrations.md.
+- Custom requests | The quote can be edited while QUOTED (email re-sent). SHIPPED/DELIVERED need the full quoted price paid. Cancelling after money was paid adds an internal "refund in Razorpay" note; refunds stay manual | Same as orders.
+- Customers | Changing a role or deactivating signs the person out (passwordChangedAt). Nobody changes their own role or deactivates themselves; the last active admin cannot be removed (locking read, so two admins cannot demote each other at once) | 06-admin-module.md module 9.
+- PDF fonts | Noto Sans, Noto Sans Devanagari and Noto Serif TTFs in `assets/fonts` (OFL) are subset into every PDF; `regenerator-runtime` is loaded because @pdf-lib/fontkit's Indic shaper needs it. Images in PDFs go through sharp (now a runtime dependency) so WebP photos work | ₹ and Hindi names print correctly; Kratavo's Helvetica PDFs printed "?".
+- Dashboard chart | A plain SVG bar chart instead of recharts | No chart library in the bundle; the admin stays light.
+- Painting soft delete | The slug becomes `<slug>-deleted-<id>` so the web address can be reused (03-data-model.md; missed in Phase 4) | Spec.
+- Staging deploy postponed | Phase 5 task left open until the domain and hosting are chosen | Owner decision (later).
+
+## 2026-10-17 (Phase 6 build)
+- Public painting rule | One `PUBLIC_PAINTING` filter in `services/catalog.ts`: published, not deleted, category active and not deleted. Sold paintings are hidden from the shop by default ("Show sold paintings" shows them) but keep their page | One place decides what visitors see.
+- Storefront caching | Home, About, policies and painting pages are static and revalidated by tag (5 minute safety). Shop renders per request from cached queries keyed by filters. Painting pages prerender every public slug | 14-performance-and-motion.md.
+- Hero | Up to 3 banners on CSS scroll snap with autoplay (6 s, pauses on touch/hover/focus, off with reduced motion) and a slow zoom on the active picture, instead of a crossfade | Swipe works natively with no library; same as Kratavo.
+- No cart buttons yet | Painting pages show "Ask on WhatsApp" and a note that online ordering opens soon; Add to cart / Buy now arrive with checkout (Phase 7) | No dead buttons.
+- Sample markers | Text starting "[Sample]" from the seed is shown without the marker on the store; the admin still sees it | Owners know what to replace; visitors do not see "[Sample]".
+- WhatsApp message per page | The floating button is a client component; a painting page sets its message ("I am interested in <title> (<link>)") while open | 05-integrations.md.
+- Image fade-in | StoreImage fades in on load (priority images never); a `<noscript>` style keeps images visible without JavaScript | 14-performance-and-motion.md rule: content visible without JavaScript.
+- Heading font | Playfair Display with one weight (600); two weights downloaded a 38 KB variable file | Speed.
+- No loading.tsx under /shop | It would turn a painting 404 into a 200 (as at /[locale]); filters show progress with aria-busy instead | DECISIONS 2026-10-16.
+
+## 2026-10-17 (Phase 7 build)
+- Reserve at order time | Placing an order takes the painting at once (conditional stock decrement, SALE movement) while the order is PENDING; paying makes it PLACED; an unpaid order is cancelled after 30 minutes (cron `job:cancel-unpaid`, every 5-10 minutes) and the painting goes back on sale | One-of-a-kind paintings: two buyers must never pay for the same piece.
+- Gateway call after commit | The order and its pending payment are committed first, then the Razorpay order is created; if that call fails the order is cancelled at once | No external calls inside a transaction (12-backend-conventions.md).
+- Checkout needs login; the cart does not | Guests keep a signed `cart_token` cart that merges at login; `/checkout` is login-protected in middleware and on the page | 01-requirements.md; simpler order access (no guest order tokens).
+- One unpaid order at a time | Checkout shows an open unpaid order with "Pay now" (fresh Razorpay order, same total) and "Cancel this order"; a cart painting held by it gets a clear message instead of "sold" | Seen in the browser test.
+- Paid after auto-cancel | Payment recorded PAID, order stays CANCELLED, internal history note to refund; admin then uses Mark refunded | 02-architecture.md.
+- Cache after cron | The cancel job runs outside Next.js and cannot clear page caches; a freed painting shows as available again within 5 minutes (cache safety revalidate) | Acceptable; on-demand revalidation from cron is a later improvement.
+- Customer cancel in Phase 7 | POST /api/orders/[orderNumber]/cancel only cancels unpaid orders; paid orders before packing come in Phase 8 | Phase split.
+- Seed | The dev PENDING order now reserves its painting like a real one (stock 0, SALE movement) | Keeps stock = sum of movements under the new rule.
+
+## 2026-10-17 (Phase 8 build)
+- Order access | Every customer order query filters by the signed-in user; another customer's order number returns 404 (never 403) on the page, the API and the documents | Does not reveal that the order exists.
+- Customer timeline | Shows status changes only; same-status entries (admin notes) and "[internal]" notes are hidden; only the cancellation reason is shown as text | 07-pages.md: internal notes hidden.
+- Customer cancel | Allowed while PENDING (unpaid) or PLACED. A paid PLACED order is cancelled with a conditional update, the painting goes back on sale once, an internal "refund in Razorpay, then Mark refunded" note is added and the admin emails get an alert; the customer's page says the refund is on its way. Refunds stay manual | Same rule as admin cancel (Phase 5).
+- Certificate visibility | The certificate number and download appear to the customer only while the order is DELIVERED | 05-integrations.md.
+- Email links | Order status and cancel emails link to `/account/orders/<orderNumber>` | Phase 8 task.
+- Documents download | Customer invoice and certificate are sent as downloads (not opened inline) | Easier on phones.
+
+## 2026-10-17 (Phase 9 build)
+- Delivery address for custom paintings | The customer picks a saved address when accepting the quote; it is stored on the request (`addressSnapshot`, new column) and shown in admin | A custom painting must be shipped somewhere; same snapshot rule as orders.
+- Quoted price includes delivery | No separate shipping charge on custom paintings; the admin includes it in the quote | One number for the customer.
+- Accept, then pay | "Accept" saves the address; the request becomes ACCEPTED only when the advance (or full price) payment is confirmed. A 0% advance quote is accepted at once | 01-requirements.md: "status becomes Accepted when the advance is paid".
+- One payment confirmation | Custom payments use the same `confirmOnlinePayment` (browser signature or webhook). Amount always from the server; the button amount is sent back as a guard. Money for a declined/cancelled request, or more than the price, is kept and an internal "refund in Razorpay" note is added | Same safety rules as orders.
+- Balance any time after the advance | The balance can be paid from ACCEPTED on; the page asks for it at READY; SHIPPED still needs full payment | Some customers want to pay everything at once.
+- Editing a quote | Unfinished payment attempts for the old amount are closed | The customer pays the new amount.
+- Request numbers in URLs | Customer pages and APIs use `KAC-YYYY-NNNN` instead of ids (`/account/custom-requests/KAC-2026-0001`) | Same as orders; readable in emails.
+- Form kept while logging in | The custom-order page is static; sending (or adding a photo) without a session saves the form in sessionStorage and goes to login, which returns to the page | 07-pages.md.
+- Reference photos | Signed uploads to `krishna-arts/custom-requests` for signed-in customers; the server accepts only image URLs from that folder of our Cloudinary cloud | No arbitrary links on requests.
+- Declined alert | Admins get an email when a customer declines a quote | Small addition to 05-integrations.md.
+- Page weight | Custom order page first-load JS is 165 KB (form validation); the 150 KB budget applies to Home, Shop and Painting, which are unchanged | 14-performance-and-motion.md.
+
+## 2026-10-17 (Phase 10 build)
+- SEO text in two languages | Settings "Search title" and "Search description" are now English + Hindi; a value saved earlier as plain text is kept as the English. Page titles use the shop name from Settings | Hindi pages get Hindi titles and previews; owners edit everything in Admin > Settings.
+- One SEO helper | `lib/seo.ts` gives every public page a canonical address, hreflang en-IN / hi-IN / x-default, and Open Graph + Twitter cards (default image: Settings > SEO sharing image, else the logo). Painting previews use the first photo cropped by Cloudinary to 1200 x 630 JPEG | WhatsApp and Google previews.
+- Structured data | Product on painting pages, Organization + WebSite on Home; built by `jsonLdHtml` which escapes "<" | Google rich results; no script injection from admin text.
+- Sitemap and robots | `/sitemap.xml` (public pages and paintings in both languages, hourly) and `/robots.txt` (admin, API, account, cart, checkout and login pages disallowed) | They were missing.
+- Google Analytics | GA4 loads after the page is idle and only when Settings > SEO has an ID; never in the admin | Speed; owners decide.
+- Client messages | The browser gets only the message groups its components use: a core set on every page, plus extra groups on account, checkout, login/register and the forms (`src/i18n/client-messages.tsx`) | 5-6 KB less per page after compression (more in Hindi).
+- No prefetch for heavy links | Painting cards and links to Contact / Custom order do not prefetch | A grid downloaded every painting page (about 25 KB each) and the form code on every page.
+- Shop filters from the server | The filter form gets the current filters as a prop instead of reading the URL in the browser | It was streamed in late and pushed the results down (CLS 0.10 -> 0).
+- Page checks script | `npm run check:pages` (Playwright + axe, uses the installed Edge or Chrome) checks every storefront and account page at 360 px in both languages; dev tools `playwright-core` and `@axe-core/playwright` added | The phase asks for axe in Playwright; reusable before each release.
+- Lighthouse on this computer | 81-84 (About 75) instead of >= 90; images appear in about 0.5 s but the simulation multiplies this computer's slow CPU timings. The target stays; it is checked with PageSpeed Insights on staging | Honest result; no hosting yet.
+- Known English bits on Hindi pages | Painting material, city and the shop's own admin-entered texts without a Hindi version, server error messages for rare conflicts, and emails stay English | Owner-entered or by design (05-integrations.md).
+

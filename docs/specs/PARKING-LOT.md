@@ -1,10 +1,10 @@
 # Parking Lot (ideas for later, NOT in current scope)
 
 - Phone OTP login
-- Painting reviews and ratings
+- Customer-written reviews and ratings, customer photos
 - Wishlist
 - Automatic courier integration (Shiprocket)
-- Discount coupons
+- Discount coupons, prepaid discount
 - Blog / art stories
 - Video of painting process on product pages
 - Instagram feed on home page
@@ -13,3 +13,14 @@
 - Multi-currency pricing for international buyers
 - Email verification on signup
 - Guest checkout without account
+- Cash on Delivery (owner said no for v1)
+- Frame choices as product options (owner said no for v1)
+- No-cost EMI
+- "View in your room" preview
+- Shipping charge by size or weight
+- Message thread on custom requests
+- Pincode check for delivery time
+- Google sign-in (Kratavo has it; dropped for v1)
+- Hindi labels in the admin panel
+- "Create painting from this custom request" in admin
+- Automatic Razorpay refund from the admin Cancel action

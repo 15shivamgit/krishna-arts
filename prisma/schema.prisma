@@ -1,0 +1,523 @@
+// Krishna Arts Prisma schema (Prisma 7). Source of truth; docs/specs/03-data-model.md describes it.
+// Conventions (docs/specs/12-backend-conventions.md): cuid ids, money is Int PAISE, tables are
+// snake_case plural via @@map (columns stay camelCase), createdAt/updatedAt on mutable tables.
+// CHECK constraints live in migration `check_constraints` (Prisma cannot express them).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql" // the URL lives in prisma.config.ts
+}
+
+// ---------- Enums ----------
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING // created, waiting for online payment (auto-cancelled after 30 min)
+  PLACED // paid
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentKind {
+  FULL
+  ADVANCE
+  BALANCE
+}
+
+enum CustomStatus {
+  REQUESTED
+  QUOTED
+  ACCEPTED // advance (or full) paid
+  DECLINED
+  IN_PROGRESS
+  READY
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum ShippingZone {
+  BIHAR
+  REST_OF_INDIA
+  INTERNATIONAL
+}
+
+enum StockReason {
+  INITIAL
+  SALE
+  CANCEL_RESTORE
+  SOLD_OFFLINE // sold at a mela or in person ("Mark sold")
+  ADJUSTMENT
+}
+
+enum MediaType {
+  NEWS
+  MELA
+  VISIT
+}
+
+// ---------- Accounts ----------
+
+model User {
+  id                String    @id @default(cuid())
+  name              String    @db.VarChar(100)
+  email             String    @unique @db.VarChar(191)
+  phone             String?   @db.VarChar(20)
+  passwordHash      String?   @db.VarChar(255)
+  passwordChangedAt DateTime? // sessions issued before this are rejected (Kratavo ADR-019)
+  role              Role      @default(CUSTOMER)
+  isActive          Boolean   @default(true)
+  lastLoginAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  addresses      Address[]
+  passwordResets PasswordResetToken[]
+  cart           Cart?
+  orders         Order[]
+  customRequests CustomRequest[]
+
+  @@index([role])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique @db.VarChar(64) // sha256 hex of the emailed token
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  fullName  String   @db.VarChar(100)
+  phone     String   @db.VarChar(20)
+  line1     String   @db.VarChar(200)
+  line2     String?  @db.VarChar(200)
+  city      String   @db.VarChar(100)
+  state     String   @db.VarChar(100)
+  pincode   String   @db.VarChar(15)
+  country   String   @default("IN") @db.VarChar(2) // ISO 3166-1 alpha-2
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ---------- Catalog ----------
+
+model Category {
+  id        String    @id @default(cuid())
+  nameEn    String    @db.VarChar(100)
+  nameHi    String?   @db.VarChar(100)
+  slug      String    @unique @db.VarChar(120)
+  imageUrl  String?   @db.VarChar(500)
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  paintings Painting[]
+
+  @@index([isActive, deletedAt, sortOrder])
+  @@map("categories")
+}
+
+model Painting {
+  id              String    @id @default(cuid())
+  slug            String    @unique @db.VarChar(160)
+  titleEn         String    @db.VarChar(200)
+  titleHi         String?   @db.VarChar(200)
+  descriptionEn   String?   @db.Text
+  descriptionHi   String?   @db.Text
+  categoryId      String
+  price           Int // paise
+  widthCm         Decimal   @db.Decimal(5, 1)
+  heightCm        Decimal   @db.Decimal(5, 1)
+  sizeNote        String?   @db.VarChar(120)
+  material        String    @db.VarChar(120)
+  isFramed        Boolean   @default(false)
+  weightGrams     Int?
+  dispatchDays    Int       @default(3)
+  stock           Int       @default(1) // sold = 0
+  isFeatured      Boolean   @default(false)
+  isPublished     Boolean   @default(true)
+  metaTitle       String?   @db.VarChar(70)
+  metaDescription String?   @db.VarChar(160)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images         PaintingImage[]
+  stockMovements StockMovement[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+
+  @@index([categoryId, isPublished, deletedAt])
+  @@index([isFeatured, isPublished])
+  @@index([isPublished, deletedAt, createdAt])
+  @@index([price])
+  @@map("paintings")
+}
+
+model PaintingImage {
+  id         String  @id @default(cuid())
+  paintingId String
+  url        String  @db.VarChar(500)
+  publicId   String? @db.VarChar(255) // Cloudinary id, for deletion
+  alt        String? @db.VarChar(200)
+  sortOrder  Int     @default(0) // lowest is the cover
+
+  painting Painting @relation(fields: [paintingId], references: [id], onDelete: Cascade)
+
+  @@index([paintingId, sortOrder])
+  @@map("painting_images")
+}
+
+model StockMovement {
+  id         String      @id @default(cuid())
+  paintingId String
+  change     Int // + or -, never 0
+  reason     StockReason
+  note       String?     @db.VarChar(255)
+  orderId    String?
+  adminId    String?
+  createdAt  DateTime    @default(now())
+
+  painting Painting @relation(fields: [paintingId], references: [id], onDelete: Cascade)
+
+  @@index([paintingId, createdAt])
+  @@map("stock_movements")
+}
+
+// ---------- Cart (stores choices, never prices: Kratavo ADR-033) ----------
+
+model Cart {
+  id         String   @id @default(cuid())
+  userId     String?  @unique
+  guestToken String?  @unique @db.VarChar(64) // random part of the signed cart_token cookie
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user  User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@index([updatedAt])
+  @@map("carts")
+}
+
+model CartItem {
+  id         String   @id @default(cuid())
+  cartId     String
+  paintingId String
+  quantity   Int      @default(1)
+  createdAt  DateTime @default(now())
+
+  cart     Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  painting Painting @relation(fields: [paintingId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, paintingId])
+  @@index([paintingId])
+  @@map("cart_items")
+}
+
+// ---------- Orders and payments ----------
+
+// Named sequences: "order-2026" (KA-2026-000001), "custom-2026" (KAC-2026-0001),
+// "certificate-2026" (KA-COA-2026-000001). Incremented with one atomic UPDATE.
+model SequenceCounter {
+  name       String @id @db.VarChar(40)
+  lastNumber Int    @default(0)
+
+  @@map("sequence_counters")
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  orderNumber     String        @unique @db.VarChar(30)
+  userId          String
+  status          OrderStatus   @default(PENDING)
+  paymentStatus   PaymentStatus @default(PENDING)
+  // { fullName, phone, line1, line2, city, state, pincode, country } at order time
+  addressSnapshot Json
+  shippingZone    ShippingZone
+  subtotal        Int // paise
+  shippingCharge  Int
+  total           Int
+  courierName     String?       @db.VarChar(100)
+  trackingNumber  String?       @db.VarChar(100)
+  customerNote    String?       @db.Text
+  adminNote       String?       @db.Text
+  idempotencyKey  String?       @unique @db.VarChar(64)
+  placedAt        DateTime?
+  packedAt        DateTime?
+  shippedAt       DateTime?
+  deliveredAt     DateTime?
+  cancelledAt     DateTime?
+  cancelReason    String?       @db.VarChar(255)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user     User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items    OrderItem[]
+  payments Payment[]
+  history  OrderStatusHistory[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([paymentStatus, createdAt])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                String  @id @default(cuid())
+  orderId           String
+  paintingId        String
+  titleSnapshot     String  @db.VarChar(200)
+  slugSnapshot      String  @db.VarChar(160)
+  imageSnapshot     String? @db.VarChar(500)
+  sizeSnapshot      String  @db.VarChar(120) // "45 × 60 cm (18 × 24 in)"
+  materialSnapshot  String  @db.VarChar(120)
+  unitPrice         Int // paise
+  quantity          Int     @default(1)
+  certificateNumber String? @unique @db.VarChar(30) // set when the order is DELIVERED
+
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  painting Painting @relation(fields: [paintingId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([paintingId])
+  @@map("order_items")
+}
+
+// Notes starting "[internal] " are shown to admins only (Kratavo ADR-043).
+model OrderStatusHistory {
+  id         String       @id @default(cuid())
+  orderId    String
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  note       String?      @db.VarChar(500)
+  changedBy  String?      @db.VarChar(40) // user id or "system"
+  createdAt  DateTime     @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@map("order_status_history")
+}
+
+// Exactly one of orderId / customRequestId is set (CHECK constraint).
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String?
+  customRequestId   String?
+  kind              PaymentKind   @default(FULL)
+  status            PaymentStatus @default(PENDING)
+  amount            Int // paise
+  currency          String        @default("INR") @db.VarChar(3)
+  razorpayOrderId   String?       @unique @db.VarChar(60)
+  razorpayPaymentId String?       @unique @db.VarChar(60)
+  failureReason     String?       @db.VarChar(255)
+  paidAt            DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  order         Order?         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customRequest CustomRequest? @relation(fields: [customRequestId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([customRequestId])
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  eventId     String    @unique @db.VarChar(100)
+  eventType   String    @db.VarChar(60)
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([eventType])
+  @@map("webhook_events")
+}
+
+// ---------- Custom orders ----------
+
+model CustomRequest {
+  id              String       @id @default(cuid())
+  requestNumber   String       @unique @db.VarChar(30)
+  userId          String
+  description     String       @db.Text
+  size            String?      @db.VarChar(100)
+  colors          String?      @db.VarChar(200)
+  budgetMin       Int? // paise
+  budgetMax       Int? // paise
+  neededBy        DateTime?    @db.Date
+  status          CustomStatus @default(REQUESTED)
+  quotedPrice     Int? // paise
+  advancePercent  Int?
+  estimatedDays   Int?
+  adminMessage    String?      @db.Text
+  declineReason   String?      @db.VarChar(500)
+  cancelReason    String?      @db.VarChar(500)
+  courierName     String?      @db.VarChar(100)
+  trackingNumber  String?      @db.VarChar(100)
+  /// Delivery address chosen when the customer accepts the quote (same shape as Order).
+  addressSnapshot Json?
+  quotedAt        DateTime?
+  acceptedAt      DateTime?
+  shippedAt       DateTime?
+  deliveredAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user     User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  images   CustomRequestImage[]
+  payments Payment[]
+  history  CustomRequestHistory[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("custom_requests")
+}
+
+model CustomRequestImage {
+  id        String @id @default(cuid())
+  requestId String
+  url       String @db.VarChar(500)
+  sortOrder Int    @default(0)
+
+  request CustomRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("custom_request_images")
+}
+
+model CustomRequestHistory {
+  id         String        @id @default(cuid())
+  requestId  String
+  fromStatus CustomStatus?
+  toStatus   CustomStatus
+  note       String?       @db.VarChar(500)
+  changedBy  String?       @db.VarChar(40)
+  createdAt  DateTime      @default(now())
+
+  request CustomRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+  @@map("custom_request_history")
+}
+
+// ---------- Content ----------
+
+model Banner {
+  id             String    @id @default(cuid())
+  imageUrl       String    @db.VarChar(500)
+  mobileImageUrl String?   @db.VarChar(500)
+  titleEn        String    @db.VarChar(120)
+  titleHi        String?   @db.VarChar(120)
+  subtitleEn     String?   @db.VarChar(200)
+  subtitleHi     String?   @db.VarChar(200)
+  ctaLabelEn     String?   @db.VarChar(40)
+  ctaLabelHi     String?   @db.VarChar(40)
+  ctaHref        String?   @db.VarChar(300)
+  sortOrder      Int       @default(0)
+  isActive       Boolean   @default(true)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@map("banners")
+}
+
+model MediaItem {
+  id          String    @id @default(cuid())
+  type        MediaType
+  titleEn     String    @db.VarChar(200)
+  titleHi     String?   @db.VarChar(200)
+  url         String?   @db.VarChar(500) // news article or YouTube link
+  imageUrl    String?   @db.VarChar(500)
+  date        DateTime? @db.Date
+  isPublished Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isPublished, type, sortOrder])
+  @@map("media_items")
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(100)
+  city        String?  @db.VarChar(100)
+  quoteEn     String   @db.Text
+  quoteHi     String?  @db.Text
+  photoUrl    String?  @db.VarChar(500)
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@map("testimonials")
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(100)
+  email     String   @db.VarChar(191)
+  phone     String?  @db.VarChar(20)
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead, createdAt])
+  @@map("contact_messages")
+}
+
+// Key-value settings; keys, schemas and defaults live in src/lib/settings-schema.ts.
+model Setting {
+  key       String   @id @db.VarChar(60)
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
