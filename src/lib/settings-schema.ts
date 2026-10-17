@@ -65,7 +65,10 @@ export const SETTING_DEFINITIONS = {
   "site.email": { schema: z.email().max(191).nullable(), default: null }, // [OWNER]
   "site.city": { schema: nullableText(120), default: "Bihar, India" },
   "site.supportHours": { schema: nullableText(120), default: null }, // [OWNER]
-  "social.instagram": { schema: httpsUrl, default: null },
+  "social.instagram": {
+    schema: httpsUrl,
+    default: "https://www.instagram.com/krishna_arts_tanjore_painting",
+  },
   "social.facebook": { schema: httpsUrl, default: null },
   "social.youtube": { schema: httpsUrl, default: null },
 
