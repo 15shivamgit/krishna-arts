@@ -38,7 +38,7 @@ At most 8 sections, in this order:
 - Share button (WhatsApp, copy link).
 - Short notes: "Comes with a certificate of authenticity", returns summary with link to the returns policy.
 - Sold paintings stay visible with a "Sold" badge and a "Order a similar custom painting" button instead of Add to cart.
-- Below: "More from this category" (4 paintings).
+- Below: "You may also like" (up to 8): available paintings from the same category, then other categories at a similar price (half to double, closest first), then any other available painting, and last sold ones from the same category; a swipeable row on phones, a 4-column grid from 1024 px; link "More from <category>".
 
 ## Cart
 Items with image, title, price; remove button. Quantity is capped by stock (usually 1, so no quantity picker when stock is 1). Shipping estimate ("from ₹X, final charge at checkout"), subtotal. Items that sold out since being added are flagged and cannot go to checkout.

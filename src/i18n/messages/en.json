@@ -294,7 +294,9 @@
     "showImage": "Show image {number}",
     "closeImage": "Close",
     "images": "{title}: {count} photos",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "youMayLike": "You may also like",
+    "youMayLikeText": "More handmade gold foil paintings chosen for you: the same theme first, then similar prices."
   },
   "about": {
     "title": "Our story",

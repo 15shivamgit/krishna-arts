@@ -196,4 +196,5 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - One viewer request | The header's name/photo and the hearts come from one GET /api/viewer after the page loads, so pages stay static and cached | Speed; Kratavo used two requests.
 - Profile photo | `User.image` (new column); customers upload a photo on the Profile page (signed upload to krishna-arts/avatars, old photo deleted); the header shows the photo, else the first letter, plus the first name from 1024 px | Owner asked for "photo or name".
 - Header layout | The full menu shows from 1280 px (the header is up to 1360 px wide there); below that the drawer has the links and My account, so the name, search and icons fit without wrapping | Seen in 768-1366 px screenshots.
+- You may also like | The painting page shows up to 8 related paintings instead of 4 from the same category only: same category first, then similar prices elsewhere, then newest, sold ones last; swipe row on phones. A small category no longer leaves the section empty | Owner request.
 

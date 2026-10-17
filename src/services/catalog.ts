@@ -13,6 +13,8 @@ import type { ShopQuery } from "@/lib/validations/catalog";
 
 const REVALIDATE = 300;
 
+const PUBLIC_CATEGORY = { isActive: true, deletedAt: null } satisfies Prisma.CategoryWhereInput;
+
 export const PUBLIC_PAINTING: Prisma.PaintingWhereInput = {
   isPublished: true,
   deletedAt: null,
@@ -254,22 +256,89 @@ export function getPainting(slug: string, locale: Locale): Promise<PaintingDetai
   )();
 }
 
-export const getRelatedPaintings = unstable_cache(
-  (categorySlug: string, excludeSlug: string, locale: Locale) =>
-    withBuildFallback(async () => {
-      const rows = await getPrisma().painting.findMany({
+export const SIMILAR_LIMIT = 8;
+
+/**
+ * "You may also like" under a painting (07-pages.md, Painting detail), up to 8:
+ *  1. available paintings from the same category, newest first;
+ *  2. available paintings from other categories at a similar price (half to double), closest first;
+ *  3. any other available painting, newest first;
+ *  4. sold paintings from the same category (they lead to "order a similar custom painting").
+ */
+export async function readSimilarPaintings(
+  slug: string,
+  categorySlug: string,
+  price: number,
+  locale: Locale,
+  limit = SIMILAR_LIMIT,
+): Promise<PaintingCard[]> {
+  const prisma = getPrisma();
+  const picked: CardRow[] = [];
+  const taken = () => [slug, ...picked.map((row) => row.slug)];
+  const room = () => limit - picked.length;
+  const available = { ...PUBLIC_PAINTING, stock: { gt: 0 } };
+  const newest = [{ createdAt: "desc" as const }, { id: "desc" as const }];
+
+  picked.push(
+    ...(await prisma.painting.findMany({
+      where: {
+        ...available,
+        category: { ...PUBLIC_CATEGORY, slug: categorySlug },
+        slug: { notIn: taken() },
+      },
+      select: cardSelect,
+      orderBy: newest,
+      take: room(),
+    })),
+  );
+  if (room() > 0) {
+    const candidates = await prisma.painting.findMany({
+      where: {
+        ...available,
+        slug: { notIn: taken() },
+        price: { gte: Math.floor(price / 2), lte: price * 2 },
+      },
+      select: cardSelect,
+      take: 40,
+    });
+    candidates.sort((a, b) => Math.abs(a.price - price) - Math.abs(b.price - price));
+    picked.push(...candidates.slice(0, room()));
+  }
+  if (room() > 0) {
+    picked.push(
+      ...(await prisma.painting.findMany({
+        where: { ...available, slug: { notIn: taken() } },
+        select: cardSelect,
+        orderBy: newest,
+        take: room(),
+      })),
+    );
+  }
+  if (room() > 0) {
+    picked.push(
+      ...(await prisma.painting.findMany({
         where: {
           ...PUBLIC_PAINTING,
-          category: { isActive: true, deletedAt: null, slug: categorySlug },
-          NOT: { slug: excludeSlug },
+          stock: 0,
+          category: { ...PUBLIC_CATEGORY, slug: categorySlug },
+          slug: { notIn: taken() },
         },
         select: cardSelect,
-        orderBy: [{ stock: "desc" }, { createdAt: "desc" }, { id: "desc" }],
-        take: 4,
-      });
-      return rows.map((row) => toCard(row, locale));
-    }, [] as PaintingCard[]),
-  ["related-paintings"],
+        orderBy: newest,
+        take: room(),
+      })),
+    );
+  }
+  return picked.map((row) => toCard(row, locale));
+}
+
+export const getSimilarPaintings = unstable_cache(
+  (slug: string, categorySlug: string, price: number, locale: Locale) =>
+    withBuildFallback(
+      () => readSimilarPaintings(slug, categorySlug, price, locale),
+      [] as PaintingCard[],
+    ),
+  ["similar-paintings"],
   { tags: [CACHE_TAGS.paintings, CACHE_TAGS.categories], revalidate: REVALIDATE },
 );
 

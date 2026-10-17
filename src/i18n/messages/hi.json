@@ -294,7 +294,9 @@
     "showImage": "चित्र {number} दिखाएँ",
     "closeImage": "बंद करें",
     "images": "{title}: {count} फ़ोटो",
-    "breadcrumb": "पथ"
+    "breadcrumb": "पथ",
+    "youMayLike": "आपको ये भी पसंद आ सकती हैं",
+    "youMayLikeText": "आपके लिए चुनी गई और हस्तनिर्मित गोल्ड फ़ॉइल पेंटिंग: पहले इसी विषय की, फिर मिलती-जुलती कीमत की।"
   },
   "about": {
     "title": "हमारी कहानी",
