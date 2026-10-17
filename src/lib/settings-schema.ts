@@ -71,6 +71,10 @@ export const SETTING_DEFINITIONS = {
   },
   "social.facebook": { schema: httpsUrl, default: null },
   "social.youtube": { schema: httpsUrl, default: null },
+  "social.x": { schema: httpsUrl, default: null },
+  "social.pinterest": { schema: httpsUrl, default: null },
+  "social.linkedin": { schema: httpsUrl, default: null },
+  "social.threads": { schema: httpsUrl, default: null },
 
   // ---------- Shipping (flat rate per zone, DECISIONS.md) ----------
   "shipping.bihar": { schema: paise, default: 15_000 }, // [OWNER] placeholder ₹150

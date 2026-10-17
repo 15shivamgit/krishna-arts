@@ -180,7 +180,7 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 
 ## 2026-10-17 (owner requests after Phase 10)
 - Instagram | `social.instagram` defaults to https://www.instagram.com/krishna_arts_tanjore_painting (the share-tracking part of the link removed) | Owner gave the link.
-- Footer social icons | Round outline icons (Instagram, Facebook, YouTube drawn as small SVGs because lucide has no brand icons; WhatsApp when a number is set) under the brand line; the text links in the Contact column were removed | Owner request with a screenshot.
+- Footer social icons | Round outline icons (Instagram, Facebook, YouTube, X, Pinterest, LinkedIn, Threads drawn as small SVGs because lucide has no brand icons; WhatsApp when a number is set) under the brand line; each icon appears once its link is entered in Settings > Social (no empty links on the site); the text links in the Contact column were removed | Owner request with a screenshot.
 - Blog | A full blog (posts with their own pages), chosen by the owner over a simple gallery: new tables BlogPost and BlogImage, Admin > Blog, /blog and /blog/[slug], in the menu and sitemap, Settings > Blog (show in menu, intro). Media items (About page "As seen in") stay as they are | Photos, videos and newspaper features with text, editable later.
 - Blog samples | Five "[Sample]" posts with placeholder photos are seeded only when the blog is empty, so deleted posts never come back | Owner asked for dummy content to replace later.
 - Blog delete | Permanent, with photo cleanup (posts are not referenced by orders) | Simpler than soft delete for content.

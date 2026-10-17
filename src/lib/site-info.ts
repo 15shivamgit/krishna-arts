@@ -5,6 +5,9 @@ import { SETTING_DEFINITIONS } from "@/lib/settings-schema";
 // Shop facts for the storefront chrome (header, footer, WhatsApp button), read from Admin >
 // Settings through the cached settings, so a change shows on the next page load.
 
+export type SocialNetwork =
+  "Instagram" | "Facebook" | "YouTube" | "X" | "Pinterest" | "LinkedIn" | "Threads";
+
 export interface SiteInfo {
   name: string;
   tagline: string;
@@ -15,7 +18,7 @@ export interface SiteInfo {
   email: string | null;
   city: string | null;
   supportHours: string | null;
-  social: { label: "Instagram" | "Facebook" | "YouTube"; href: string }[];
+  social: { label: SocialNetwork; href: string }[];
   /** Admin > Settings > Blog: show Blog in the menu and footer. */
   showBlog: boolean;
 }
@@ -30,13 +33,20 @@ export async function getSiteInfo(locale: string): Promise<SiteInfo> {
     settings["site.name"] === SETTING_DEFINITIONS["site.name"].default
       ? t("name")
       : settings["site.name"];
-  const social: SiteInfo["social"] = [];
-  if (settings["social.instagram"])
-    social.push({ label: "Instagram", href: settings["social.instagram"] });
-  if (settings["social.facebook"])
-    social.push({ label: "Facebook", href: settings["social.facebook"] });
-  if (settings["social.youtube"])
-    social.push({ label: "YouTube", href: settings["social.youtube"] });
+  // Footer icons appear for every network that has a link in Settings > Social, in this order.
+  const networks = [
+    ["Instagram", "social.instagram"],
+    ["Facebook", "social.facebook"],
+    ["YouTube", "social.youtube"],
+    ["X", "social.x"],
+    ["Pinterest", "social.pinterest"],
+    ["LinkedIn", "social.linkedin"],
+    ["Threads", "social.threads"],
+  ] as const;
+  const social: SiteInfo["social"] = networks.flatMap(([label, key]) => {
+    const href = settings[key];
+    return href ? [{ label, href }] : [];
+  });
 
   return {
     name,

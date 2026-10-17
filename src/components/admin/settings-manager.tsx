@@ -121,6 +121,10 @@ const TABS: TabDef[] = [
       { key: "social.instagram", label: "Instagram link", kind: "url", nullable: true },
       { key: "social.facebook", label: "Facebook link", kind: "url", nullable: true },
       { key: "social.youtube", label: "YouTube link", kind: "url", nullable: true },
+      { key: "social.x", label: "X (Twitter) link", kind: "url", nullable: true },
+      { key: "social.pinterest", label: "Pinterest link", kind: "url", nullable: true },
+      { key: "social.linkedin", label: "LinkedIn link", kind: "url", nullable: true },
+      { key: "social.threads", label: "Threads link", kind: "url", nullable: true },
     ],
   },
   {

@@ -6,7 +6,7 @@ Patterns taken from reference sites are explained in 10-reference-sites.md.
 ## Header and footer (every page)
 - Header: logo, Home, Shop, Custom Order, About, Blog (can be hidden in Settings > Blog), Contact, cart icon (with count), login/account icon, EN / हिं toggle.
 - On mobile (< 768px): logo, cart icon, menu button. The menu opens a drawer with the other links.
-- Footer: short brand line with round social icons under it (Instagram, Facebook, YouTube from Settings, plus WhatsApp), quick links, policy links, contact (phone, email, city), "Secure payments by Razorpay".
+- Footer: short brand line with round social icons under it (Instagram, Facebook, YouTube, X, Pinterest, LinkedIn, Threads when their links are set in Settings, plus WhatsApp), quick links, policy links, contact (phone, email, city), "Secure payments by Razorpay".
 - Floating WhatsApp button, bottom right, on every page except checkout.
 
 ## Home
