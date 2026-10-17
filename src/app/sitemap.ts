@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { localePath, siteUrl } from "@/lib/seo";
+import { publicBlogSlugs } from "@/services/blog";
 import { sitemapPaintings } from "@/services/catalog";
 
 // /sitemap.xml (docs/tasks/phase-10.md): every public page in English and Hindi, each with its
@@ -12,7 +13,9 @@ const PAGES: { path: string; priority: number; changeFrequency: "daily" | "weekl
     { path: "/shop", priority: 0.9, changeFrequency: "daily" },
     { path: "/custom-order", priority: 0.7, changeFrequency: "monthly" },
     { path: "/about", priority: 0.6, changeFrequency: "monthly" },
+    { path: "/blog", priority: 0.6, changeFrequency: "weekly" },
     { path: "/contact", priority: 0.5, changeFrequency: "monthly" },
+    { path: "/faq", priority: 0.4, changeFrequency: "monthly" },
     { path: "/shipping-policy", priority: 0.2, changeFrequency: "monthly" },
     { path: "/returns-policy", priority: 0.2, changeFrequency: "monthly" },
     { path: "/privacy-policy", priority: 0.2, changeFrequency: "monthly" },
@@ -36,7 +39,7 @@ function entries(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paintings = await sitemapPaintings();
+  const [paintings, posts] = await Promise.all([sitemapPaintings(), publicBlogSlugs()]);
   return [
     ...PAGES.flatMap((page) =>
       entries(page.path, { priority: page.priority, changeFrequency: page.changeFrequency }),
@@ -46,6 +49,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: painting.updatedAt,
         priority: 0.8,
         changeFrequency: "weekly",
+      }),
+    ),
+    ...posts.flatMap((post) =>
+      entries(`/blog/${post.slug}`, {
+        lastModified: post.updatedAt,
+        priority: 0.5,
+        changeFrequency: "monthly",
       }),
     ),
   ];

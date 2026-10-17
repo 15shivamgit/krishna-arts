@@ -11,12 +11,19 @@ import { adminPaintingQuerySchema } from "@/lib/validations/painting";
 import { adminOrderWhere } from "@/services/admin-orders";
 import { listAdminCustomRequests } from "@/services/admin-custom-requests";
 import { listAdminCustomers } from "@/services/customers";
+import { listSubscribers } from "@/services/newsletter";
 import { listAdminPaintings } from "@/services/paintings";
 
 // Admin exports (csv / xlsx / pdf, from Kratavo). Each resource takes the same filters as its
 // list screen, so the file matches what the admin sees. Rows are capped per file.
 
-export const EXPORT_RESOURCES = ["orders", "paintings", "customers", "custom-requests"] as const;
+export const EXPORT_RESOURCES = [
+  "orders",
+  "paintings",
+  "customers",
+  "custom-requests",
+  "subscribers",
+] as const;
 export type ExportResource = (typeof EXPORT_RESOURCES)[number];
 
 export const EXPORT_ROW_LIMIT = 10_000;
@@ -208,6 +215,21 @@ async function customRequestsTable(query: Record<string, string>): Promise<Expor
   };
 }
 
+async function subscribersTable(query: Record<string, string>): Promise<ExportTable> {
+  const filters = { search: query.search?.trim() || undefined, limit: PAGE };
+  const { rows, capped } = await collect((cursor) => listSubscribers({ ...filters, cursor }));
+  return {
+    title: "Newsletter subscribers",
+    subtitle: subtitle(filters, capped),
+    columns: [{ header: "Email" }, { header: "Language" }, { header: "Joined (IST)" }],
+    rows: rows.map((row) => [
+      row.email,
+      row.locale === "hi" ? "Hindi" : "English",
+      formatIst(new Date(row.createdAt)),
+    ]),
+  };
+}
+
 export async function buildExportTable(
   resource: ExportResource,
   query: Record<string, string>,
@@ -221,5 +243,7 @@ export async function buildExportTable(
       return customersTable(query);
     case "custom-requests":
       return customRequestsTable(query);
+    case "subscribers":
+      return subscribersTable(query);
   }
 }

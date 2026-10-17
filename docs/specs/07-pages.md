@@ -4,9 +4,9 @@ Rule: any customer should be able to buy within a few clicks. Large painting ima
 Patterns taken from reference sites are explained in 10-reference-sites.md.
 
 ## Header and footer (every page)
-- Header: logo, Home, Shop, Custom Order, About, Contact, cart icon (with count), login/account icon, EN / हिं toggle.
-- On mobile (< 768px): logo, cart icon, menu button. The menu opens a drawer with the other links.
-- Footer: short brand line, quick links, policy links, contact (phone, email, WhatsApp), social links, "Secure payments by Razorpay".
+- Header: logo and name, main menu (Home, Shop, Custom Order, About, Blog, Contact) from 1280 px, search box with suggestions (from 1024 px; a search icon opens a full-width bar below), EN / हिं toggle, theme toggle, wishlist heart with count, account button (profile photo, or the first letter and first name when signed in), cart icon with count.
+- Below 1280 px: menu button (drawer with the links and My account), logo, search icon, heart, cart; the account button shows from 640 px.
+- Footer (layout from Kratavo, maroon band): brand and short line; Quick links (menu pages, Track order, My account); Shop (first 5 categories, "View all paintings"); Help & policies (FAQ and the four policies); "Join our community" (email sign-up, stored for the owners) with round social icons (Instagram, Facebook, YouTube, X, Pinterest, LinkedIn, Threads when set, plus WhatsApp); a contact row (email, phone, address or city, hours) and the legal details (grievance officer, GSTIN) only when filled in Settings > Legal; bottom bar with copyright, "Secure payments by Razorpay" and the tagline.
 - Floating WhatsApp button, bottom right, on every page except checkout.
 
 ## Home
@@ -19,6 +19,7 @@ At most 8 sections, in this order:
 6. As seen in: news channel logos/photos, mela and CM visit photos (from MediaItem), link to About.
 7. Custom order banner: "Want a painting made for you?" with a button.
 8. Testimonials: 3–6 admin-entered quotes (name, city, optional photo). Hidden if there are none.
+9. FAQ (owner request 2026-10-17), just above the footer: the first 6 questions from Settings > FAQ in two accordion columns, "All questions" link to /faq. Hidden if there are none.
 
 ## Shop
 - Grid: 2 columns on mobile, 3–4 on desktop. Card: image, title, price, "Sold" badge if sold.
@@ -37,7 +38,7 @@ At most 8 sections, in this order:
 - Share button (WhatsApp, copy link).
 - Short notes: "Comes with a certificate of authenticity", returns summary with link to the returns policy.
 - Sold paintings stay visible with a "Sold" badge and a "Order a similar custom painting" button instead of Add to cart.
-- Below: "More from this category" (4 paintings).
+- Below: "You may also like" (up to 8): available paintings from the same category, then other categories at a similar price (half to double, closest first), then any other available painting, and last sold ones from the same category; a swipeable row on phones, a 4-column grid from 1024 px; link "More from <category>".
 
 ## Cart
 Items with image, title, price; remove button. Quantity is capped by stock (usually 1, so no quantity picker when stock is 1). Shipping estimate ("from ₹X, final charge at checkout"), subtotal. Items that sold out since being added are flagged and cannot go to checkout.
@@ -51,11 +52,20 @@ Short explainer (how it works in 4 steps, typical time, advance payment) then th
 ## About
 Story of the artists, journey, photos, news coverage, mela photos, notable visitors (CM of Bihar). Media items grouped by type, newest first. Videos are links (YouTube) shown as embedded players.
 
+## Blog (/blog, /blog/[slug])
+Owner request (2026-10-17). Stories, photo galleries (melas, exhibitions, visits), YouTube videos and newspaper / TV features, managed in Admin > Blog.
+- List: band with heading and intro (Settings > Blog), filter chips (All, Stories, Photos, Videos, In the news; with counts, empty types hidden), the newest featured post as a large card, then a grid of cards (picture with type badge, play icon or photo count, date and source, title, two lines, "Read more"). 12 per page with Newer / Older links (`?type=photos&page=2`).
+- Post: back link, type badge, title, summary, date, source, share; the video (click to play) or the first photo; the text (drop cap in English); the other photos as a gallery with a lightbox (previous / next, arrow keys); "Read the original" box for a source link; three more posts; a band linking to the shop and custom orders.
+- Hindi text falls back to English with a short note. Posts are static pages refreshed by the `blog` tags on every admin save.
+
+## FAQ (/faq)
+All questions from Settings > FAQ as one accordion (native details/summary, no JavaScript), FAQPage structured data, then "Still have a question?" with WhatsApp and Contact.
+
 ## Contact
 Form (name, email, phone, message), WhatsApp button, phone, email, social links, city/state (no full address unless owners want it).
 
 ## Account (customer dashboard, /account)
-My Orders (status timeline, courier and tracking number, certificate download after delivery), My Custom Requests (status, quote, admin message, accept/decline, pay), Saved Addresses, Profile (name, phone, change password).
+Wishlist (saved paintings as shop cards; the heart removes one), profile photo on the Profile page, My Orders (status timeline, courier and tracking number, certificate download after delivery), My Custom Requests (status, quote, admin message, accept/decline, pay), Saved Addresses, Profile (name, phone, change password).
 
 ## Auth
 Login, Register, Forgot password, Reset password. Simple forms, show/hide password, clear error messages.

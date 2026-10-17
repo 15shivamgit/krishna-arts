@@ -80,6 +80,12 @@ Image (desktop), mobile image, title / subtitle EN + HI, button label EN + HI, l
 ### 7. Media (About page and "As seen in")
 Type (News / Mela / Visit), title EN + HI, link (news article or YouTube), image, date, published, order. YouTube links show a preview.
 
+### 7b. Blog (owner request, 2026-10-17)
+List: cover, title, type, date; filters type and published; quick switches Published and Featured. Form (one page): type (Story / Photo gallery / Video / Newspaper-TV), title EN + HI, slug, date, published, featured; summary and full text EN + HI (plain text, blank line = new paragraph); photos (up to 20, first is the cover); YouTube link (required for Video); newspaper or channel name and link; Google search fields. Publishing needs a photo or a YouTube link. Deleting is permanent (posts are not linked to orders) and removes unused photos from Cloudinary. Settings > Blog: show Blog in the menu (yes/no) and the intro text.
+
+### 7c. Subscribers (owner request, 2026-10-17)
+Emails from the footer sign-up: list with search, language and date; export CSV / Excel / PDF; remove an address (e.g. on request). The site sends no newsletters itself.
+
 ### 8. Testimonials
 Name, city, quote EN + HI, photo (optional), published, order. Home shows the section only when at least one is published.
 

@@ -9,6 +9,7 @@ import { SETTING_DEFINITIONS, SETTING_KEYS, type SettingKey } from "@/lib/settin
 import { formatSize } from "@/lib/size";
 import { formatSequence, istYear, sequenceName, type SequenceKind } from "@/services/sequences";
 import { SEED_CATEGORIES, SEED_PAINTINGS } from "./seed-data/catalog";
+import { SEED_BLOG_POSTS } from "./seed-data/blog";
 import { SEED_BANNERS, SEED_MEDIA, SEED_TESTIMONIALS } from "./seed-data/content";
 import {
   DEV_CUSTOM_REQUESTS,
@@ -207,8 +208,22 @@ async function seedContent(log: Log): Promise<void> {
     });
     if (!existing) await prisma.testimonial.create({ data: testimonial });
   }
+  // Blog samples only go into an empty blog: a fresh site gets examples, and posts the owners
+  // deleted or replaced never come back.
+  if ((await prisma.blogPost.count()) === 0) {
+    for (const post of SEED_BLOG_POSTS) {
+      const { images, publishedAt, ...data } = post;
+      await prisma.blogPost.create({
+        data: {
+          ...data,
+          publishedAt: new Date(`${publishedAt}T00:00:00Z`),
+          images: { create: images.map((url, sortOrder) => ({ url, sortOrder })) },
+        },
+      });
+    }
+  }
   log(
-    `content: ${SEED_BANNERS.length} banners, ${SEED_MEDIA.length} media, ${SEED_TESTIMONIALS.length} testimonials ensured`,
+    `content: ${SEED_BANNERS.length} banners, ${SEED_MEDIA.length} media, ${SEED_TESTIMONIALS.length} testimonials, blog samples ensured`,
   );
 }
 

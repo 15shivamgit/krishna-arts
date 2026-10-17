@@ -9,6 +9,8 @@ import { AppError } from "@/lib/errors";
 export const UPLOAD_FOLDER = "krishna-arts/media";
 /** Customers' reference photos for custom paintings (05-integrations.md). */
 export const CUSTOM_UPLOAD_FOLDER = "krishna-arts/custom-requests";
+/** Customers' profile photos (header avatar). */
+export const AVATAR_UPLOAD_FOLDER = "krishna-arts/avatars";
 export const ALLOWED_FORMATS = ["jpg", "jpeg", "png", "webp", "avif"] as const;
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -118,10 +120,31 @@ export function isCustomRequestImageUrl(url: string, env = getEnv()): boolean {
   );
 }
 
+/** A profile photo uploaded to our cloud's avatars folder (the only kind a customer may set). */
+export function isAvatarUrl(url: string, env = getEnv()): boolean {
+  const cloud = env.CLOUDINARY_CLOUD_NAME;
+  if (!cloud) return false;
+  const prefix = `https://res.cloudinary.com/${cloud}/image/upload/`;
+  if (!url.startsWith(prefix) || url.includes("..")) return false;
+  return /^(?:v\d+\/)?krishna-arts\/avatars\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|avif)$/.test(
+    url.slice(prefix.length),
+  );
+}
+
+/** Public id of a profile photo from its URL (for deleting the old one), else null. */
+export function avatarPublicId(url: string): string | null {
+  if (!isAvatarUrl(url)) return null;
+  const match = /krishna-arts\/avatars\/[A-Za-z0-9_-]+/.exec(url);
+  return match ? match[0] : null;
+}
+
 /** Deletes an uploaded image. Returns false (never throws) so callers can treat it as best effort. */
 export async function destroyImage(publicId: string): Promise<boolean> {
   const config = getCloudinaryConfig();
-  if (!config || !isManagedPublicId(publicId)) return false;
+  const allowed =
+    isManagedPublicId(publicId) ||
+    (publicId.startsWith(`${AVATAR_UPLOAD_FOLDER}/`) && !publicId.includes(".."));
+  if (!config || !allowed) return false;
   const timestamp = Math.floor(Date.now() / 1000);
   const signature = signParams({ public_id: publicId, timestamp }, config.apiSecret);
   try {

@@ -13,6 +13,8 @@ export const CACHE_TAGS = {
   testimonials: "testimonials",
   settings: "settings",
   dashboard: "dashboard",
+  blog: "blog",
+  blogPost: (slug: string) => `blog:${slug}`,
 } as const;
 
 function revalidateHome(): void {
@@ -43,6 +45,14 @@ export function revalidateBanners(): void {
 
 export function revalidateMedia(): void {
   revalidateTag(CACHE_TAGS.media);
+  revalidateHome();
+}
+
+export function revalidateBlog(slugs: readonly (string | null | undefined)[] = []): void {
+  revalidateTag(CACHE_TAGS.blog);
+  for (const slug of new Set(slugs)) {
+    if (slug) revalidateTag(CACHE_TAGS.blogPost(slug));
+  }
   revalidateHome();
 }
 

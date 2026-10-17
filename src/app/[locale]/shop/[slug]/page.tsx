@@ -5,8 +5,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { WhatsAppTopic } from "@/components/layout/whatsapp-button";
 import { PaintingGallery } from "@/components/storefront/painting-gallery";
-import { PaintingGrid } from "@/components/storefront/painting-card";
 import { Section } from "@/components/storefront/section";
+import { WishlistButton } from "@/components/account/wishlist-button";
+import { SimilarPaintings } from "@/components/storefront/similar-paintings";
 import { ShareButton } from "@/components/storefront/share-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -15,7 +16,7 @@ import { getSettings } from "@/lib/settings";
 import { whatsappHref } from "@/lib/whatsapp";
 import {
   getPainting,
-  getRelatedPaintings,
+  getSimilarPaintings,
   publicPaintingSlugs,
   type Locale,
 } from "@/services/catalog";
@@ -56,7 +57,7 @@ export default async function PaintingPage({ params }: Props) {
     getTranslations("painting"),
     getTranslations("shop"),
     getSettings(),
-    getRelatedPaintings(painting.categorySlug, painting.slug, locale),
+    getSimilarPaintings(painting.slug, painting.categorySlug, painting.price, locale),
   ]);
   const url = `${siteUrl()}${locale === "hi" ? "/hi" : ""}/shop/${painting.slug}`;
   const message = t("whatsappMessage", { title: painting.title, url });
@@ -192,6 +193,7 @@ export default async function PaintingPage({ params }: Props) {
                   {t("askWhatsApp")}
                 </Link>
               )}
+              <WishlistButton paintingId={painting.id} title={painting.title} variant="labelled" />
               <ShareButton
                 title={painting.title}
                 labels={{
@@ -262,13 +264,18 @@ export default async function PaintingPage({ params }: Props) {
         </div>
       </div>
 
+      {/* "You may also like": same category first, then similar prices (services/catalog.ts). */}
       {related.length > 0 ? (
         <Section
-          title={t("more", { category: painting.category })}
-          link={{ href: `/shop?category=${painting.categorySlug}`, label: ts("title") }}
+          title={t("youMayLike")}
+          intro={t("youMayLikeText")}
+          link={{
+            href: `/shop?category=${painting.categorySlug}`,
+            label: t("more", { category: painting.category }),
+          }}
           className="pt-4 md:pt-8"
         >
-          <PaintingGrid paintings={related} soldLabel={ts("sold")} />
+          <SimilarPaintings paintings={related} soldLabel={ts("sold")} />
         </Section>
       ) : null}
     </>

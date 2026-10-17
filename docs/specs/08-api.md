@@ -47,6 +47,14 @@ Requests are addressed by their number (`KAC-2026-0001`); another customer's num
 - POST /api/custom-requests/[requestNumber]/respond `{ accept: true, addressId }` or `{ accept: false, reason? }` (QUOTED only; returns `{ status, due }`)
 - POST /api/custom-requests/[requestNumber]/pay `{ expectedAmount }` (advance, full price or balance, computed on the server -> Razorpay order; a different amount is 409 with `fields.expectedAmount`). Completed by /api/payments/razorpay/verify or the webhook, like orders
 
+## Viewer and wishlist
+- GET /api/viewer (P): `{ user: { name, image } | null, wishlist: paintingId[] }` for the header after the page loads (guests get `user: null`, no 401)
+- POST /api/wishlist (U) `{ paintingId }` (public paintings only; saving twice is fine; up to 200); DELETE /api/wishlist/[paintingId] (U)
+- POST /api/uploads/avatar/sign (U, 30 per hour); PUT /api/account/avatar (U) `{ image: url | null }` (only our `krishna-arts/avatars` folder; the old photo is deleted)
+
+## Newsletter (P, rate limited)
+- POST /api/newsletter `{ email, website? }` (5 per hour per IP; same answer for new and known addresses; `website` is a honeypot)
+
 ## Contact (P, rate limited)
 - POST /api/contact `{ name, email, phone?, message, website? }` (5 per hour per IP; `website` is a honeypot: when filled, nothing is stored)
 
@@ -58,6 +66,7 @@ Requests are addressed by their number (`KAC-2026-0001`); another customer's num
 | Paintings | GET, POST /paintings; GET, PATCH, DELETE /paintings/[id] (PATCH: full form with `expectedUpdatedAt`, or `{ isPublished }` / `{ isFeatured }`); POST /paintings/[id]/stock `{ action: "sold", note }` or `{ action: "adjust", stock, note? }` |
 | Categories | GET, POST /categories; PATCH, DELETE /categories/[id]; POST /categories/reorder |
 | (content) | Categories, banners, media, testimonials: lists are returned whole (no cursor); PATCH `{ enabled }` switches active/published |
+| Blog | GET, POST /blog (`search, type, published`); GET, PATCH, DELETE /blog/[id] (PATCH: full form with `expectedUpdatedAt`, or `{ isPublished }` / `{ isFeatured }`) |
 | Banners | GET, POST /banners; PATCH, DELETE /banners/[id]; POST /banners/reorder |
 | Media | GET, POST /media; PATCH, DELETE /media/[id]; POST /media/reorder |
 | Testimonials | GET, POST /testimonials; PATCH, DELETE /testimonials/[id]; POST /testimonials/reorder |
@@ -65,5 +74,6 @@ Requests are addressed by their number (`KAC-2026-0001`); another customer's num
 | Custom requests | GET /custom-requests; GET, PATCH /custom-requests/[id] (`{ from, to, courierName?, trackingNumber? }` or `{ note }`); POST /custom-requests/[id]/quote `{ quotedPrice, advancePercent, estimatedDays, message? }`; POST /custom-requests/[id]/cancel `{ from, reason }` |
 | Customers | GET /customers; GET, PATCH /customers/[id] (isActive, role) |
 | Messages | GET /messages; PATCH, DELETE /messages/[id] |
+| Subscribers | GET /subscribers (`search`); DELETE /subscribers/[id] |
 | Settings | GET, PUT /settings (only the keys sent; each validated); GET /settings/sample-certificate (PDF) |
-| Export | GET /export/[resource]?format=csv\|xlsx\|pdf&<list filters> (orders, paintings, customers, custom-requests; up to 10,000 rows) |
+| Export | GET /export/[resource]?format=csv\|xlsx\|pdf&<list filters> (orders, paintings, customers, custom-requests, subscribers; up to 10,000 rows) |

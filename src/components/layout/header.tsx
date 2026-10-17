@@ -1,9 +1,10 @@
-import { UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { CartButton } from "@/components/cart/cart-button";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { LanguageSwitch } from "@/components/layout/language-switch";
+import { AccountLink, WishlistLink } from "@/components/account/header-account";
 import { MobileMenu } from "@/components/layout/mobile-menu";
+import { SearchBox } from "@/components/layout/search-box";
 import { NavLinks } from "@/components/layout/nav-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Link } from "@/i18n/navigation";
@@ -17,13 +18,18 @@ const iconLink =
 // Name and logo come from Admin > Settings.
 export async function Header({ site }: { site: SiteInfo }) {
   const t = await getTranslations();
+  const hidden = site.showBlog ? [] : ["/blog"];
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
-      <div className="container flex h-16 items-center gap-2 md:h-20">
-        <MobileMenu />
+      <div className="container relative flex h-16 items-center gap-2 md:h-20 xl:max-w-[1360px] xl:gap-3">
+        <MobileMenu hidden={hidden} />
 
-        <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={site.name}>
+        <Link
+          href="/"
+          className="flex min-w-0 items-center gap-2.5 xl:shrink-0"
+          aria-label={site.name}
+        >
           <BrandLogo
             src={site.logoUrl}
             width={72}
@@ -36,23 +42,18 @@ export async function Header({ site }: { site: SiteInfo }) {
           </span>
         </Link>
 
-        <nav aria-label={t("nav.menu")} className="ml-auto hidden md:block">
-          <NavLinks />
+        <nav aria-label={t("nav.menu")} className="ml-auto hidden xl:block">
+          <NavLinks hidden={hidden} />
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 md:ml-2">
+        <SearchBox />
+
+        <div className="ml-auto flex items-center gap-0.5 md:ml-1 lg:ml-0">
           <LanguageSwitch className="hidden sm:inline-flex" />
           {/* On phones the theme switch lives in the drawer to keep the bar uncrowded. */}
           <ThemeToggle className="hidden sm:inline-flex" />
-          <Link
-            href="/account"
-            prefetch={false}
-            className={iconLink}
-            aria-label={t("nav.account")}
-            title={t("nav.account")}
-          >
-            <UserRound className="size-5" strokeWidth={1.5} aria-hidden />
-          </Link>
+          <WishlistLink className={iconLink} />
+          <AccountLink className={`${iconLink} hidden sm:inline-flex`} />
           <CartButton className={iconLink} />
         </div>
       </div>

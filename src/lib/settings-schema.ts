@@ -21,6 +21,19 @@ const legacyBilingual = (max: number) =>
     bilingual(max),
   );
 
+/** One question and answer for the FAQ (home page and /faq). English is required. */
+const faqItem = z.object({
+  question: z.object({
+    en: z.string().trim().min(3, "Write the question in English.").max(200),
+    hi: shortText(200),
+  }),
+  answer: z.object({
+    en: z.string().trim().min(3, "Write the answer in English.").max(1500),
+    hi: shortText(1500),
+  }),
+});
+export const MAX_FAQ_ITEMS = 30;
+
 // Images and links render on every page: only https URLs or site paths ("/brand/...") are accepted.
 const urlOrPath = z
   .string()
@@ -71,6 +84,10 @@ export const SETTING_DEFINITIONS = {
   },
   "social.facebook": { schema: httpsUrl, default: null },
   "social.youtube": { schema: httpsUrl, default: null },
+  "social.x": { schema: httpsUrl, default: null },
+  "social.pinterest": { schema: httpsUrl, default: null },
+  "social.linkedin": { schema: httpsUrl, default: null },
+  "social.threads": { schema: httpsUrl, default: null },
 
   // ---------- Shipping (flat rate per zone, DECISIONS.md) ----------
   "shipping.bihar": { schema: paise, default: 15_000 }, // [OWNER] placeholder ₹150
@@ -106,6 +123,124 @@ export const SETTING_DEFINITIONS = {
     default: {
       en: "Tell us the painting you have in mind. We reply with a price and time, you pay an advance, and we start painting.",
       hi: "बताइए आप कैसी पेंटिंग चाहते हैं। हम कीमत और समय बताएँगे, आप एडवांस देंगे, और हम पेंटिंग शुरू करेंगे।",
+    },
+  },
+
+  // ---------- FAQ ----------
+  // Shown on the home page (first 6, above the footer) and in full on /faq, in this order.
+  "faq.items": {
+    schema: z.array(faqItem).max(MAX_FAQ_ITEMS, `Add at most ${MAX_FAQ_ITEMS} questions.`),
+    default: [
+      {
+        question: {
+          en: "Are the paintings really handmade?",
+          hi: "क्या पेंटिंग सच में हाथ से बनी हैं?",
+        },
+        answer: {
+          en: "Yes. Every painting is made by hand by our artist couple in Bihar, from the first drawing to the last layer of gold foil. No two are exactly alike.",
+          hi: "हाँ। हर पेंटिंग बिहार में हमारे कलाकार दंपति हाथ से बनाते हैं, पहली रेखा से सोने की फ़ॉइल की आख़िरी परत तक। कोई दो पेंटिंग बिल्कुल एक जैसी नहीं होतीं।",
+        },
+      },
+      {
+        question: {
+          en: "Does every painting come with a certificate?",
+          hi: "क्या हर पेंटिंग के साथ प्रमाणपत्र मिलता है?",
+        },
+        answer: {
+          en: "Yes. Each painting comes with a signed certificate of authenticity. You can also download it from My orders once the order is delivered.",
+          hi: "हाँ। हर पेंटिंग के साथ हस्ताक्षरित प्रामाणिकता प्रमाणपत्र मिलता है। ऑर्डर पहुँचने के बाद आप इसे 'मेरे ऑर्डर' से डाउनलोड भी कर सकते हैं।",
+        },
+      },
+      {
+        question: {
+          en: "How long does delivery take?",
+          hi: "डिलीवरी में कितना समय लगता है?",
+        },
+        answer: {
+          en: "Each painting page shows when it ships. After that, delivery usually takes 3 to 7 days within India. We email you the courier and tracking number as soon as it ships.",
+          hi: "हर पेंटिंग के पेज पर लिखा है कि वह कब भेजी जाएगी। उसके बाद भारत में डिलीवरी में आम तौर पर 3 से 7 दिन लगते हैं। भेजते ही हम आपको कूरियर और ट्रैकिंग नंबर ईमेल करते हैं।",
+        },
+      },
+      {
+        question: {
+          en: "How do I pay? Is Cash on Delivery available?",
+          hi: "भुगतान कैसे करें? क्या कैश ऑन डिलीवरी है?",
+        },
+        answer: {
+          en: "You pay online through Razorpay: UPI, cards and net banking. Cash on Delivery is not available, because every painting is one of a kind.",
+          hi: "भुगतान Razorpay से ऑनलाइन होता है: UPI, कार्ड और नेट बैंकिंग। कैश ऑन डिलीवरी उपलब्ध नहीं है, क्योंकि हर पेंटिंग अनोखी होती है।",
+        },
+      },
+      {
+        question: {
+          en: "Can I cancel or return my order?",
+          hi: "क्या मैं ऑर्डर रद्द या वापस कर सकता/सकती हूँ?",
+        },
+        answer: {
+          en: "You can cancel free of charge before the order is packed, from My orders. Ready-made paintings can be returned within 7 days of delivery if unused and in the original packaging. Custom paintings cannot be returned. Refunds go to the original payment method within 7 working days.",
+          hi: "पैक होने से पहले आप 'मेरे ऑर्डर' से मुफ़्त में ऑर्डर रद्द कर सकते हैं। तैयार पेंटिंग डिलीवरी के 7 दिनों में लौटाई जा सकती है, अगर इस्तेमाल न हुई हो और असली पैकिंग में हो। कस्टम पेंटिंग वापस नहीं होती। रिफ़ंड 7 कामकाजी दिनों में उसी तरीके से वापस आता है।",
+        },
+      },
+      {
+        question: {
+          en: "What if my painting arrives damaged?",
+          hi: "अगर पेंटिंग टूटी हुई पहुँचे तो?",
+        },
+        answer: {
+          en: "Tell us within 48 hours of delivery with unboxing photos or a video, on WhatsApp or by email. We will replace the painting or refund you in full.",
+          hi: "डिलीवरी के 48 घंटों के अंदर अनबॉक्सिंग की फ़ोटो या वीडियो के साथ WhatsApp या ईमेल पर बताइए। हम पेंटिंग बदल देंगे या पूरा पैसा लौटा देंगे।",
+        },
+      },
+      {
+        question: {
+          en: "Can you make a painting just for me?",
+          hi: "क्या आप मेरे लिए ख़ास पेंटिंग बना सकते हैं?",
+        },
+        answer: {
+          en: "Yes. Send your idea from the Custom order page. We reply with a price and the time needed; you pay an advance and we start painting. You pay the balance when it is ready.",
+          hi: "हाँ। 'कस्टम ऑर्डर' पेज से अपना विचार भेजिए। हम कीमत और लगने वाला समय बताएँगे; आप एडवांस देंगे और हम पेंटिंग शुरू करेंगे। तैयार होने पर बाकी रकम देनी होती है।",
+        },
+      },
+      {
+        question: {
+          en: "How do I take care of a gold foil painting?",
+          hi: "गोल्ड फ़ॉइल पेंटिंग की देखभाल कैसे करें?",
+        },
+        answer: {
+          en: "Hang it away from direct sunlight and damp walls. Dust it gently with a soft, dry cloth. Never use water or cleaning sprays on it.",
+          hi: "इसे सीधी धूप और सीलन वाली दीवार से दूर लगाइए। मुलायम सूखे कपड़े से हल्के हाथ से धूल साफ़ कीजिए। इस पर कभी पानी या सफ़ाई वाला स्प्रे मत लगाइए।",
+        },
+      },
+    ],
+  },
+
+  // ---------- Legal (footer) ----------
+  // Shown in the footer only when filled (Consumer Protection (E-Commerce) Rules: business
+  // address, GSTIN and a grievance officer).
+  "legal.address": { schema: nullableText(300), default: null },
+  "legal.gstin": {
+    schema: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(
+        /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/,
+        "Use a 15-character GSTIN, e.g. 10ABCDE1234F1Z5",
+      )
+      .nullable(),
+    default: null,
+  },
+  "legal.grievanceName": { schema: nullableText(120), default: null },
+  "legal.grievanceEmail": { schema: z.email().max(191).nullable(), default: null },
+  "legal.grievancePhone": { schema: nullableText(30), default: null },
+
+  // ---------- Blog ----------
+  "blog.showInMenu": { schema: z.boolean(), default: true },
+  "blog.intro": {
+    schema: bilingual(400),
+    default: {
+      en: "Stories from our studio: melas and exhibitions, the people who visit us, videos of the work, and what the newspapers wrote.",
+      hi: "हमारे स्टूडियो की कहानियाँ: मेले और प्रदर्शनियाँ, हमसे मिलने आए लोग, काम के वीडियो, और अख़बारों ने क्या लिखा।",
     },
   },
 

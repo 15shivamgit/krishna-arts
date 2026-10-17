@@ -78,6 +78,8 @@ enum MediaType {
 model User {
   id                String    @id @default(cuid())
   name              String    @db.VarChar(100)
+  /// Profile photo (Cloudinary, krishna-arts/avatars), shown in the header.
+  image             String?   @db.VarChar(500)
   email             String    @unique @db.VarChar(191)
   phone             String?   @db.VarChar(20)
   passwordHash      String?   @db.VarChar(255)
@@ -92,6 +94,7 @@ model User {
   passwordResets PasswordResetToken[]
   cart           Cart?
   orders         Order[]
+  wishlistItems  WishlistItem[]
   customRequests CustomRequest[]
 
   @@index([role])
@@ -184,6 +187,7 @@ model Painting {
   stockMovements StockMovement[]
   cartItems      CartItem[]
   orderItems     OrderItem[]
+  wishlistItems  WishlistItem[]
 
   @@index([categoryId, isPublished, deletedAt])
   @@index([isFeatured, isPublished])
@@ -520,4 +524,88 @@ model Setting {
   updatedAt DateTime @updatedAt
 
   @@map("settings")
+}
+
+// ---------- Blog ----------
+
+/// Kind of blog post: shown as a badge and used for the filters on /blog.
+enum BlogType {
+  STORY // an article about the artists, a painting, an event
+  PHOTOS // mostly a photo gallery (mela, exhibition, visit)
+  VIDEO // a YouTube video with a short text
+  NEWSPAPER // a newspaper or TV feature (scans or link to the source)
+}
+
+model BlogPost {
+  id              String   @id @default(cuid())
+  slug            String   @unique @db.VarChar(160)
+  type            BlogType @default(STORY)
+  titleEn         String   @db.VarChar(200)
+  titleHi         String?  @db.VarChar(200)
+  excerptEn       String?  @db.VarChar(300)
+  excerptHi       String?  @db.VarChar(300)
+  bodyEn          String?  @db.Text
+  bodyHi          String?  @db.Text
+  videoUrl        String?  @db.VarChar(500) // YouTube link
+  sourceName      String?  @db.VarChar(120) // newspaper or channel
+  sourceUrl       String?  @db.VarChar(500)
+  publishedAt     DateTime @db.Date
+  isPublished     Boolean  @default(true)
+  isFeatured      Boolean  @default(false)
+  metaTitle       String?  @db.VarChar(70)
+  metaDescription String?  @db.VarChar(160)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  /// The first photo is the cover (else the video thumbnail).
+  images BlogImage[]
+
+  @@index([isPublished, publishedAt])
+  @@index([isPublished, type, publishedAt])
+  @@map("blog_posts")
+}
+
+model BlogImage {
+  id        String  @id @default(cuid())
+  postId    String
+  url       String  @db.VarChar(500)
+  publicId  String? @db.VarChar(255)
+  alt       String? @db.VarChar(200)
+  sortOrder Int     @default(0)
+
+  post BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, sortOrder])
+  @@map("blog_images")
+}
+
+// ---------- Newsletter ----------
+
+/// Emails from the footer "Join our community" form. Owners export the list from Admin >
+/// Subscribers; removing an address there deletes it.
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique @db.VarChar(191)
+  locale    String   @default("en") @db.VarChar(5)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("newsletter_subscribers")
+}
+
+// ---------- Wishlist ----------
+
+/// Paintings a signed-in customer saved with the heart button (header count, /account/wishlist).
+model WishlistItem {
+  id         String   @id @default(cuid())
+  userId     String
+  paintingId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  painting Painting @relation(fields: [paintingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, paintingId])
+  @@index([paintingId])
+  @@map("wishlist_items")
 }

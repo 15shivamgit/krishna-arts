@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { PROFILE_UPDATED_EVENT } from "@/components/account/viewer-provider";
 import { applyFieldErrors, useErrorText } from "@/components/forms/use-error-text";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -43,6 +44,8 @@ export function ProfileForm({ email, initial }: { email: string; initial: Values
       return setStatus({ tone: "error", text: apiError(result.error) });
     }
     reset({ name: result.data.name, phone: result.data.phone ?? "" });
+    // The header shows the first name: refresh it.
+    window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
     setStatus({ tone: "success", text: t("account.saved") });
   }
 

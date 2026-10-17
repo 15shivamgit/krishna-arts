@@ -46,3 +46,29 @@ describe("seo helpers", () => {
     });
   });
 });
+
+describe("faq", () => {
+  it("the default FAQ is valid, bilingual and needs English", async () => {
+    const { SETTING_DEFINITIONS } = await import("@/lib/settings-schema");
+    const items = SETTING_DEFINITIONS["faq.items"].default;
+    expect(items.length).toBeGreaterThanOrEqual(6);
+    expect(items.every((item) => item.question.hi && item.answer.hi)).toBe(true);
+    expect(() =>
+      parseSetting("faq.items", [{ question: { en: "", hi: "x" }, answer: { en: "Yes", hi: "" } }]),
+    ).toThrow();
+  });
+
+  it("FAQ structured data and Hindi fallback", async () => {
+    const { faqJsonLd, localizeFaq } = await import("@/lib/faq");
+    const entries = localizeFaq(
+      [{ question: { en: "Q?", hi: "" }, answer: { en: "A.", hi: "उत्तर" } }],
+      "hi",
+    );
+    expect(entries).toEqual([{ question: "Q?", answer: "उत्तर" }]);
+    expect(faqJsonLd(entries).mainEntity[0]).toMatchObject({
+      "@type": "Question",
+      name: "Q?",
+      acceptedAnswer: { text: "उत्तर" },
+    });
+  });
+});

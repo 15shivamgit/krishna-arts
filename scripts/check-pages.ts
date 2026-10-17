@@ -101,13 +101,22 @@ async function main(): Promise<void> {
 
   const paintings = await json<{ slug: string }[]>(page, "/api/paintings?limit=1");
   const slug = paintings?.[0]?.slug;
+  await page.goto(`${BASE}/blog`, { waitUntil: "domcontentloaded" });
+  const post = await page
+    .locator('main a[href^="/blog/"]')
+    .first()
+    .getAttribute("href")
+    .catch(() => null);
   const publicPaths = [
     "/",
     "/shop",
     ...(slug ? [`/shop/${slug}`] : []),
     "/custom-order",
     "/about",
+    "/blog",
+    ...(post ? [post] : []),
     "/contact",
+    "/faq",
     "/shipping-policy",
     "/returns-policy",
     "/privacy-policy",
@@ -128,7 +137,7 @@ async function main(): Promise<void> {
     // The Hindi pages above saved the language choice; log in on the English page.
     await context.clearCookies({ name: "NEXT_LOCALE" });
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
-    await page.getByLabel("Email").fill(process.env.CHECK_EMAIL);
+    await page.getByLabel("Email", { exact: true }).fill(process.env.CHECK_EMAIL);
     await page.getByLabel("Password", { exact: true }).fill(process.env.CHECK_PASSWORD);
     await page.getByRole("button", { name: "Log in", exact: true }).click();
     await page.waitForURL(/\/(account|admin)/, { timeout: 60_000 });
@@ -137,6 +146,7 @@ async function main(): Promise<void> {
     const accountPaths = [
       "/account",
       "/account/orders",
+      "/account/wishlist",
       ...(orders?.[0] ? [`/account/orders/${orders[0].orderNumber}`] : []),
       "/account/custom-requests",
       ...(requests?.[0] ? [`/account/custom-requests/${requests[0].requestNumber}`] : []),
