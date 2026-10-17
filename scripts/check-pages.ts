@@ -146,6 +146,7 @@ async function main(): Promise<void> {
     const accountPaths = [
       "/account",
       "/account/orders",
+      "/account/wishlist",
       ...(orders?.[0] ? [`/account/orders/${orders[0].orderNumber}`] : []),
       "/account/custom-requests",
       ...(requests?.[0] ? [`/account/custom-requests/${requests[0].requestNumber}`] : []),

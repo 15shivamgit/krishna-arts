@@ -37,7 +37,7 @@ export function NavLinks({
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex min-h-11 items-center rounded-btn px-3 text-[0.95rem] font-medium transition-colors duration-micro ease-smooth",
+                  "relative inline-flex min-h-11 items-center whitespace-nowrap rounded-btn px-3 text-[0.95rem] font-medium transition-colors duration-micro ease-smooth xl:px-2.5 2xl:px-3",
                   vertical ? "w-full text-lg" : "",
                   active ? "text-secondary" : "text-foreground hover:text-primary",
                 )}

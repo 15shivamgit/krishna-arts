@@ -78,6 +78,8 @@ enum MediaType {
 model User {
   id                String    @id @default(cuid())
   name              String    @db.VarChar(100)
+  /// Profile photo (Cloudinary, krishna-arts/avatars), shown in the header.
+  image             String?   @db.VarChar(500)
   email             String    @unique @db.VarChar(191)
   phone             String?   @db.VarChar(20)
   passwordHash      String?   @db.VarChar(255)
@@ -92,6 +94,7 @@ model User {
   passwordResets PasswordResetToken[]
   cart           Cart?
   orders         Order[]
+  wishlistItems  WishlistItem[]
   customRequests CustomRequest[]
 
   @@index([role])
@@ -184,6 +187,7 @@ model Painting {
   stockMovements StockMovement[]
   cartItems      CartItem[]
   orderItems     OrderItem[]
+  wishlistItems  WishlistItem[]
 
   @@index([categoryId, isPublished, deletedAt])
   @@index([isFeatured, isPublished])
@@ -587,4 +591,21 @@ model NewsletterSubscriber {
 
   @@index([createdAt])
   @@map("newsletter_subscribers")
+}
+
+// ---------- Wishlist ----------
+
+/// Paintings a signed-in customer saved with the heart button (header count, /account/wishlist).
+model WishlistItem {
+  id         String   @id @default(cuid())
+  userId     String
+  paintingId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  painting Painting @relation(fields: [paintingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, paintingId])
+  @@index([paintingId])
+  @@map("wishlist_items")
 }

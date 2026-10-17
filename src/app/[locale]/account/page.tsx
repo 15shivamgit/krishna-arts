@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountSection } from "@/components/account/account-section";
 import { ProfileForm } from "@/components/account/profile-form";
+import { ProfilePhoto } from "@/components/account/profile-photo";
 import { requireUserPage } from "@/lib/session";
 import { getProfile } from "@/services/auth";
 
@@ -19,6 +20,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
 
   return (
     <AccountSection title={t("profileTitle")}>
+      <ProfilePhoto name={profile?.name ?? ""} initial={profile?.image ?? null} />
       <ProfileForm
         email={profile?.email ?? ""}
         initial={{ name: profile?.name ?? "", phone: profile?.phone ?? "" }}

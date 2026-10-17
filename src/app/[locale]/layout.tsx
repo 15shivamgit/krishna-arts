@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { ViewerProvider } from "@/components/account/viewer-provider";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { Analytics } from "@/components/layout/analytics";
 import { Footer } from "@/components/layout/footer";
@@ -94,25 +95,27 @@ export default async function LocaleLayout({
           disableTransitionOnChange
         >
           <NextIntlClientProvider messages={await pickMessages([])}>
-            <CartProvider>
-              <NavigationProgress />
-              <a
-                href="#main"
-                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-btn focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-              >
-                {t("skipToContent")}
-              </a>
-              <Header site={site} />
-              <main id="main" className="flex-1">
-                {children}
-              </main>
-              <Footer site={site} categories={categories} />
-              <WhatsAppButton
-                number={site.whatsappNumber}
-                message={tw("message")}
-                label={tw("label")}
-              />
-            </CartProvider>
+            <ViewerProvider>
+              <CartProvider>
+                <NavigationProgress />
+                <a
+                  href="#main"
+                  className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-btn focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+                >
+                  {t("skipToContent")}
+                </a>
+                <Header site={site} />
+                <main id="main" className="flex-1">
+                  {children}
+                </main>
+                <Footer site={site} categories={categories} />
+                <WhatsAppButton
+                  number={site.whatsappNumber}
+                  message={tw("message")}
+                  label={tw("label")}
+                />
+              </CartProvider>
+            </ViewerProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
         <Analytics gaId={settings["analytics.gaId"]} />

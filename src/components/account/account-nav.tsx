@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { href: "/account", key: "profile" },
   { href: "/account/orders", key: "orders" },
+  { href: "/account/wishlist", key: "wishlist" },
   { href: "/account/custom-requests", key: "customRequests" },
   { href: "/account/addresses", key: "addresses" },
   { href: "/account/password", key: "password" },

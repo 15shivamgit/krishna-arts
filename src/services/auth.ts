@@ -1,5 +1,6 @@
 import { Prisma, type Role } from "@/generated/prisma/client";
 import { runTransaction } from "@/lib/db-transaction";
+import { avatarPublicId, destroyImage, isAvatarUrl } from "@/lib/cloudinary";
 import { sendEmail, templateContext } from "@/lib/email";
 import { passwordChangedEmail, passwordResetEmail, welcomeEmail } from "@/lib/email/templates";
 import { AppError } from "@/lib/errors";
@@ -287,8 +288,35 @@ export async function changePassword(
 export async function getProfile(userId: string) {
   return getPrisma().user.findUnique({
     where: { id: userId },
-    select: { id: true, name: true, email: true, phone: true, role: true, createdAt: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      image: true,
+      role: true,
+      createdAt: true,
+    },
   });
+}
+
+/**
+ * Sets (or with null removes) the profile photo shown in the header. Only photos uploaded to our
+ * avatars folder are accepted; the previous photo is deleted from Cloudinary.
+ */
+export async function setProfilePhoto(userId: string, image: string | null): Promise<void> {
+  if (image !== null && !isAvatarUrl(image)) {
+    throw new AppError("VALIDATION_ERROR", "Upload the photo again.", {
+      fields: { image: "account.photoFailed" },
+    });
+  }
+  const before = await getPrisma().user.findUnique({
+    where: { id: userId },
+    select: { image: true },
+  });
+  await getPrisma().user.update({ where: { id: userId }, data: { image } });
+  const old = before?.image && before.image !== image ? avatarPublicId(before.image) : null;
+  if (old) await destroyImage(old);
 }
 
 export async function updateProfile(userId: string, input: { name: string; phone: string }) {

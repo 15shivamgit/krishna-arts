@@ -7,6 +7,7 @@ import { WhatsAppTopic } from "@/components/layout/whatsapp-button";
 import { PaintingGallery } from "@/components/storefront/painting-gallery";
 import { PaintingGrid } from "@/components/storefront/painting-card";
 import { Section } from "@/components/storefront/section";
+import { WishlistButton } from "@/components/account/wishlist-button";
 import { ShareButton } from "@/components/storefront/share-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -192,6 +193,7 @@ export default async function PaintingPage({ params }: Props) {
                   {t("askWhatsApp")}
                 </Link>
               )}
+              <WishlistButton paintingId={painting.id} title={painting.title} variant="labelled" />
               <ShareButton
                 title={painting.title}
                 labels={{

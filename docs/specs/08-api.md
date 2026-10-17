@@ -47,6 +47,11 @@ Requests are addressed by their number (`KAC-2026-0001`); another customer's num
 - POST /api/custom-requests/[requestNumber]/respond `{ accept: true, addressId }` or `{ accept: false, reason? }` (QUOTED only; returns `{ status, due }`)
 - POST /api/custom-requests/[requestNumber]/pay `{ expectedAmount }` (advance, full price or balance, computed on the server -> Razorpay order; a different amount is 409 with `fields.expectedAmount`). Completed by /api/payments/razorpay/verify or the webhook, like orders
 
+## Viewer and wishlist
+- GET /api/viewer (P): `{ user: { name, image } | null, wishlist: paintingId[] }` for the header after the page loads (guests get `user: null`, no 401)
+- POST /api/wishlist (U) `{ paintingId }` (public paintings only; saving twice is fine; up to 200); DELETE /api/wishlist/[paintingId] (U)
+- POST /api/uploads/avatar/sign (U, 30 per hour); PUT /api/account/avatar (U) `{ image: url | null }` (only our `krishna-arts/avatars` folder; the old photo is deleted)
+
 ## Newsletter (P, rate limited)
 - POST /api/newsletter `{ email, website? }` (5 per hour per IP; same answer for new and known addresses; `website` is a honeypot)
 

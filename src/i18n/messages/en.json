@@ -18,7 +18,8 @@
     "toggleTheme": "Switch light / dark mode",
     "switchLanguage": "हिंदी में देखें",
     "languageShort": "हिं",
-    "blog": "Blog"
+    "blog": "Blog",
+    "accountOf": "My account, {name}"
   },
   "footer": {
     "contact": "Contact",
@@ -178,7 +179,18 @@
     "pincode": "Pincode",
     "postalCode": "Postal code",
     "country": "Country",
-    "setDefault": "Use as my default address"
+    "setDefault": "Use as my default address",
+    "wishlist": "Wishlist",
+    "photo": "Profile photo",
+    "photoHint": "Shown at the top of the website when you are logged in. JPG, PNG or WebP.",
+    "photoAdd": "Add photo",
+    "photoChange": "Change photo",
+    "photoRemove": "Remove photo",
+    "photoUploading": "Uploading…",
+    "photoSaved": "Photo saved.",
+    "photoRemoved": "Photo removed.",
+    "photoFailed": "That photo could not be uploaded. Use a JPG, PNG or WebP photo and try again.",
+    "photoOff": "Photo upload is not available right now."
   },
   "validation": {
     "invalid": "Please check this field.",
@@ -590,5 +602,32 @@
     "stillTitle": "Still have a question?",
     "stillText": "Message us on WhatsApp or write to us. We usually reply the same day.",
     "contact": "Contact us"
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "linkCount": "Wishlist, {count} saved",
+    "save": "Save {title} to wishlist",
+    "remove": "Remove {title} from wishlist",
+    "add": "Save",
+    "saved": "Saved",
+    "announceSaved": "Saved to your wishlist.",
+    "announceRemoved": "Removed from your wishlist.",
+    "failed": "Could not update your wishlist. Please try again.",
+    "heading": "My wishlist",
+    "intro": "Paintings you saved. Each one is an original, so buy soon if you love it.",
+    "empty": "Your wishlist is empty.",
+    "emptyText": "Tap the heart on any painting to save it here.",
+    "browse": "Browse paintings"
+  },
+  "search": {
+    "label": "Search paintings",
+    "placeholder": "Search paintings",
+    "open": "Open search",
+    "close": "Close search",
+    "recent": "Recent searches",
+    "suggestions": "Search suggestions",
+    "seeAll": "See all results for “{term}”",
+    "none": "No paintings match “{term}”. Press Enter to search the whole shop.",
+    "min": "Type at least 2 characters to search."
   }
 }

@@ -39,7 +39,7 @@ export interface PaintingCard {
   category: string;
 }
 
-const cardSelect = {
+export const cardSelect = {
   id: true,
   slug: true,
   titleEn: true,
@@ -54,7 +54,7 @@ const cardSelect = {
 
 type CardRow = Prisma.PaintingGetPayload<{ select: typeof cardSelect }>;
 
-function toCard(row: CardRow, locale: Locale): PaintingCard {
+export function toCard(row: CardRow, locale: Locale): PaintingCard {
   const title = pick(locale, row.titleEn, row.titleHi);
   return {
     id: row.id,

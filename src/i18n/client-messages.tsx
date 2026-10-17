@@ -6,8 +6,18 @@ import type { ReactNode } from "react";
 // motion.md): every page gets the core groups; pages with forms add theirs with <ClientMessages>.
 // Server components read all messages on the server and are not affected.
 
-/** Used by client components on every page: header, menu, cart, errors, hero, gallery. */
-export const CORE_NAMESPACES = ["nav", "cart", "home", "painting", "error", "errors", "validation"];
+/** Used by client components on every page: header, menu, search, cart, wishlist, errors, hero, gallery. */
+export const CORE_NAMESPACES = [
+  "nav",
+  "cart",
+  "home",
+  "painting",
+  "error",
+  "errors",
+  "validation",
+  "wishlist",
+  "search",
+];
 
 export async function pickMessages(namespaces: readonly string[]): Promise<AbstractIntlMessages> {
   const all = await getMessages();

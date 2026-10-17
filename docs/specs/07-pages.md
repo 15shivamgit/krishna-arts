@@ -4,8 +4,8 @@ Rule: any customer should be able to buy within a few clicks. Large painting ima
 Patterns taken from reference sites are explained in 10-reference-sites.md.
 
 ## Header and footer (every page)
-- Header: logo, Home, Shop, Custom Order, About, Blog (can be hidden in Settings > Blog), Contact, cart icon (with count), login/account icon, EN / हिं toggle.
-- On mobile (< 768px): logo, cart icon, menu button. The menu opens a drawer with the other links.
+- Header: logo and name, main menu (Home, Shop, Custom Order, About, Blog, Contact) from 1280 px, search box with suggestions (from 1024 px; a search icon opens a full-width bar below), EN / हिं toggle, theme toggle, wishlist heart with count, account button (profile photo, or the first letter and first name when signed in), cart icon with count.
+- Below 1280 px: menu button (drawer with the links and My account), logo, search icon, heart, cart; the account button shows from 640 px.
 - Footer (layout from Kratavo, maroon band): brand and short line; Quick links (menu pages, Track order, My account); Shop (first 5 categories, "View all paintings"); Help & policies (FAQ and the four policies); "Join our community" (email sign-up, stored for the owners) with round social icons (Instagram, Facebook, YouTube, X, Pinterest, LinkedIn, Threads when set, plus WhatsApp); a contact row (email, phone, address or city, hours) and the legal details (grievance officer, GSTIN) only when filled in Settings > Legal; bottom bar with copyright, "Secure payments by Razorpay" and the tagline.
 - Floating WhatsApp button, bottom right, on every page except checkout.
 
@@ -65,7 +65,7 @@ All questions from Settings > FAQ as one accordion (native details/summary, no J
 Form (name, email, phone, message), WhatsApp button, phone, email, social links, city/state (no full address unless owners want it).
 
 ## Account (customer dashboard, /account)
-My Orders (status timeline, courier and tracking number, certificate download after delivery), My Custom Requests (status, quote, admin message, accept/decline, pay), Saved Addresses, Profile (name, phone, change password).
+Wishlist (saved paintings as shop cards; the heart removes one), profile photo on the Profile page, My Orders (status timeline, courier and tracking number, certificate download after delivery), My Custom Requests (status, quote, admin message, accept/decline, pay), Saved Addresses, Profile (name, phone, change password).
 
 ## Auth
 Login, Register, Forgot password, Reset password. Simple forms, show/hide password, clear error messages.
