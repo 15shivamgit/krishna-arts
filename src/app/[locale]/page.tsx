@@ -3,6 +3,8 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Reveal } from "@/components/motion/reveal";
+import { FaqList } from "@/components/storefront/faq-list";
+import { localizeFaq } from "@/lib/faq";
 import { HeroSlider } from "@/components/storefront/hero-slider";
 import { MediaCard } from "@/components/storefront/media-card";
 import { PaintingGrid } from "@/components/storefront/painting-card";
@@ -22,6 +24,8 @@ import {
   getTestimonials,
   type Locale,
 } from "@/services/catalog";
+
+const HOME_FAQ_COUNT = 6;
 
 const TRUST_ICONS: LucideIcon[] = [Paintbrush, BadgeCheck, Package, CreditCard];
 
@@ -84,11 +88,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale: raw } = await params;
   setRequestLocale(raw);
   const locale: Locale = raw === "hi" ? "hi" : "en";
-  const [t, ts, ta, settings, banners, featured, categories, media, testimonials] =
+  const [t, ts, ta, tf, settings, banners, featured, categories, media, testimonials] =
     await Promise.all([
       getTranslations("home"),
       getTranslations("shop"),
       getTranslations("about"),
+      getTranslations("faq"),
       getSettings(),
       getBanners(locale),
       getFeaturedPaintings(locale),
@@ -97,6 +102,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       getTestimonials(locale),
     ]);
 
+  const faqs = localizeFaq(settings["faq.items"], locale);
   const trust = settings["home.trustChips"].map((chip, index) => ({
     icon: TRUST_ICONS[index % TRUST_ICONS.length]!,
     label: localized(chip, locale),
@@ -308,6 +314,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </li>
             ))}
           </ul>
+        </Section>
+      ) : null}
+
+      {/* FAQ above the footer: the first 6 questions from Admin > Settings > FAQ. */}
+      {faqs.length > 0 ? (
+        <Section
+          id="faq"
+          title={tf("title")}
+          link={{ href: "/faq", label: tf("all") }}
+          className="pt-0 md:pt-0"
+        >
+          <FaqList items={faqs.slice(0, HOME_FAQ_COUNT)} twoColumns />
         </Section>
       ) : null}
     </>

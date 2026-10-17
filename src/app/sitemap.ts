@@ -15,6 +15,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "daily" | "weekl
     { path: "/about", priority: 0.6, changeFrequency: "monthly" },
     { path: "/blog", priority: 0.6, changeFrequency: "weekly" },
     { path: "/contact", priority: 0.5, changeFrequency: "monthly" },
+    { path: "/faq", priority: 0.4, changeFrequency: "monthly" },
     { path: "/shipping-policy", priority: 0.2, changeFrequency: "monthly" },
     { path: "/returns-policy", priority: 0.2, changeFrequency: "monthly" },
     { path: "/privacy-policy", priority: 0.2, changeFrequency: "monthly" },

@@ -31,7 +31,24 @@
     "terms": "Terms and conditions",
     "securePayments": "Secure payments by Razorpay",
     "rights": "All rights reserved.",
-    "followUs": "Follow us on {name}"
+    "followUs": "Follow us on {name}",
+    "quickLinks": "Quick links",
+    "shopTitle": "Shop",
+    "viewAll": "View all paintings",
+    "helpPolicies": "Help & policies",
+    "faq": "FAQ",
+    "communityTitle": "Join our community",
+    "communityText": "Get news of new paintings, melas and special offers.",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "Your email address",
+    "subscribe": "Subscribe",
+    "subscribing": "Subscribing…",
+    "subscribed": "Thank you! You are on the list.",
+    "trackOrder": "Track order",
+    "myAccount": "My account",
+    "grievance": "Grievance Officer",
+    "gstin": "GSTIN",
+    "tagline": "Handmade · Gold foil · Bihar"
   },
   "whatsapp": {
     "label": "Chat with us on WhatsApp",
@@ -564,5 +581,14 @@
     "filters": "Filter posts",
     "prevPhoto": "Previous photo",
     "nextPhoto": "Next photo"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "all": "All questions",
+    "intro": "Answers about our paintings, delivery, payment, returns and custom orders.",
+    "empty": "No questions have been added yet.",
+    "stillTitle": "Still have a question?",
+    "stillText": "Message us on WhatsApp or write to us. We usually reply the same day.",
+    "contact": "Contact us"
   }
 }

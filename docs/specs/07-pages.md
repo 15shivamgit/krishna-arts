@@ -6,7 +6,7 @@ Patterns taken from reference sites are explained in 10-reference-sites.md.
 ## Header and footer (every page)
 - Header: logo, Home, Shop, Custom Order, About, Blog (can be hidden in Settings > Blog), Contact, cart icon (with count), login/account icon, EN / हिं toggle.
 - On mobile (< 768px): logo, cart icon, menu button. The menu opens a drawer with the other links.
-- Footer: short brand line with round social icons under it (Instagram, Facebook, YouTube, X, Pinterest, LinkedIn, Threads when their links are set in Settings, plus WhatsApp), quick links, policy links, contact (phone, email, city), "Secure payments by Razorpay".
+- Footer (layout from Kratavo, maroon band): brand and short line; Quick links (menu pages, Track order, My account); Shop (first 5 categories, "View all paintings"); Help & policies (FAQ and the four policies); "Join our community" (email sign-up, stored for the owners) with round social icons (Instagram, Facebook, YouTube, X, Pinterest, LinkedIn, Threads when set, plus WhatsApp); a contact row (email, phone, address or city, hours) and the legal details (grievance officer, GSTIN) only when filled in Settings > Legal; bottom bar with copyright, "Secure payments by Razorpay" and the tagline.
 - Floating WhatsApp button, bottom right, on every page except checkout.
 
 ## Home
@@ -19,6 +19,7 @@ At most 8 sections, in this order:
 6. As seen in: news channel logos/photos, mela and CM visit photos (from MediaItem), link to About.
 7. Custom order banner: "Want a painting made for you?" with a button.
 8. Testimonials: 3–6 admin-entered quotes (name, city, optional photo). Hidden if there are none.
+9. FAQ (owner request 2026-10-17), just above the footer: the first 6 questions from Settings > FAQ in two accordion columns, "All questions" link to /faq. Hidden if there are none.
 
 ## Shop
 - Grid: 2 columns on mobile, 3–4 on desktop. Card: image, title, price, "Sold" badge if sold.
@@ -56,6 +57,9 @@ Owner request (2026-10-17). Stories, photo galleries (melas, exhibitions, visits
 - List: band with heading and intro (Settings > Blog), filter chips (All, Stories, Photos, Videos, In the news; with counts, empty types hidden), the newest featured post as a large card, then a grid of cards (picture with type badge, play icon or photo count, date and source, title, two lines, "Read more"). 12 per page with Newer / Older links (`?type=photos&page=2`).
 - Post: back link, type badge, title, summary, date, source, share; the video (click to play) or the first photo; the text (drop cap in English); the other photos as a gallery with a lightbox (previous / next, arrow keys); "Read the original" box for a source link; three more posts; a band linking to the shop and custom orders.
 - Hindi text falls back to English with a short note. Posts are static pages refreshed by the `blog` tags on every admin save.
+
+## FAQ (/faq)
+All questions from Settings > FAQ as one accordion (native details/summary, no JavaScript), FAQPage structured data, then "Still have a question?" with WhatsApp and Contact.
 
 ## Contact
 Form (name, email, phone, message), WhatsApp button, phone, email, social links, city/state (no full address unless owners want it).

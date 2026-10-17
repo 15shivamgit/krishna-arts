@@ -6,6 +6,7 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   Mail,
+  MailPlus,
   Menu,
   MessageSquareQuote,
   Newspaper,
@@ -67,6 +68,7 @@ const NAV: NavItem[] = [
   { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/messages", label: "Messages", icon: Mail, badge: "unreadMessages" },
+  { href: "/admin/subscribers", label: "Subscribers", icon: MailPlus },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

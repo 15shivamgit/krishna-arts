@@ -47,6 +47,9 @@ Requests are addressed by their number (`KAC-2026-0001`); another customer's num
 - POST /api/custom-requests/[requestNumber]/respond `{ accept: true, addressId }` or `{ accept: false, reason? }` (QUOTED only; returns `{ status, due }`)
 - POST /api/custom-requests/[requestNumber]/pay `{ expectedAmount }` (advance, full price or balance, computed on the server -> Razorpay order; a different amount is 409 with `fields.expectedAmount`). Completed by /api/payments/razorpay/verify or the webhook, like orders
 
+## Newsletter (P, rate limited)
+- POST /api/newsletter `{ email, website? }` (5 per hour per IP; same answer for new and known addresses; `website` is a honeypot)
+
 ## Contact (P, rate limited)
 - POST /api/contact `{ name, email, phone?, message, website? }` (5 per hour per IP; `website` is a honeypot: when filled, nothing is stored)
 
@@ -66,5 +69,6 @@ Requests are addressed by their number (`KAC-2026-0001`); another customer's num
 | Custom requests | GET /custom-requests; GET, PATCH /custom-requests/[id] (`{ from, to, courierName?, trackingNumber? }` or `{ note }`); POST /custom-requests/[id]/quote `{ quotedPrice, advancePercent, estimatedDays, message? }`; POST /custom-requests/[id]/cancel `{ from, reason }` |
 | Customers | GET /customers; GET, PATCH /customers/[id] (isActive, role) |
 | Messages | GET /messages; PATCH, DELETE /messages/[id] |
+| Subscribers | GET /subscribers (`search`); DELETE /subscribers/[id] |
 | Settings | GET, PUT /settings (only the keys sent; each validated); GET /settings/sample-certificate (PDF) |
-| Export | GET /export/[resource]?format=csv\|xlsx\|pdf&<list filters> (orders, paintings, customers, custom-requests; up to 10,000 rows) |
+| Export | GET /export/[resource]?format=csv\|xlsx\|pdf&<list filters> (orders, paintings, customers, custom-requests, subscribers; up to 10,000 rows) |

@@ -24,6 +24,7 @@ export const RATE_LIMITS = {
   checkout: { name: "checkout", limit: 20, windowSeconds: 10 * 60 },
   search: { name: "search", limit: 60, windowSeconds: 60 },
   contact: { name: "contact", limit: 5, windowSeconds: 60 * 60 },
+  newsletter: { name: "newsletter", limit: 5, windowSeconds: 60 * 60 },
   customRequest: { name: "custom-request", limit: 5, windowSeconds: 60 * 60 },
   uploadSign: { name: "upload-sign", limit: 30, windowSeconds: 60 * 60 },
   // Guest carts are created on the first add, so adds need a cap to stop row spam.

@@ -13,6 +13,7 @@ import {
   useUnsavedChangesWarning,
   type FieldErrors,
 } from "@/components/admin/form-utils";
+import { FaqEditor, type FaqDraft } from "@/components/admin/faq-editor";
 import { ImageField } from "@/components/admin/image-field";
 import { ImageUploader, type ImageDraft } from "@/components/admin/image-uploader";
 import { MoneyInput, rupeesToPaise } from "@/components/admin/money-input";
@@ -26,7 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { apiRequest } from "@/lib/client-api";
 import { paiseToInput } from "@/lib/money";
-import { OWNER_KEYS, type SettingKey } from "@/lib/settings-schema";
+import { MAX_FAQ_ITEMS, OWNER_KEYS, type SettingKey } from "@/lib/settings-schema";
 import type { AllSettings } from "@/services/settings";
 
 // Admin > Settings (06-admin-module.md, module 11): every business value, in tabs that save on
@@ -46,7 +47,8 @@ type Kind =
   | "bilingual"
   | "bilingualLong"
   | "list"
-  | "chips";
+  | "chips"
+  | "faq";
 
 interface FieldDef {
   key: SettingKey;
@@ -184,6 +186,48 @@ const TABS: TabDef[] = [
     ],
   },
   {
+    id: "faq",
+    label: "FAQ",
+    intro:
+      "Questions and answers shown above the footer on the home page (the first 6) and in full on the FAQ page. Use the arrows to change the order.",
+    fields: [{ key: "faq.items", label: "Questions", kind: "faq" }],
+  },
+  {
+    id: "legal",
+    label: "Legal",
+    intro:
+      "Shown at the bottom of the website when filled. Indian e-commerce rules ask online shops to show their address, GSTIN (if registered) and a grievance officer.",
+    fields: [
+      {
+        key: "legal.address",
+        label: "Business address",
+        kind: "textarea",
+        nullable: true,
+        max: 300,
+      },
+      {
+        key: "legal.gstin",
+        label: "GSTIN (if registered)",
+        kind: "text",
+        nullable: true,
+        hint: "15 characters, e.g. 10ABCDE1234F1Z5.",
+      },
+      { key: "legal.grievanceName", label: "Grievance officer name", kind: "text", nullable: true },
+      {
+        key: "legal.grievanceEmail",
+        label: "Grievance officer email",
+        kind: "email",
+        nullable: true,
+      },
+      {
+        key: "legal.grievancePhone",
+        label: "Grievance officer phone",
+        kind: "text",
+        nullable: true,
+      },
+    ],
+  },
+  {
     id: "blog",
     label: "Blog",
     intro: "Posts are added in Admin > Blog.",
@@ -300,7 +344,12 @@ const TABS: TabDef[] = [
 ];
 
 type UiValue =
-  string | boolean | { en: string; hi: string } | { en: string; hi: string }[] | ImageDraft[];
+  | string
+  | boolean
+  | { en: string; hi: string }
+  | { en: string; hi: string }[]
+  | ImageDraft[]
+  | FaqDraft[];
 
 function toUi(kind: Kind, value: unknown): UiValue {
   switch (kind) {
@@ -317,6 +366,8 @@ function toUi(kind: Kind, value: unknown): UiValue {
       return Array.isArray(value) ? value.join(", ") : "";
     case "chips":
       return Array.isArray(value) ? (value as { en: string; hi: string }[]) : [];
+    case "faq":
+      return Array.isArray(value) ? (value as FaqDraft[]) : [];
     case "images":
       return Array.isArray(value)
         ? (value as string[]).map((url) => ({ url, publicId: null, alt: "" }))
@@ -347,6 +398,7 @@ function fromUi(field: FieldDef, ui: UiValue): unknown {
     case "bilingual":
     case "bilingualLong":
     case "chips":
+    case "faq":
       return ui;
     default: {
       const text = (ui as string).trim();
@@ -577,6 +629,21 @@ export function SettingsManager({
       );
     }
 
+    if (field.kind === "faq") {
+      return (
+        <fieldset key={key} className="space-y-3" data-field={key}>
+          <legend className="sr-only">{label}</legend>
+          <FaqEditor
+            name={key}
+            items={value as FaqDraft[]}
+            onChange={(items) => set(key, items)}
+            errors={errors}
+            max={MAX_FAQ_ITEMS}
+          />
+        </fieldset>
+      );
+    }
+
     if (field.kind === "images") {
       return (
         <fieldset key={key} className="space-y-3">
@@ -687,7 +754,7 @@ export function SettingsManager({
               {savingTab === tab.id ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />
               ) : null}
-              Save {tab.label.toLowerCase()}
+              Save {/^[A-Z]+$/.test(tab.label) ? tab.label : tab.label.toLowerCase()}
             </Button>
             {dirtyTabs.has(tab.id) ? (
               <span className="text-xs text-muted-foreground">Unsaved changes</span>

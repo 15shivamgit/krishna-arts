@@ -20,6 +20,7 @@ import { pickMessages } from "@/i18n/client-messages";
 import { routing } from "@/i18n/routing";
 import { getSettings, localized } from "@/lib/settings";
 import { getSiteInfo } from "@/lib/site-info";
+import { getCategories } from "@/services/catalog";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -65,11 +66,12 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, tw, site, settings] = await Promise.all([
+  const [t, tw, site, settings, categories] = await Promise.all([
     getTranslations("nav"),
     getTranslations("whatsapp"),
     getSiteInfo(locale),
     getSettings(),
+    getCategories(locale === "hi" ? "hi" : "en"),
   ]);
 
   const fonts = [body.variable, heading.variable, locale === "hi" ? devanagari.variable : ""].join(
@@ -104,7 +106,7 @@ export default async function LocaleLayout({
               <main id="main" className="flex-1">
                 {children}
               </main>
-              <Footer site={site} />
+              <Footer site={site} categories={categories} />
               <WhatsAppButton
                 number={site.whatsappNumber}
                 message={tw("message")}

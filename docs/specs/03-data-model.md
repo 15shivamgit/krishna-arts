@@ -45,6 +45,7 @@
 - **MediaItem**: id, type, titleEn, titleHi?, url? (news link or YouTube), imageUrl?, date?, isPublished, sortOrder, createdAt, updatedAt
 - **BlogPost**: id, slug (unique), type (STORY, PHOTOS, VIDEO, NEWSPAPER), titleEn, titleHi?, excerptEn?, excerptHi?, bodyEn?, bodyHi? (Text), videoUrl? (YouTube), sourceName?, sourceUrl?, publishedAt (Date), isPublished, isFeatured, metaTitle?, metaDescription?, createdAt, updatedAt. Index (isPublished, publishedAt), (isPublished, type, publishedAt).
 - **BlogImage**: id, postId, url, publicId?, alt?, sortOrder (max 20 per post; the first is the cover)
+- **NewsletterSubscriber**: id, email (unique), locale (en/hi), createdAt
 - **Testimonial**: id, name, city?, quoteEn, quoteHi?, photoUrl?, isPublished, sortOrder, createdAt, updatedAt
 - **ContactMessage**: id, name, email, phone?, message, isRead, createdAt
 - **Setting**: key (PK), value (Json), updatedAt. Keys listed in 06-admin-module.md (Settings).

@@ -574,3 +574,17 @@ model BlogImage {
   @@index([postId, sortOrder])
   @@map("blog_images")
 }
+
+// ---------- Newsletter ----------
+
+/// Emails from the footer "Join our community" form. Owners export the list from Admin >
+/// Subscribers; removing an address there deletes it.
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique @db.VarChar(191)
+  locale    String   @default("en") @db.VarChar(5)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("newsletter_subscribers")
+}

@@ -116,6 +116,7 @@ async function main(): Promise<void> {
     "/blog",
     ...(post ? [post] : []),
     "/contact",
+    "/faq",
     "/shipping-policy",
     "/returns-policy",
     "/privacy-policy",
@@ -136,7 +137,7 @@ async function main(): Promise<void> {
     // The Hindi pages above saved the language choice; log in on the English page.
     await context.clearCookies({ name: "NEXT_LOCALE" });
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
-    await page.getByLabel("Email").fill(process.env.CHECK_EMAIL);
+    await page.getByLabel("Email", { exact: true }).fill(process.env.CHECK_EMAIL);
     await page.getByLabel("Password", { exact: true }).fill(process.env.CHECK_PASSWORD);
     await page.getByRole("button", { name: "Log in", exact: true }).click();
     await page.waitForURL(/\/(account|admin)/, { timeout: 60_000 });

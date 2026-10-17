@@ -21,6 +21,12 @@ export interface SiteInfo {
   social: { label: SocialNetwork; href: string }[];
   /** Admin > Settings > Blog: show Blog in the menu and footer. */
   showBlog: boolean;
+  /** Admin > Settings > Legal, shown in the footer when filled. */
+  legal: {
+    address: string | null;
+    gstin: string | null;
+    grievance: { name: string | null; email: string | null; phone: string | null };
+  };
 }
 
 export async function getSiteInfo(locale: string): Promise<SiteInfo> {
@@ -60,5 +66,14 @@ export async function getSiteInfo(locale: string): Promise<SiteInfo> {
     supportHours: settings["site.supportHours"],
     social,
     showBlog: settings["blog.showInMenu"],
+    legal: {
+      address: settings["legal.address"],
+      gstin: settings["legal.gstin"],
+      grievance: {
+        name: settings["legal.grievanceName"],
+        email: settings["legal.grievanceEmail"],
+        phone: settings["legal.grievancePhone"],
+      },
+    },
   };
 }
