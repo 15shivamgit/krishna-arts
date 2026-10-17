@@ -1,7 +1,6 @@
 "use client";
 
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -41,22 +40,24 @@ type Key = (typeof SHOP_FILTER_KEYS)[number];
 export function ShopFilters({
   categories,
   labels,
+  current,
 }: {
   categories: { slug: string; name: string }[];
   labels: ShopFilterLabels;
+  /** The filters in the URL, from the server: the form is in the first HTML (no shift). */
+  current: Partial<Record<Key, string>>;
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const params = useSearchParams();
   const [pending, startTransition] = useTransition();
   const fromUrl = () =>
-    Object.fromEntries(SHOP_FILTER_KEYS.map((key) => [key, params.get(key) ?? ""])) as Record<
+    Object.fromEntries(SHOP_FILTER_KEYS.map((key) => [key, current[key] ?? ""])) as Record<
       Key,
       string
     >;
   // Shown at once when changed (a ticked box stays ticked); the list follows when the URL updates.
   const [values, setValues] = useState(fromUrl);
-  const paramsKey = params.toString();
+  const paramsKey = JSON.stringify(current);
   useEffect(() => {
     setValues(fromUrl());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-read only when the URL changes

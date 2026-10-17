@@ -14,6 +14,12 @@ const nullableText = (max: number) => z.string().trim().max(max).nullable();
 
 /** English + Hindi pair; an empty Hindi value falls back to English on the site. */
 const bilingual = (max: number) => z.object({ en: shortText(max), hi: shortText(max) });
+/** Bilingual, also accepting a plain string saved before the setting had a Hindi version. */
+const legacyBilingual = (max: number) =>
+  z.preprocess(
+    (value) => (typeof value === "string" ? { en: value, hi: "" } : value),
+    bilingual(max),
+  );
 
 // Images and links render on every page: only https URLs or site paths ("/brand/...") are accepted.
 const urlOrPath = z
@@ -173,14 +179,20 @@ export const SETTING_DEFINITIONS = {
   "notify.adminEmails": { schema: z.array(z.email().max(191)).max(5), default: [] },
 
   // ---------- SEO ----------
+  // English + Hindi (Phase 10). A value saved earlier as plain English text is kept as the English.
   "seo.defaultTitle": {
-    schema: shortText(70),
-    default: "Krishna Arts: Handmade gold foil paintings from Bihar",
+    schema: legacyBilingual(70),
+    default: {
+      en: "Krishna Arts: Handmade gold foil paintings from Bihar",
+      hi: "कृष्णा आर्ट्स: बिहार की हस्तनिर्मित गोल्ड फ़ॉइल पेंटिंग",
+    },
   },
   "seo.defaultDescription": {
-    schema: shortText(160),
-    default:
-      "Original handmade gold foil paintings of Radha Krishna, peacocks and more, by an artist couple from Bihar. Delivered across India and abroad.",
+    schema: legacyBilingual(160),
+    default: {
+      en: "Original handmade gold foil paintings of Radha Krishna, peacocks and more, by an artist couple from Bihar. Delivered across India and abroad.",
+      hi: "बिहार के एक कलाकार दंपति की मूल हस्तनिर्मित गोल्ड फ़ॉइल पेंटिंग: राधा कृष्ण, मोर और भी बहुत कुछ। पूरे भारत और विदेश में डिलीवरी।",
+    },
   },
   "seo.ogImageUrl": { schema: nullableUrl, default: "/brand/logo-full.webp" },
   "analytics.gaId": {

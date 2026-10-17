@@ -143,6 +143,7 @@ export default async function OrderPage({ params }: Props) {
               <li key={line.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
                 <Link
                   href={`/shop/${line.slug}`}
+                  aria-label={line.title}
                   className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-media border border-border bg-surface-muted"
                 >
                   <StoreImage src={line.image} alt="" sizes="64px" />

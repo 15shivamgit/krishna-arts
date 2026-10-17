@@ -165,3 +165,16 @@ These replace the older entries they name (stack, auth token, bcrypt, guest cart
 - Declined alert | Admins get an email when a customer declines a quote | Small addition to 05-integrations.md.
 - Page weight | Custom order page first-load JS is 165 KB (form validation); the 150 KB budget applies to Home, Shop and Painting, which are unchanged | 14-performance-and-motion.md.
 
+## 2026-10-17 (Phase 10 build)
+- SEO text in two languages | Settings "Search title" and "Search description" are now English + Hindi; a value saved earlier as plain text is kept as the English. Page titles use the shop name from Settings | Hindi pages get Hindi titles and previews; owners edit everything in Admin > Settings.
+- One SEO helper | `lib/seo.ts` gives every public page a canonical address, hreflang en-IN / hi-IN / x-default, and Open Graph + Twitter cards (default image: Settings > SEO sharing image, else the logo). Painting previews use the first photo cropped by Cloudinary to 1200 x 630 JPEG | WhatsApp and Google previews.
+- Structured data | Product on painting pages, Organization + WebSite on Home; built by `jsonLdHtml` which escapes "<" | Google rich results; no script injection from admin text.
+- Sitemap and robots | `/sitemap.xml` (public pages and paintings in both languages, hourly) and `/robots.txt` (admin, API, account, cart, checkout and login pages disallowed) | They were missing.
+- Google Analytics | GA4 loads after the page is idle and only when Settings > SEO has an ID; never in the admin | Speed; owners decide.
+- Client messages | The browser gets only the message groups its components use: a core set on every page, plus extra groups on account, checkout, login/register and the forms (`src/i18n/client-messages.tsx`) | 5-6 KB less per page after compression (more in Hindi).
+- No prefetch for heavy links | Painting cards and links to Contact / Custom order do not prefetch | A grid downloaded every painting page (about 25 KB each) and the form code on every page.
+- Shop filters from the server | The filter form gets the current filters as a prop instead of reading the URL in the browser | It was streamed in late and pushed the results down (CLS 0.10 -> 0).
+- Page checks script | `npm run check:pages` (Playwright + axe, uses the installed Edge or Chrome) checks every storefront and account page at 360 px in both languages; dev tools `playwright-core` and `@axe-core/playwright` added | The phase asks for axe in Playwright; reusable before each release.
+- Lighthouse on this computer | 81-84 (About 75) instead of >= 90; images appear in about 0.5 s but the simulation multiplies this computer's slow CPU timings. The target stays; it is checked with PageSpeed Insights on staging | Honest result; no hosting yet.
+- Known English bits on Hindi pages | Painting material, city and the shop's own admin-entered texts without a Hindi version, server error messages for rare conflicts, and emails stay English | Owner-entered or by design (05-integrations.md).
+

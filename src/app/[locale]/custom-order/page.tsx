@@ -5,6 +5,7 @@ import { CustomOrderForm } from "@/components/custom/custom-order-form";
 import { buttonVariants } from "@/components/ui/button";
 import { getSettings, localized } from "@/lib/settings";
 import { whatsappHref } from "@/lib/whatsapp";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -14,11 +15,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     getTranslations({ locale, namespace: "custom" }),
     getSettings(),
   ]);
-  return {
+  return pageMetadata({
+    locale,
+    path: "/custom-order",
     title: t("title"),
     description: localized(settings["custom.intro"], locale),
-    alternates: { canonical: locale === "hi" ? "/hi/custom-order" : "/custom-order" },
-  };
+  });
 }
 
 // Custom order (07-pages.md): how it works in 4 steps (typical time and advance from Settings),

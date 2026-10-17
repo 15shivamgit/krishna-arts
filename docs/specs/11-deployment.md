@@ -22,9 +22,11 @@ Simpler deploys, but MySQL must be hosted elsewhere (Railway, Aiven), cron moves
 2. `npm run db:deploy`
 3. `npm run build`, `pm2 reload krishna-arts`
 4. Smoke test: home, shop, login, admin dashboard, a test payment on staging
+5. `BASE_URL=<site> npm run check:pages` (accessibility, phone width, both languages) and PageSpeed Insights mobile on Home, Shop, a painting and About
 
 ## Go-live checklist
 - [ ] Policy pages, Contact and About live (Razorpay checks the site)
+- [ ] PageSpeed Insights mobile >= 90 on Home, Shop, a painting and About; sitemap submitted in Google Search Console
 - [ ] Razorpay live keys + webhook URL (`/api/webhooks/razorpay`) and secret set
 - [ ] International payments enabled in Razorpay (needs approval)
 - [ ] Admin password rotated; dev seed data absent

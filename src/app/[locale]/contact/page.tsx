@@ -5,17 +5,14 @@ import { ContactForm } from "@/components/storefront/contact-form";
 import { buttonVariants } from "@/components/ui/button";
 import { getSiteInfo } from "@/lib/site-info";
 import { whatsappHref } from "@/lib/whatsapp";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
-  return {
-    title: t("title"),
-    description: t("intro"),
-    alternates: { canonical: locale === "hi" ? "/hi/contact" : "/contact" },
-  };
+  return pageMetadata({ locale, path: "/contact", title: t("title"), description: t("intro") });
 }
 
 // Contact (07-pages.md): form, WhatsApp, phone, email, social links and city (no street address).

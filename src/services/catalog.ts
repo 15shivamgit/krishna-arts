@@ -284,6 +284,19 @@ export async function publicPaintingSlugs(): Promise<string[]> {
   }, []);
 }
 
+/** Public paintings for the sitemap, with the date they last changed. */
+export async function sitemapPaintings(): Promise<{ slug: string; updatedAt: Date }[]> {
+  return withBuildFallback(
+    () =>
+      getPrisma().painting.findMany({
+        where: PUBLIC_PAINTING,
+        select: { slug: true, updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+      }),
+    [],
+  );
+}
+
 export interface HeroBanner {
   id: string;
   imageUrl: string;

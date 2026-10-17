@@ -1,13 +1,13 @@
 import { Paintbrush } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense } from "react";
 import { ShopFilters } from "@/components/storefront/shop-filters";
 import { ShopResults } from "@/components/storefront/shop-results";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { SHOP_FILTER_KEYS, shopQuerySchema } from "@/lib/validations/catalog";
 import { getCategories, getShopPage, type Locale } from "@/services/catalog";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -17,11 +17,8 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "shop" });
-  return {
-    title: t("title"),
-    description: t("intro"),
-    alternates: { canonical: locale === "hi" ? "/hi/shop" : "/shop" },
-  };
+  // Filtered views share the canonical /shop address.
+  return pageMetadata({ locale, path: "/shop", title: t("title"), description: t("intro") });
 }
 
 function first(value: string | string[] | undefined): string | undefined {
@@ -64,43 +61,50 @@ export default async function ShopPage({ params, searchParams }: Props) {
         <p className="text-muted-foreground">{t("intro")}</p>
       </header>
 
-      <Suspense>
-        <ShopFilters
-          categories={categories.map(({ slug, name }) => ({ slug, name }))}
-          labels={{
-            search: t("search"),
-            searchPlaceholder: t("searchPlaceholder"),
-            filters: t("filters"),
-            category: t("category"),
-            allCategories: t("allCategories"),
-            size: t("size"),
-            anySize: t("anySize"),
-            sizeSmall: t("sizeSmall"),
-            sizeMedium: t("sizeMedium"),
-            sizeLarge: t("sizeLarge"),
-            price: t("price"),
-            minPrice: t("minPrice"),
-            maxPrice: t("maxPrice"),
-            showSold: t("showSold"),
-            sort: t("sort"),
-            sortNewest: t("sortNewest"),
-            sortPriceAsc: t("sortPriceAsc"),
-            sortPriceDesc: t("sortPriceDesc"),
-            clear: t("clear"),
-          }}
-        />
-      </Suspense>
+      <ShopFilters
+        current={filters}
+        categories={categories.map(({ slug, name }) => ({ slug, name }))}
+        labels={{
+          search: t("search"),
+          searchPlaceholder: t("searchPlaceholder"),
+          filters: t("filters"),
+          category: t("category"),
+          allCategories: t("allCategories"),
+          size: t("size"),
+          anySize: t("anySize"),
+          sizeSmall: t("sizeSmall"),
+          sizeMedium: t("sizeMedium"),
+          sizeLarge: t("sizeLarge"),
+          price: t("price"),
+          minPrice: t("minPrice"),
+          maxPrice: t("maxPrice"),
+          showSold: t("showSold"),
+          sort: t("sort"),
+          sortNewest: t("sortNewest"),
+          sortPriceAsc: t("sortPriceAsc"),
+          sortPriceDesc: t("sortPriceDesc"),
+          clear: t("clear"),
+        }}
+      />
 
-      <p className="mb-4 mt-6 text-sm text-muted-foreground" aria-live="polite">
+      {/* A heading between the page title and the card titles (h1 -> h2 -> h3). */}
+      <h2
+        className="mb-4 mt-6 font-sans text-sm font-normal text-muted-foreground"
+        aria-live="polite"
+      >
         {t("results", { count: page.meta.total ?? page.items.length })}
-      </p>
+      </h2>
 
       {page.items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-border bg-surface px-6 py-14 text-center">
           <Paintbrush className="size-8 text-muted-foreground" strokeWidth={1.5} aria-hidden />
           <h2 className="font-sans text-lg font-semibold">{t("emptyTitle")}</h2>
           <p className="max-w-sm text-sm text-muted-foreground">{t("emptyText")}</p>
-          <Link href="/custom-order" className={buttonVariants({ variant: "outline" })}>
+          <Link
+            href="/custom-order"
+            prefetch={false}
+            className={buttonVariants({ variant: "outline" })}
+          >
             {th("customButton")}
           </Link>
         </div>

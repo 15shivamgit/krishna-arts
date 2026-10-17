@@ -22,7 +22,8 @@
     "db:studio": "prisma studio",
     "db:placeholders": "tsx scripts/generate-placeholder-images.ts",
     "job:cancel-unpaid": "tsx scripts/cancel-unpaid-orders.ts",
-    "job:purge-carts": "tsx scripts/purge-guest-carts.ts"
+    "job:purge-carts": "tsx scripts/purge-guest-carts.ts",
+    "check:pages": "tsx scripts/check-pages.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
@@ -52,6 +53,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
     "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.0",
@@ -61,6 +63,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.27",
     "eslint-config-prettier": "^10.1.8",
+    "playwright-core": "^1.56.0",
     "postcss": "^8.5.29",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",

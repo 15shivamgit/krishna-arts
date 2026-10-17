@@ -10,12 +10,16 @@ export const siteConfig = {
 } as const;
 
 /** Main menu, in order (docs/specs/07-pages.md). Keys are next-intl message keys under `nav`. */
+/**
+ * `prefetch: false` for pages with forms: their code (form validation) would otherwise be
+ * downloaded on every page just because the menu links to them.
+ */
 export const mainNav = [
-  { href: "/", key: "home" },
-  { href: "/shop", key: "shop" },
-  { href: "/custom-order", key: "custom" },
-  { href: "/about", key: "about" },
-  { href: "/contact", key: "contact" },
+  { href: "/", key: "home", prefetch: undefined },
+  { href: "/shop", key: "shop", prefetch: undefined },
+  { href: "/custom-order", key: "custom", prefetch: false },
+  { href: "/about", key: "about", prefetch: undefined },
+  { href: "/contact", key: "contact", prefetch: false },
 ] as const;
 
 export const policyNav = [

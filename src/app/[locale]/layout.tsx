@@ -9,13 +9,16 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { Analytics } from "@/components/layout/analytics";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { siteConfig } from "@/config/site";
+import { pickMessages } from "@/i18n/client-messages";
 import { routing } from "@/i18n/routing";
+import { getSettings, localized } from "@/lib/settings";
 import { getSiteInfo } from "@/lib/site-info";
 import "../globals.css";
 
@@ -29,14 +32,17 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "brand" });
+  const [settings, site] = await Promise.all([getSettings(), getSiteInfo(locale)]);
+  // Pages add their own canonical, hreflang and sharing card (lib/seo.ts); this is the fallback.
   return {
     metadataBase: new URL(siteConfig.url),
-    title: { default: `${t("name")}: ${t("tagline")}`, template: `%s | ${t("name")}` },
-    description: t("tagline"),
-    alternates: { languages: { en: "/", hi: "/hi" } },
+    title: {
+      default: localized(settings["seo.defaultTitle"], locale) || site.name,
+      template: `%s | ${site.name}`,
+    },
+    description: localized(settings["seo.defaultDescription"], locale),
     openGraph: {
-      siteName: t("name"),
+      siteName: site.name,
       locale: locale === "hi" ? "hi_IN" : "en_IN",
       type: "website",
     },
@@ -59,10 +65,11 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, tw, site] = await Promise.all([
+  const [t, tw, site, settings] = await Promise.all([
     getTranslations("nav"),
     getTranslations("whatsapp"),
     getSiteInfo(locale),
+    getSettings(),
   ]);
 
   const fonts = [body.variable, heading.variable, locale === "hi" ? devanagari.variable : ""].join(
@@ -84,7 +91,7 @@ export default async function LocaleLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          <NextIntlClientProvider>
+          <NextIntlClientProvider messages={await pickMessages([])}>
             <CartProvider>
               <NavigationProgress />
               <a
@@ -106,6 +113,7 @@ export default async function LocaleLayout({
             </CartProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
+        <Analytics gaId={settings["analytics.gaId"]} />
       </body>
     </html>
   );

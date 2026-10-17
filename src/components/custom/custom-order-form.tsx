@@ -304,7 +304,8 @@ export function CustomOrderForm() {
             <label
               className={buttonVariants({
                 variant: "outline",
-                className: "size-24 cursor-pointer flex-col gap-1 !whitespace-normal text-xs",
+                className:
+                  "size-24 cursor-pointer flex-col gap-1 !whitespace-normal text-xs focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
               })}
             >
               {uploading ? (

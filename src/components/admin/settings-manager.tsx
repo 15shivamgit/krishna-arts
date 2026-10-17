@@ -252,8 +252,13 @@ const TABS: TabDef[] = [
     label: "SEO",
     intro: "How the website looks on Google and when a link is shared on WhatsApp.",
     fields: [
-      { key: "seo.defaultTitle", label: "Search title", kind: "text", max: 70 },
-      { key: "seo.defaultDescription", label: "Search description", kind: "textarea", max: 160 },
+      { key: "seo.defaultTitle", label: "Search title", kind: "bilingual", max: 70 },
+      {
+        key: "seo.defaultDescription",
+        label: "Search description",
+        kind: "bilingualLong",
+        max: 160,
+      },
       {
         key: "seo.ogImageUrl",
         label: "Sharing image",

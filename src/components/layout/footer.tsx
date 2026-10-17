@@ -36,7 +36,7 @@ export async function Footer({ site }: { site: SiteInfo }) {
           <ul className="mt-3 space-y-1 text-sm">
             {mainNav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className={linkClass}>
+                <Link href={item.href} prefetch={item.prefetch} className={linkClass}>
                   {t(`nav.${item.key}`)}
                 </Link>
               </li>

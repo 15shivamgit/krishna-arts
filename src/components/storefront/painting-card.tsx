@@ -20,8 +20,11 @@ export function PaintingCard({
   priority?: boolean;
 }) {
   return (
+    // No prefetch: a grid would download every painting page (about 25 KB each) on mobile data;
+    // painting pages are static, so a tap still opens quickly.
     <Link
       href={`/shop/${painting.slug}`}
+      prefetch={false}
       className="group block rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
     >
       <div className="relative aspect-[4/5] overflow-hidden rounded-card border border-border bg-surface-muted transition-[transform,box-shadow] duration-standard ease-smooth motion-reduce:transform-none md:group-hover:-translate-y-1 md:group-hover:shadow-lg">

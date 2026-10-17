@@ -9,7 +9,6 @@ import { PaintingGrid } from "@/components/storefront/painting-card";
 import { Section } from "@/components/storefront/section";
 import { ShareButton } from "@/components/storefront/share-button";
 import { buttonVariants } from "@/components/ui/button";
-import { getEnv } from "@/lib/env";
 import { Link } from "@/i18n/navigation";
 import { formatINR } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
@@ -20,6 +19,7 @@ import {
   publicPaintingSlugs,
   type Locale,
 } from "@/services/catalog";
+import { pageMetadata, sharingImage, jsonLdHtml, siteUrl } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -29,32 +29,20 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
-function siteUrl(): string {
-  return getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const painting = await getPainting(slug, locale === "hi" ? "hi" : "en");
   if (!painting) return {};
   const description =
     painting.metaDescription ?? painting.description?.slice(0, 160) ?? painting.title;
-  return {
+  const cover = painting.images[0];
+  return pageMetadata({
+    locale,
+    path: `/shop/${slug}`,
     title: painting.metaTitle ?? painting.title,
     description,
-    alternates: {
-      canonical: `${locale === "hi" ? "/hi" : ""}/shop/${slug}`,
-      languages: { en: `/shop/${slug}`, hi: `/hi/shop/${slug}` },
-    },
-    openGraph: {
-      title: painting.title,
-      description,
-      type: "website",
-      images: painting.images[0]
-        ? [{ url: painting.images[0].url, alt: painting.images[0].alt }]
-        : undefined,
-    },
-  };
+    image: cover ? sharingImage(cover.url, painting.title) : null,
+  });
 }
 
 export default async function PaintingPage({ params }: Props) {
@@ -115,10 +103,7 @@ export default async function PaintingPage({ params }: Props) {
   return (
     <>
       <WhatsAppTopic message={message} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <div className="container py-6 md:py-10">
         <nav aria-label={t("breadcrumb")} className="mb-4 text-sm text-muted-foreground">
           <ol className="flex flex-wrap items-center gap-1">
@@ -196,6 +181,7 @@ export default async function PaintingPage({ params }: Props) {
               ) : (
                 <Link
                   href="/contact"
+                  prefetch={false}
                   className={buttonVariants({
                     size: "lg",
                     variant: "outline",

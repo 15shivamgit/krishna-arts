@@ -9,13 +9,23 @@ import { Link } from "@/i18n/navigation";
 import { getSettings, localized } from "@/lib/settings";
 import { youtubeId } from "@/lib/youtube";
 import { getMedia, type Locale, type MediaEntry } from "@/services/catalog";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "about" });
-  return { title: t("title"), alternates: { canonical: locale === "hi" ? "/hi/about" : "/about" } };
+  const [t, settings] = await Promise.all([
+    getTranslations({ locale, namespace: "about" }),
+    getSettings(),
+  ]);
+  const story = localized(settings["about.story"], locale).replace(/^\[Sample\]\s*/, "");
+  return pageMetadata({
+    locale,
+    path: "/about",
+    title: t("title"),
+    description: story.split("\n")[0]?.slice(0, 160),
+  });
 }
 
 const TYPES: MediaEntry["type"][] = ["NEWS", "MELA", "VISIT"];
@@ -125,7 +135,7 @@ export default async function AboutPage({ params }: Props) {
       <section className="container py-12 text-center">
         <Reveal className="space-y-4">
           <h2 className="text-secondary">{t("customCta")}</h2>
-          <Link href="/custom-order" className={buttonVariants({ size: "lg" })}>
+          <Link href="/custom-order" prefetch={false} className={buttonVariants({ size: "lg" })}>
             {th("customButton")}
           </Link>
         </Reveal>

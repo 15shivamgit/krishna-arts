@@ -44,7 +44,7 @@ export function AddToCart({ paintingId }: { paintingId: string }) {
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button
           size="lg"
-          className="flex-1"
+          className="sm:flex-1"
           onClick={() => void run("buy")}
           disabled={busy !== null}
         >
@@ -58,7 +58,7 @@ export function AddToCart({ paintingId }: { paintingId: string }) {
         <Button
           size="lg"
           variant="outline"
-          className="flex-1"
+          className="sm:flex-1"
           onClick={() => void run("add")}
           disabled={busy !== null}
         >

@@ -1,5 +1,6 @@
 import { BadgeCheck, CreditCard, Package, Paintbrush, Quote, type LucideIcon } from "lucide-react";
 import Image from "next/image";
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Reveal } from "@/components/motion/reveal";
 import { HeroSlider } from "@/components/storefront/hero-slider";
@@ -9,7 +10,9 @@ import { Section } from "@/components/storefront/section";
 import { StoreImage } from "@/components/storefront/store-image";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { absoluteUrl, pageMetadata, jsonLdHtml, siteUrl } from "@/lib/seo";
 import { getSettings, localized } from "@/lib/settings";
+import { getSiteInfo } from "@/lib/site-info";
 import { cn } from "@/lib/utils";
 import {
   getBanners,
@@ -25,6 +28,55 @@ const TRUST_ICONS: LucideIcon[] = [Paintbrush, BadgeCheck, Package, CreditCard];
 /** "[Sample] text" from the seed: the marker is for the admin, not for visitors. */
 function withoutSampleMarker(text: string): string {
   return text.replace(/^\[Sample\]\s*/, "");
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return pageMetadata({ locale, path: "/" });
+}
+
+/** Organization and WebSite structured data (name, logo, social profiles, contact). */
+async function organizationJsonLd(locale: string) {
+  const site = await getSiteInfo(locale);
+  const url = `${siteUrl()}${locale === "hi" ? "/hi" : ""}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: site.name,
+      url: siteUrl(),
+      logo: absoluteUrl(site.logoFullUrl),
+      description: site.tagline,
+      ...(site.social.length ? { sameAs: site.social.map((link) => link.href) } : {}),
+      ...(site.phone || site.email
+        ? {
+            contactPoint: {
+              "@type": "ContactPoint",
+              contactType: "customer service",
+              ...(site.phone ? { telephone: site.phone } : {}),
+              ...(site.email ? { email: site.email } : {}),
+              availableLanguage: ["en", "hi"],
+            },
+          }
+        : {}),
+      ...(site.city
+        ? {
+            address: { "@type": "PostalAddress", addressLocality: site.city, addressCountry: "IN" },
+          }
+        : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: site.name,
+      url,
+      inLanguage: locale === "hi" ? "hi-IN" : "en-IN",
+    },
+  ];
 }
 
 // Home (07-pages.md): at most 8 sections, all from admin data. Static, revalidated by tag.
@@ -53,8 +105,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const customIntro = localized(settings["custom.intro"], locale);
   const tagline = localized(settings["site.tagline"], locale);
 
+  const jsonLd = await organizationJsonLd(locale);
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       {banners.length > 0 ? (
         <>
           <h1 className="sr-only">
@@ -73,6 +128,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </Link>
               <Link
                 href="/custom-order"
+                prefetch={false}
                 className={buttonVariants({ variant: "outline", size: "lg" })}
               >
                 {t("customOrder")}
@@ -166,7 +222,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </Section>
       ) : null}
 
-      <section className="bg-navy text-white">
+      {/* Deep navy in both themes (the navy token turns light in dark mode, for text). */}
+      <section className="bg-[#1e2347] text-white dark:bg-[#151933]">
         <Reveal className="container grid items-center gap-8 py-12 md:grid-cols-[2fr_3fr] md:py-16">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-card border border-white/20 bg-white/5">
             <StoreImage
@@ -209,7 +266,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           />
           <h2 className="text-secondary">{t("customTitle")}</h2>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">{customIntro}</p>
-          <Link href="/custom-order" className={buttonVariants({ size: "lg", className: "mt-6" })}>
+          <Link
+            href="/custom-order"
+            prefetch={false}
+            className={buttonVariants({ size: "lg", className: "mt-6" })}
+          >
             {t("customButton")}
           </Link>
         </Reveal>
