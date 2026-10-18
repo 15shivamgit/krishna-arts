@@ -21,6 +21,7 @@
 - **Category**: id, nameEn, nameHi?, slug (unique), imageUrl?, sortOrder, isActive, deletedAt?, createdAt, updatedAt parentId? (self relation "CategoryTree", Restrict; one level, enforced in services/categories.ts; 2026-10-18).
 - **Painting**: id, slug (unique), titleEn, titleHi?, descriptionEn?, descriptionHi?, categoryId, price (Int paise), offerPrice? (paise, below price), offerStartsAt?, offerEndsAt? (2026-10-18), widthCm (Decimal 5,1), heightCm (Decimal 5,1), sizeNote?, material, isFramed, weightGrams?, dispatchDays (default 3), stock (default 1), isFeatured, isPublished, metaTitle?, metaDescription?, deletedAt?, createdAt, updatedAt. Index (categoryId, isPublished, deletedAt), (isFeatured, isPublished). Sold = `stock = 0`.
 - **PaintingImage**: id, paintingId, url, publicId? (Cloudinary, for deletion), alt?, sortOrder. First by sortOrder is the cover.
+- **Tag** (2026-10-18): id, slug (unique, lower case, no "#", letters of any script, words joined by "-"), createdAt. **PaintingTag**: paintingId, tagId (composite key), sortOrder; cascades with the painting or tag.
 - **StockMovement**: id, paintingId, change (Int, + or -), reason, note?, orderId?, adminId?, createdAt
 
 ## Cart

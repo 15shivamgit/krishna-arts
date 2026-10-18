@@ -67,7 +67,7 @@ Sales report (2026-10-18): filters for period (today, 7 days, 30 days, this mont
   1. Basic: title EN, title HI, slug (auto from English title, editable, unique), category, published, featured.
   2. Price and stock: price (₹), stock (default 1), "Mark sold" button (sold offline, writes StockMovement SOLD_OFFLINE with a note). Offer (optional, 2026-10-18): offer price below the price, start and end (India time, both optional), live preview "shows ₹X instead of ₹Y (N% off)". The list shows a running offer next to the struck price.
   3. Details: width cm, height cm (inches shown live), size note, material (suggestions: "Gold foil on canvas", "Gold foil on board"), framed yes/no, weight (g), dispatch days.
-  4. Description EN, description HI (plain text).
+  4. Description EN, description HI (plain text). Hashtags (2026-10-18): up to 10, typed as "#diwali #gift #pooja room", shown as chips while typing; saved lower case without "#".
   5. Images: ImageUploader, up to 10. Help text: "Add a close-up of the foil and a photo on a wall."
   6. SEO (collapsed): meta title (70 chars), meta description (160 chars), preview.
 - Rules: soft delete with confirm; a painting in any order can only be hidden or soft-deleted. Saving revalidates `paintings`, `painting:{slug}`, home. Stock edits always write a StockMovement. Images removed on save are deleted from Cloudinary if nothing else uses them.

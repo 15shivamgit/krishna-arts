@@ -5,6 +5,7 @@ import { CACHE_TAGS } from "@/lib/cache";
 import type { PageMeta } from "@/lib/api-response";
 import { getPrisma } from "@/lib/prisma";
 import { effectivePrice, isOfferActive } from "@/lib/pricing";
+import { normalizeTag } from "@/lib/tags";
 import { treeOrder } from "@/services/categories";
 import { formatSize } from "@/lib/size";
 import type { ShopQuery } from "@/lib/validations/catalog";
@@ -113,6 +114,7 @@ export function shopWhere(
       category: { OR: [{ slug: query.category }, { parent: { slug: query.category } }] },
     });
   }
+  if (query.tag) and.push({ tags: { some: { tag: { slug: query.tag } } } });
   if (query.size) and.push(sizeWhere(query.size));
   if (query.minPrice !== undefined) and.push({ price: { gte: query.minPrice * 100 } });
   if (query.maxPrice !== undefined) and.push({ price: { lte: query.maxPrice * 100 } });
@@ -124,6 +126,8 @@ export function shopWhere(
         { titleHi: { contains: term } },
         { descriptionEn: { contains: term } },
         { descriptionHi: { contains: term } },
+        // Hashtags (owner request 2026-10-18): "diwali" or "#diwali" finds #diwali paintings.
+        { tags: { some: { tag: { slug: { contains: normalizeTag(term) || term } } } } },
       ],
     });
   }
@@ -257,6 +261,8 @@ export interface PaintingDetail extends PaintingCard {
   categorySlug: string;
   /** The main category when the painting is in a sub-category (breadcrumb). */
   categoryParent: { slug: string; name: string } | null;
+  /** Hashtags without "#", in the admin's order. */
+  tags: string[];
   widthCm: number;
   heightCm: number;
   sizeNote: string | null;
@@ -281,6 +287,7 @@ export async function readPainting(slug: string, locale: Locale): Promise<Painti
         },
       },
       images: { orderBy: { sortOrder: "asc" }, select: { url: true, alt: true } },
+      tags: { orderBy: { sortOrder: "asc" }, select: { tag: { select: { slug: true } } } },
     },
   });
   if (!row) return null;
@@ -294,6 +301,7 @@ export async function readPainting(slug: string, locale: Locale): Promise<Painti
       alt: image.alt || `${card.title} ${index + 1}`,
     })),
     categorySlug: row.category.slug,
+    tags: row.tags.map((item) => item.tag.slug),
     categoryParent: row.category.parent
       ? {
           slug: row.category.parent.slug,

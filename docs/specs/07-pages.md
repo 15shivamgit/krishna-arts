@@ -32,6 +32,7 @@ Patterns taken from reference sites are explained in 10-reference-sites.md.
 
 ## Painting detail
 - Image gallery with tap-to-zoom. Owners should upload a close-up of the foil and a photo on a wall.
+- Hashtags (2026-10-18) under the description as chips; each opens /shop?tag=<tag>, where the shop shows "#tag" with "Show all paintings". Searching a hashtag ("diwali" or "#diwali") also finds its paintings.
 - Title, price, availability (Available / Sold). While an offer runs: the offer price, the regular price struck through, a gold "N% off" badge and "Offer ends <date>" when it has an end (cards show the badge and struck price too).
 - Facts list: size in cm and inches, material (e.g. gold foil on canvas), framed or unframed, weight, artists, dispatch time ("Ships in N days").
 - Description (EN or HI by language).

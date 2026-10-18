@@ -59,6 +59,16 @@ export default async function ShopPage({ params, searchParams }: Props) {
       <header className="mb-6 space-y-2">
         <h1 className="text-secondary">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
+        {query.tag ? (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="rounded-full bg-surface-muted px-3 py-1 font-medium text-primary">
+              #{query.tag}
+            </span>
+            <Link href="/shop" className="underline underline-offset-2">
+              {t("allPaintings")}
+            </Link>
+          </p>
+        ) : null}
       </header>
 
       <ShopFilters

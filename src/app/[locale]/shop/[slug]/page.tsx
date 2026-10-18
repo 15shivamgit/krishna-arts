@@ -299,6 +299,21 @@ export default async function PaintingPage({ params }: Props) {
                 </div>
               </section>
             ) : null}
+
+            {painting.tags.length > 0 ? (
+              <ul aria-label={t("tags")} className="flex flex-wrap gap-2">
+                {painting.tags.map((tag) => (
+                  <li key={tag}>
+                    <Link
+                      href={`/shop?tag=${encodeURIComponent(tag)}`}
+                      className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-sm text-primary transition-colors duration-micro hover:border-primary"
+                    >
+                      #{tag}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         </div>
       </div>

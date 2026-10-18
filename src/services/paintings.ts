@@ -59,6 +59,7 @@ export interface AdminPainting {
   descriptionEn: string | null;
   descriptionHi: string | null;
   images: AdminPaintingImage[];
+  tags: string[];
   metaTitle: string | null;
   metaDescription: string | null;
   updatedAt: string;
@@ -151,6 +152,7 @@ export async function getAdminPainting(id: string): Promise<AdminPainting> {
     where: { id, deletedAt: null },
     include: {
       images: { orderBy: { sortOrder: "asc" } },
+      tags: { orderBy: { sortOrder: "asc" }, select: { tag: { select: { slug: true } } } },
       stockMovements: { orderBy: { createdAt: "desc" }, take: 10 },
     },
   });
@@ -182,6 +184,7 @@ export async function getAdminPainting(id: string): Promise<AdminPainting> {
       publicId: image.publicId,
       alt: image.alt,
     })),
+    tags: row.tags.map((item) => item.tag.slug),
     metaTitle: row.metaTitle,
     metaDescription: row.metaDescription,
     updatedAt: row.updatedAt.toISOString(),
@@ -264,6 +267,15 @@ function imageRows(input: PaintingInput) {
   }));
 }
 
+/** Replaces a painting's hashtags (creating tags that do not exist yet), in the given order. */
+async function saveTags(tx: TransactionClient, paintingId: string, tags: string[]): Promise<void> {
+  await tx.paintingTag.deleteMany({ where: { paintingId } });
+  for (const [index, slug] of tags.entries()) {
+    const tag = await tx.tag.upsert({ where: { slug }, create: { slug }, update: {} });
+    await tx.paintingTag.create({ data: { paintingId, tagId: tag.id, sortOrder: index } });
+  }
+}
+
 function rethrowSlug(error: unknown): never {
   if (isUniqueViolation(error, "slug")) {
     throw new AppError("CONFLICT", SLUG_TAKEN, { fields: { slug: SLUG_TAKEN } });
@@ -294,6 +306,7 @@ export async function createPainting(
       },
       select: { id: true, slug: true },
     });
+    await saveTags(tx, painting.id, input.tags);
     return painting;
   }).catch(rethrowSlug);
 }
@@ -333,6 +346,7 @@ export async function updatePainting(
       },
       select: { id: true, slug: true },
     });
+    await saveTags(tx, id, input.tags);
     if (input.stock !== current.stock) {
       await tx.stockMovement.create({
         data: {

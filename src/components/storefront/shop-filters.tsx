@@ -193,7 +193,15 @@ export function ShopFilters({
               setSearch("");
               setMinPrice("");
               setMaxPrice("");
-              apply({ search: "", category: "", size: "", minPrice: "", maxPrice: "", sold: "" });
+              apply({
+                search: "",
+                category: "",
+                tag: "",
+                size: "",
+                minPrice: "",
+                maxPrice: "",
+                sold: "",
+              });
             }}
             className="inline-flex h-11 shrink-0 items-center gap-1 rounded-btn px-3 text-sm text-muted-foreground hover:bg-surface-muted hover:text-foreground"
           >

@@ -15,6 +15,7 @@ Wrapper: (P) publicRoute, (U) userRoute, (A) adminRoute. Lists are cursor pagina
 - GET, POST /api/account/addresses; PATCH, DELETE /api/account/addresses/[id] (under /api/account so the middleware login check covers them; body `{ address, isDefault }`)
 
 ## Catalog (P)
+- Shop and GET /api/paintings also take `tag` (a hashtag, with or without "#"); `search` matches hashtags too (2026-10-18).
 Storefront pages read services directly on the server; these routes serve client-side filtering and search.
 - GET /api/paintings?search=&category=&size=small|medium|large&minPrice=&maxPrice=(rupees)&sold=1&sort=newest|price-asc|price-desc&cursor=&limit=&locale=en|hi (Shop "Load more")
 - Painting detail, categories and settings are read on the server only (no public API needed yet).

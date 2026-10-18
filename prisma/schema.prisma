@@ -198,6 +198,7 @@ model Painting {
 
   category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images         PaintingImage[]
+  tags           PaintingTag[]
   stockMovements StockMovement[]
   cartItems      CartItem[]
   orderItems     OrderItem[]
@@ -655,4 +656,29 @@ model Coupon {
 
   @@index([isActive])
   @@map("coupons")
+}
+
+// Hashtags on paintings (owner request 2026-10-18): shown on the painting page, searchable,
+// and /shop?tag=<slug> lists a tag's paintings. Slugs are lower case, without the #.
+model Tag {
+  id        String   @id @default(cuid())
+  slug      String   @unique @db.VarChar(40)
+  createdAt DateTime @default(now())
+
+  paintings PaintingTag[]
+
+  @@map("tags")
+}
+
+model PaintingTag {
+  paintingId String
+  tagId      String
+  sortOrder  Int    @default(0)
+
+  painting Painting @relation(fields: [paintingId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([paintingId, tagId])
+  @@index([tagId])
+  @@map("painting_tags")
 }

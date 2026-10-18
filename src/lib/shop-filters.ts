@@ -5,6 +5,7 @@
 export const SHOP_FILTER_KEYS = [
   "search",
   "category",
+  "tag",
   "size",
   "minPrice",
   "maxPrice",

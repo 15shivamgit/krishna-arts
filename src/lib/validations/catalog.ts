@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeTag } from "@/lib/tags";
 
 // Shop filters and sort (07-pages.md, Shop). Everything is optional and forgiving: a bad value
 // in a shared link is ignored instead of breaking the page.
@@ -19,6 +20,10 @@ export const shopQuerySchema = z.object({
       .trim()
       .max(120)
       .regex(/^[a-z0-9-]+$/),
+  ),
+  /** A hashtag without "#" (lib/tags.ts), e.g. "diwali". */
+  tag: loose(z.string().trim().max(40).transform(normalizeTag)).transform(
+    (value) => value || undefined,
   ),
   size: loose(z.enum(["small", "medium", "large"])),
   minPrice: rupees,

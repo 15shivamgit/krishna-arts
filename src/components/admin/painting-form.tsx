@@ -40,6 +40,7 @@ import { formatINR, paiseToInput } from "@/lib/money";
 import { percentOff } from "@/lib/pricing";
 import { formatSize } from "@/lib/size";
 import { slugify } from "@/lib/slug";
+import { formatTags, MAX_TAGS, parseTags } from "@/lib/tags";
 import {
   MATERIAL_SUGGESTIONS,
   MAX_PAINTING_IMAGES,
@@ -72,6 +73,8 @@ interface FormState {
   descriptionEn: string;
   descriptionHi: string;
   images: ImageDraft[];
+  /** Hashtags as typed: "#diwali #pooja room". */
+  tags: string;
   metaTitle: string;
   metaDescription: string;
 }
@@ -99,6 +102,7 @@ function fromPainting(painting: AdminPainting): FormState {
     descriptionEn: painting.descriptionEn ?? "",
     descriptionHi: painting.descriptionHi ?? "",
     images: painting.images.map((image) => ({ ...image, alt: image.alt ?? "" })),
+    tags: formatTags(painting.tags),
     metaTitle: painting.metaTitle ?? "",
     metaDescription: painting.metaDescription ?? "",
   };
@@ -127,6 +131,7 @@ function blank(defaultDispatchDays: number, categoryId: string): FormState {
     descriptionEn: "",
     descriptionHi: "",
     images: [],
+    tags: "",
     metaTitle: "",
     metaDescription: "",
   };
@@ -162,6 +167,7 @@ function toPayload(state: FormState, slug: string, expectedUpdatedAt?: string) {
       publicId: image.publicId,
       alt: image.alt,
     })),
+    tags: parseTags(state.tags),
     metaTitle: state.metaTitle,
     metaDescription: state.metaDescription,
     ...(expectedUpdatedAt ? { expectedUpdatedAt } : {}),
@@ -575,7 +581,7 @@ export function PaintingForm({
       </FormSection>
 
       <FormSection
-        title="4. Description"
+        title="4. Description and hashtags"
         description="Plain text. A blank line starts a new paragraph."
       >
         <Field name="descriptionEn" label="Description (English)" error={errors.descriptionEn}>
@@ -589,6 +595,25 @@ export function PaintingForm({
         >
           <Textarea {...text("descriptionHi")} rows={6} maxLength={5000} lang="hi" />
         </Field>
+        <Field
+          name="tags"
+          label="Hashtags (optional)"
+          error={
+            errors.tags ?? Object.entries(errors).find(([key]) => key.startsWith("tags."))?.[1]
+          }
+          hint={`Up to ${MAX_TAGS}, e.g. #diwali #gift #pooja room. Shown on the painting page; buyers find the painting by searching them.`}
+        >
+          <Input {...text("tags")} placeholder="#diwali #gift" autoCapitalize="none" />
+        </Field>
+        {parseTags(state.tags).length > 0 ? (
+          <p className="flex flex-wrap gap-2 text-sm">
+            {parseTags(state.tags).map((tag) => (
+              <span key={tag} className="rounded-full border border-border px-2.5 py-0.5">
+                #{tag}
+              </span>
+            ))}
+          </p>
+        ) : null}
       </FormSection>
 
       <FormSection

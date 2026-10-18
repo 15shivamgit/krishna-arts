@@ -278,7 +278,8 @@
     "loadError": "Could not load more paintings. Please try again.",
     "emptyTitle": "No paintings match",
     "emptyText": "Try other filters, or ask us for a custom painting.",
-    "sold": "Sold"
+    "sold": "Sold",
+    "allPaintings": "Show all paintings"
   },
   "painting": {
     "available": "Available",
@@ -315,7 +316,8 @@
     "youMayLikeText": "More handmade gold foil paintings chosen for you: the same theme first, then similar prices.",
     "percentOff": "{percent}% off",
     "regularPrice": "Regular price",
-    "offerEnds": "Offer ends {date}"
+    "offerEnds": "Offer ends {date}",
+    "tags": "Hashtags"
   },
   "about": {
     "title": "Our story",

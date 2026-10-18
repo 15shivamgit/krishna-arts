@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cursorQuerySchema } from "@/lib/pagination";
+import { MAX_TAG_LENGTH, MAX_TAGS, normalizeTag, TAG_PATTERN } from "@/lib/tags";
 import {
   booleanQuery,
   idSchema,
@@ -85,6 +86,22 @@ export const paintingInputSchema = z
       .max(120, "Dispatch days must be 120 or less."),
     descriptionEn: optionalText(5000),
     descriptionHi: optionalText(5000),
+    /** Hashtags without "#" (lib/tags.ts); the form sends them already split. */
+    tags: z
+      .array(
+        z
+          .string()
+          .transform(normalizeTag)
+          .pipe(
+            z
+              .string()
+              .regex(TAG_PATTERN, "Use letters and numbers in hashtags, e.g. #diwali.")
+              .max(MAX_TAG_LENGTH),
+          ),
+      )
+      .max(MAX_TAGS, `Add at most ${MAX_TAGS} hashtags.`)
+      .default([])
+      .transform((tags) => [...new Set(tags)]),
     images: z
       .array(paintingImageSchema)
       .max(MAX_PAINTING_IMAGES, `Add at most ${MAX_PAINTING_IMAGES} images.`)
