@@ -94,7 +94,8 @@
     "awardsTitle": "सम्मान और पहचान",
     "homesTitle": "हमारे ख़रीदारों के घरों में",
     "homesIntro": "असली दीवारों पर हमारी पेंटिंग, और उनके मालिक क्या कहते हैं।",
-    "ratedStars": "5 में से {rating} रेटिंग"
+    "ratedStars": "5 में से {rating} रेटिंग",
+    "reviewsLabel": "ख़रीदारों की राय"
   },
   "pages": {
     "comingSoon": "यह पेज बन रहा है।",

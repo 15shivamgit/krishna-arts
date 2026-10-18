@@ -94,7 +94,8 @@
     "awardsTitle": "Awards and recognition",
     "homesTitle": "In our buyers' homes",
     "homesIntro": "Our paintings on real walls, and what their owners say.",
-    "ratedStars": "Rated {rating} out of 5"
+    "ratedStars": "Rated {rating} out of 5",
+    "reviewsLabel": "Buyer reviews"
   },
   "pages": {
     "comingSoon": "This page is being built.",
