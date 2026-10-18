@@ -53,6 +53,11 @@ enum CustomStatus {
   CANCELLED
 }
 
+enum CouponKind {
+  PERCENT
+  FLAT
+}
+
 enum ShippingZone {
   BIHAR
   REST_OF_INDIA
@@ -166,6 +171,10 @@ model Painting {
   descriptionHi   String?   @db.Text
   categoryId      String
   price           Int // paise
+  // Offer (owner request 2026-10-18): a lower price, optionally between two dates (lib/pricing.ts).
+  offerPrice      Int? // paise, below price
+  offerStartsAt   DateTime?
+  offerEndsAt     DateTime?
   widthCm         Decimal   @db.Decimal(5, 1)
   heightCm        Decimal   @db.Decimal(5, 1)
   sizeNote        String?   @db.VarChar(120)
@@ -277,8 +286,12 @@ model Order {
   // { fullName, phone, line1, line2, city, state, pincode, country } at order time
   addressSnapshot Json
   shippingZone    ShippingZone
-  subtotal        Int // paise
+  subtotal        Int // paise, after painting offers
   shippingCharge  Int
+  // Coupon (owner request 2026-10-18): total = subtotal + shippingCharge - discount.
+  discount        Int           @default(0)
+  couponId        String?
+  couponCode      String?       @db.VarChar(30) // as entered, kept if the coupon is deleted
   total           Int
   courierName     String?       @db.VarChar(100)
   trackingNumber  String?       @db.VarChar(100)
@@ -295,11 +308,13 @@ model Order {
   updatedAt       DateTime      @updatedAt
 
   user     User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  coupon   Coupon?              @relation(fields: [couponId], references: [id], onDelete: SetNull)
   items    OrderItem[]
   payments Payment[]
   history  OrderStatusHistory[]
 
   @@index([userId, createdAt])
+  @@index([couponId, status])
   @@index([status, createdAt])
   @@index([paymentStatus, createdAt])
   @@index([createdAt])
@@ -315,7 +330,8 @@ model OrderItem {
   imageSnapshot     String? @db.VarChar(500)
   sizeSnapshot      String  @db.VarChar(120) // "45 × 60 cm (18 × 24 in)"
   materialSnapshot  String  @db.VarChar(120)
-  unitPrice         Int // paise
+  unitPrice         Int // paise, what was charged (the offer price when there was one)
+  listPrice         Int? // regular price when an offer applied
   quantity          Int     @default(1)
   certificateNumber String? @unique @db.VarChar(30) // set when the order is DELIVERED
 
@@ -610,4 +626,28 @@ model WishlistItem {
   @@unique([userId, paintingId])
   @@index([paintingId])
   @@map("wishlist_items")
+}
+
+// Discount codes entered at checkout (Admin > Coupons). Not for paintings already on offer.
+model Coupon {
+  id               String     @id @default(cuid())
+  code             String     @unique @db.VarChar(30) // upper case, e.g. DIWALI10
+  note             String?    @db.VarChar(200) // for the owners, not shown to buyers
+  kind             CouponKind
+  value            Int // PERCENT: 1-90; FLAT: paise
+  maxDiscount      Int? // paise, PERCENT only
+  minOrder         Int? // paise, on the paintings the coupon applies to
+  startsAt         DateTime?
+  endsAt           DateTime?
+  firstOrderOnly   Boolean    @default(false)
+  usageLimit       Int? // all buyers together; null = no limit
+  perCustomerLimit Int?       @default(1) // null = no limit
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  orders Order[]
+
+  @@index([isActive])
+  @@map("coupons")
 }

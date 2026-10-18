@@ -4,6 +4,7 @@ import { withBuildFallback } from "@/lib/build-phase";
 import { CACHE_TAGS } from "@/lib/cache";
 import type { PageMeta } from "@/lib/api-response";
 import { getPrisma } from "@/lib/prisma";
+import { effectivePrice, isOfferActive } from "@/lib/pricing";
 import { formatSize } from "@/lib/size";
 import type { ShopQuery } from "@/lib/validations/catalog";
 
@@ -33,7 +34,12 @@ export interface PaintingCard {
   id: string;
   slug: string;
   title: string;
+  /** What it costs now: the offer price while an offer runs (lib/pricing.ts). */
   price: number;
+  /** The regular price, only while an offer runs (shown struck through). */
+  listPrice: number | null;
+  /** When a running offer ends (ISO), if it has an end. */
+  offerEndsAt: string | null;
   image: string | null;
   imageAlt: string;
   sold: boolean;
@@ -47,6 +53,9 @@ export const cardSelect = {
   titleEn: true,
   titleHi: true,
   price: true,
+  offerPrice: true,
+  offerStartsAt: true,
+  offerEndsAt: true,
   stock: true,
   widthCm: true,
   heightCm: true,
@@ -56,13 +65,20 @@ export const cardSelect = {
 
 type CardRow = Prisma.PaintingGetPayload<{ select: typeof cardSelect }>;
 
-export function toCard(row: CardRow, locale: Locale): PaintingCard {
+/**
+ * Cards are cached for up to 5 minutes, so an offer starts or ends on the site within that time;
+ * checkout always prices from the database at that moment.
+ */
+export function toCard(row: CardRow, locale: Locale, now: Date = new Date()): PaintingCard {
   const title = pick(locale, row.titleEn, row.titleHi);
+  const onOffer = isOfferActive(row, now);
   return {
     id: row.id,
     slug: row.slug,
     title,
-    price: row.price,
+    price: effectivePrice(row, now),
+    listPrice: onOffer ? row.price : null,
+    offerEndsAt: onOffer && row.offerEndsAt ? row.offerEndsAt.toISOString() : null,
     image: row.images[0]?.url ?? null,
     imageAlt: row.images[0]?.alt || title,
     sold: row.stock <= 0,

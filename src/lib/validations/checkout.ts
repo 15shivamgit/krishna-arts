@@ -13,7 +13,10 @@ export const cartUpdateSchema = z.strictObject({
   quantity: z.number().int().min(1).max(20),
 });
 
-export const quoteSchema = z.strictObject({ addressId: id });
+/** A coupon code as typed; the server normalises it (upper case, no spaces). */
+const couponCode = z.string().trim().max(30).optional();
+
+export const quoteSchema = z.strictObject({ addressId: id, couponCode });
 
 export const placeOrderSchema = z.strictObject({
   addressId: id,
@@ -25,6 +28,7 @@ export const placeOrderSchema = z.strictObject({
     .trim()
     .regex(/^[A-Za-z0-9_-]{16,64}$/),
   note: z.string().trim().max(500).optional(),
+  couponCode,
 });
 
 export const verifyPaymentSchema = z.strictObject({

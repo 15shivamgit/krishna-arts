@@ -2,7 +2,14 @@ import type { Prisma } from "@/generated/prisma/client";
 import { runTransaction, type TransactionClient } from "@/lib/db-transaction";
 import { isUniqueViolation } from "@/lib/db-errors";
 import { AppError } from "@/lib/errors";
+import {
+  couponDiscount,
+  couponProblem,
+  normalizeCouponCode,
+  type CouponProblem,
+} from "@/lib/coupons";
 import { getPrisma } from "@/lib/prisma";
+import { effectivePrice, isOfferActive } from "@/lib/pricing";
 import { shippingBlock, shippingCharge, zoneFor, type ShippingZone } from "@/lib/shipping";
 import { formatSize } from "@/lib/size";
 import { getPaymentGateway } from "@/services/payment-gateway";
@@ -24,15 +31,26 @@ export interface QuoteLine {
   image: string | null;
   size: string;
   material: string;
+  /** What is charged: the offer price while an offer runs (lib/pricing.ts). */
   unitPrice: number;
+  /** The regular price while an offer runs; such lines get no coupon discount. */
+  listPrice: number | null;
   quantity: number;
 }
 
 export interface Quote {
   lines: QuoteLine[];
   zone: ShippingZone;
+  /** Paintings at their current prices (offers applied). */
   subtotal: number;
   shipping: number;
+  /** Coupon discount; total = subtotal + shipping - discount. */
+  discount: number;
+  /** The coupon that gave the discount (normalised code). */
+  coupon: { code: string } | null;
+  /** Why the entered coupon was not applied (shown in the buyer's language), with its minimum. */
+  couponProblem: CouponProblem | null;
+  couponMinOrder: number | null;
   total: number;
 }
 
@@ -44,6 +62,9 @@ const lineSelect = {
       slug: true,
       titleEn: true,
       price: true,
+      offerPrice: true,
+      offerStartsAt: true,
+      offerEndsAt: true,
       stock: true,
       widthCm: true,
       heightCm: true,
@@ -56,7 +77,65 @@ const lineSelect = {
   },
 } satisfies Prisma.CartItemSelect;
 
-type Client = Pick<TransactionClient, "cart" | "address" | "order">;
+type Client = Pick<TransactionClient, "cart" | "address" | "order" | "coupon" | "$queryRaw">;
+
+/** Paise the buyer must still pay at least: the payment gateway refuses less than ₹1. */
+const MIN_PAYABLE = 100;
+
+interface CouponResult {
+  coupon: { id: string; code: string } | null;
+  discount: number;
+  problem: CouponProblem | null;
+  minOrder: number | null;
+}
+
+/**
+ * Checks an entered coupon against its rules and counts. With `lock` (inside the order
+ * transaction) the coupon row is locked first, so two buyers cannot both take its last use.
+ * A use is an order with the coupon that is not cancelled, so cancelling gives the use back.
+ */
+async function evaluateCoupon(
+  client: Client,
+  input: {
+    userId: string;
+    code: string;
+    eligibleSubtotal: number;
+    ceiling: number;
+    lock: boolean;
+    now: Date;
+  },
+): Promise<CouponResult> {
+  const code = normalizeCouponCode(input.code);
+  const coupon = await client.coupon.findUnique({ where: { code } });
+  if (!coupon) return { coupon: null, discount: 0, problem: "notFound", minOrder: null };
+  if (input.lock) {
+    await client.$queryRaw`SELECT id FROM coupons WHERE id = ${coupon.id} FOR UPDATE`;
+  }
+  const notCancelled = { status: { not: "CANCELLED" as const } };
+  const [totalUses, customerUses, previousOrders] = await Promise.all([
+    client.order.count({ where: { couponId: coupon.id, ...notCancelled } }),
+    client.order.count({ where: { couponId: coupon.id, userId: input.userId, ...notCancelled } }),
+    // "First order": an unpaid attempt (PENDING) does not count, so a buyer whose payment
+    // failed can still use a welcome coupon; the per-buyer limit stops two unpaid orders.
+    client.order.count({
+      where: { userId: input.userId, status: { notIn: ["CANCELLED", "PENDING"] } },
+    }),
+  ]);
+  const problem = couponProblem(coupon, {
+    now: input.now,
+    eligibleSubtotal: input.eligibleSubtotal,
+    hasPreviousOrder: previousOrders > 0,
+    totalUses,
+    customerUses,
+  });
+  if (problem) return { coupon: null, discount: 0, problem, minOrder: coupon.minOrder };
+  return {
+    coupon: { id: coupon.id, code: coupon.code },
+    discount: couponDiscount(coupon, input.eligibleSubtotal, input.ceiling),
+    problem: null,
+    minOrder: coupon.minOrder,
+  };
+}
 
 /** Server-side totals for the signed-in user's cart and one of their saved addresses. */
 export async function computeQuote(
@@ -64,7 +143,8 @@ export async function computeQuote(
   userId: string,
   addressId: string,
   settings: AllSettings,
-): Promise<Quote & { address: Prisma.AddressGetPayload<object> }> {
+  options: { couponCode?: string | undefined; lock?: boolean } = {},
+): Promise<Quote & { address: Prisma.AddressGetPayload<object>; couponId: string | null }> {
   const address = await client.address.findFirst({ where: { id: addressId, userId } });
   if (!address) throw new AppError("NOT_FOUND", "Choose a delivery address.");
 
@@ -115,6 +195,7 @@ export async function computeQuote(
     );
   }
 
+  const now = new Date();
   const lines: QuoteLine[] = items.map(({ painting: p, quantity }) => ({
     paintingId: p.id,
     slug: p.slug,
@@ -122,22 +203,61 @@ export async function computeQuote(
     image: p.images[0]?.url ?? null,
     size: formatSize(Number(p.widthCm), Number(p.heightCm)),
     material: p.material,
-    unitPrice: p.price,
+    unitPrice: effectivePrice(p, now),
+    listPrice: isOfferActive(p, now) ? p.price : null,
     quantity,
   }));
   const zone = zoneFor(address.country, address.state);
   const subtotal = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
   const shipping = shippingCharge(settings, zone);
-  return { lines, zone, subtotal, shipping, total: subtotal + shipping, address };
+
+  // No coupon on paintings already on offer (owner decision 2026-10-18).
+  const eligibleSubtotal = lines
+    .filter((line) => line.listPrice === null)
+    .reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
+  const result: CouponResult = options.couponCode?.trim()
+    ? await evaluateCoupon(client, {
+        userId,
+        code: options.couponCode,
+        eligibleSubtotal,
+        ceiling: subtotal + shipping - MIN_PAYABLE,
+        lock: options.lock ?? false,
+        now,
+      })
+    : { coupon: null, discount: 0, problem: null, minOrder: null };
+
+  return {
+    lines,
+    zone,
+    subtotal,
+    shipping,
+    discount: result.discount,
+    coupon: result.coupon ? { code: result.coupon.code } : null,
+    couponProblem: result.problem,
+    couponMinOrder: result.problem === "minOrder" ? result.minOrder : null,
+    total: subtotal + shipping - result.discount,
+    address,
+    couponId: result.coupon?.id ?? null,
+  };
 }
 
-export async function getQuote(userId: string, addressId: string): Promise<Quote> {
-  const result = await computeQuote(getPrisma(), userId, addressId, await readAllSettings());
+export async function getQuote(
+  userId: string,
+  addressId: string,
+  couponCode?: string | undefined,
+): Promise<Quote> {
+  const result = await computeQuote(getPrisma(), userId, addressId, await readAllSettings(), {
+    couponCode,
+  });
   return {
     lines: result.lines,
     zone: result.zone,
     subtotal: result.subtotal,
     shipping: result.shipping,
+    discount: result.discount,
+    coupon: result.coupon,
+    couponProblem: result.couponProblem,
+    couponMinOrder: result.couponMinOrder,
     total: result.total,
   };
 }
@@ -230,6 +350,7 @@ export async function placeOrder(
     expectedTotal: number;
     idempotencyKey: string;
     note?: string | undefined;
+    couponCode?: string | undefined;
   },
 ): Promise<PaymentStart> {
   const gateway = getPaymentGateway();
@@ -272,7 +393,16 @@ export async function placeOrder(
   let order: { id: string; orderNumber: string; total: number; phone: string };
   try {
     order = await runTransaction(async (tx) => {
-      const quote = await computeQuote(tx, userId, input.addressId, settings);
+      const quote = await computeQuote(tx, userId, input.addressId, settings, {
+        couponCode: input.couponCode,
+        lock: true,
+      });
+      // A coupon the buyer saw applied may have expired or run out meanwhile: say so, charge nothing.
+      if (quote.couponProblem) {
+        throw new AppError("CONFLICT", "This coupon can no longer be used.", {
+          fields: { couponCode: quote.couponProblem },
+        });
+      }
       if (quote.total !== input.expectedTotal) {
         throw new AppError(
           "CONFLICT",
@@ -303,6 +433,9 @@ export async function placeOrder(
           shippingZone: quote.zone,
           subtotal: quote.subtotal,
           shippingCharge: quote.shipping,
+          discount: quote.discount,
+          couponId: quote.couponId,
+          couponCode: quote.coupon?.code ?? null,
           total: quote.total,
           customerNote: input.note || null,
           idempotencyKey: input.idempotencyKey,
@@ -315,6 +448,7 @@ export async function placeOrder(
               sizeSnapshot: line.size,
               materialSnapshot: line.material,
               unitPrice: line.unitPrice,
+              listPrice: line.listPrice,
               quantity: line.quantity,
             })),
           },

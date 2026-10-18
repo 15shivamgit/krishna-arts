@@ -1,6 +1,7 @@
 import type { TransactionClient } from "@/lib/db-transaction";
 import { AppError } from "@/lib/errors";
 import { getPrisma } from "@/lib/prisma";
+import { effectivePrice, isOfferActive } from "@/lib/pricing";
 import { lowestShipping } from "@/lib/shipping";
 import { PUBLIC_PAINTING, type Locale } from "@/services/catalog";
 import { readAllSettings } from "@/services/settings";
@@ -21,7 +22,10 @@ export interface CartLine {
   slug: string;
   title: string;
   image: string | null;
+  /** What it costs now (the offer price while an offer runs, lib/pricing.ts). */
   price: number;
+  /** The regular price while an offer runs (shown struck through), else null. */
+  listPrice: number | null;
   quantity: number;
   /** Current stock (0 when sold). */
   stock: number;
@@ -51,6 +55,9 @@ const lineInclude = {
       titleEn: true,
       titleHi: true,
       price: true,
+      offerPrice: true,
+      offerStartsAt: true,
+      offerEndsAt: true,
       stock: true,
       isPublished: true,
       deletedAt: true,
@@ -79,6 +86,7 @@ export async function getCartView(
   });
   if (!cart) return empty;
 
+  const now = new Date();
   const lines = cart.items.map((item): CartLine => {
     const p = item.painting;
     const visible = p.isPublished && !p.deletedAt && p.category.isActive && !p.category.deletedAt;
@@ -89,7 +97,8 @@ export async function getCartView(
       slug: p.slug,
       title: title.replace(/^\[Sample\]\s*/, ""),
       image: p.images[0]?.url ?? null,
-      price: p.price,
+      price: effectivePrice(p, now),
+      listPrice: isOfferActive(p, now) ? p.price : null,
       quantity: Math.max(1, Math.min(item.quantity, p.stock || 1)),
       stock: visible ? p.stock : 0,
       available: visible && p.stock >= 1,
