@@ -88,7 +88,10 @@
     "themesIntro": "हर पेंटिंग अनोखी है। अपने प्रिय देवता या रूपांकन से शुरू कीजिए।",
     "customTileTitle": "आपके लिए बनी",
     "customTileText": "अपना विचार बताइए, हम उसे रंगेंगे",
-    "customButton": "कस्टम पेंटिंग का अनुरोध करें"
+    "customButton": "कस्टम पेंटिंग का अनुरोध करें",
+    "spotlightTitle": "कलाकार की पसंद",
+    "spotlightBuy": "{price} में खरीदें",
+    "awardsTitle": "सम्मान और पहचान"
   },
   "pages": {
     "comingSoon": "यह पेज बन रहा है।",

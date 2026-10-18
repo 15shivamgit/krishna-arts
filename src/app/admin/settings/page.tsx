@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { SettingsManager, type IntegrationStatus } from "@/components/admin/settings-manager";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { getEnv } from "@/lib/env";
+import { listPaintingChoices } from "@/services/paintings";
 import { readAllSettings } from "@/services/settings";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -38,7 +39,7 @@ function integrations(): IntegrationStatus[] {
 }
 
 export default async function AdminSettingsPage() {
-  const settings = await readAllSettings();
+  const [settings, paintingChoices] = await Promise.all([readAllSettings(), listPaintingChoices()]);
   return (
     <>
       <PageHeader
@@ -49,6 +50,7 @@ export default async function AdminSettingsPage() {
         settings={settings}
         integrations={integrations()}
         cloudinaryConfigured={isCloudinaryConfigured()}
+        paintingChoices={paintingChoices}
       />
     </>
   );

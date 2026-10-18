@@ -88,7 +88,10 @@
     "themesIntro": "Every painting is one of a kind. Start with the deity or motif you love.",
     "customTileTitle": "Made for you",
     "customTileText": "Share your idea, we paint it",
-    "customButton": "Request a custom painting"
+    "customButton": "Request a custom painting",
+    "spotlightTitle": "Artist's pick",
+    "spotlightBuy": "Buy for {price}",
+    "awardsTitle": "Awards and recognition"
   },
   "pages": {
     "comingSoon": "This page is being built.",

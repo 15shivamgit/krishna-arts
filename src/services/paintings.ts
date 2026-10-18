@@ -94,6 +94,19 @@ function toRow(row: ListRow): AdminPaintingRow {
   };
 }
 
+/** Published paintings by English title, for choosers such as the home "Artist's pick". */
+export async function listPaintingChoices(): Promise<{ slug: string; title: string }[]> {
+  const rows = await getPrisma().painting.findMany({
+    where: { isPublished: true, deletedAt: null },
+    orderBy: { titleEn: "asc" },
+    select: { slug: true, titleEn: true, stock: true },
+  });
+  return rows.map((row) => ({
+    slug: row.slug,
+    title: row.stock > 0 ? row.titleEn : `${row.titleEn} (sold)`,
+  }));
+}
+
 export async function listAdminPaintings(
   query: AdminPaintingQuery,
 ): Promise<Page<AdminPaintingRow>> {

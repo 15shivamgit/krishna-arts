@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Tabs } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
@@ -48,7 +49,8 @@ type Kind =
   | "bilingualLong"
   | "list"
   | "chips"
-  | "faq";
+  | "faq"
+  | "painting";
 
 interface FieldDef {
   key: SettingKey;
@@ -57,7 +59,16 @@ interface FieldDef {
   hint?: string;
   /** Empty input is saved as null (optional values). */
   nullable?: boolean;
+  /** Characters per value (for chips: per line). */
   max?: number;
+  /** Chips: how many lines can be added (default 4). */
+  maxItems?: number;
+}
+
+/** A published painting the "painting" kind can choose (Settings > Home and About). */
+export interface PaintingChoice {
+  slug: string;
+  title: string;
 }
 
 interface TabDef {
@@ -263,7 +274,28 @@ const TABS: TabDef[] = [
     id: "home",
     label: "Home and About",
     fields: [
-      { key: "home.trustChips", label: "Trust points under the banner (up to 4)", kind: "chips" },
+      {
+        key: "home.spotlightSlug",
+        label: "Artist's pick (large painting on the home page)",
+        kind: "painting",
+        nullable: true,
+        hint: "Automatic shows the first featured painting that is not sold. A sold painting is skipped.",
+      },
+      {
+        key: "home.awards",
+        label: "Awards and recognition (up to 6)",
+        kind: "chips",
+        max: 80,
+        maxItems: 6,
+        hint: 'Shown in the band on the home page, e.g. "Patna Saras Praman Patra, 2022".',
+      },
+      {
+        key: "home.trustChips",
+        label: "Promises in the same band (up to 4)",
+        kind: "chips",
+        max: 40,
+        maxItems: 4,
+      },
       { key: "home.artistsImageUrl", label: "Photo of the artists", kind: "image", nullable: true },
       {
         key: "home.artistsStory",
@@ -439,10 +471,12 @@ export function SettingsManager({
   settings,
   integrations,
   cloudinaryConfigured,
+  paintingChoices,
 }: {
   settings: AllSettings;
   integrations: IntegrationStatus[];
   cloudinaryConfigured: boolean;
+  paintingChoices: readonly PaintingChoice[];
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -584,7 +618,7 @@ export function SettingsManager({
                       aria-label={`Point ${index + 1}, ${language === "en" ? "English" : "Hindi"}`}
                       placeholder={language === "en" ? "English" : "Hindi"}
                       value={chip[language]}
-                      maxLength={40}
+                      maxLength={field.max ?? 40}
                       lang={language === "hi" ? "hi" : undefined}
                       onChange={(event) =>
                         set(
@@ -623,7 +657,7 @@ export function SettingsManager({
               </Button>
             </div>
           ))}
-          {chips.length < 4 ? (
+          {chips.length < (field.maxItems ?? 4) ? (
             <Button
               type="button"
               variant="outline"
@@ -631,7 +665,7 @@ export function SettingsManager({
               onClick={() => set(key, [...chips, { en: "", hi: "" }])}
             >
               <Plus className="size-4" aria-hidden />
-              Add point
+              Add line
             </Button>
           ) : null}
           {error ? (
@@ -640,6 +674,31 @@ export function SettingsManager({
             </p>
           ) : null}
         </fieldset>
+      );
+    }
+
+    if (field.kind === "painting") {
+      const chosen = value as string;
+      // A chosen painting that is no longer published still shows, so saving does not lose it.
+      const missing = chosen !== "" && !paintingChoices.some((choice) => choice.slug === chosen);
+      return (
+        <div key={key} className="space-y-1">
+          <Field name={key} label={label} error={error} hint={field.hint}>
+            <Select
+              {...fieldAria(key, error)}
+              value={chosen}
+              onChange={(event) => set(key, event.target.value)}
+            >
+              <option value="">Automatic</option>
+              {missing ? <option value={chosen}>{chosen} (not on the website now)</option> : null}
+              {paintingChoices.map((choice) => (
+                <option key={choice.slug} value={choice.slug}>
+                  {choice.title}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
       );
     }
 

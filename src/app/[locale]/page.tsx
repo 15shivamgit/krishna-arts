@@ -9,22 +9,28 @@ import { HeroSlider } from "@/components/storefront/hero-slider";
 import { MediaCard } from "@/components/storefront/media-card";
 import { PaintingGrid } from "@/components/storefront/painting-card";
 import { Section } from "@/components/storefront/section";
+import { AwardsBand } from "@/components/storefront/awards-band";
+import { Spotlight } from "@/components/storefront/spotlight";
 import { StoreImage } from "@/components/storefront/store-image";
 import { ThemeTiles } from "@/components/storefront/theme-tiles";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { formatINR } from "@/lib/money";
 import { absoluteUrl, pageMetadata, jsonLdHtml, siteUrl } from "@/lib/seo";
 import { PRICE_RANGES, priceRangeHref, priceRangeText } from "@/lib/price-ranges";
 import { getSettings, localized } from "@/lib/settings";
 import { getSiteInfo } from "@/lib/site-info";
-import { cn } from "@/lib/utils";
+import { spotlightCandidates } from "@/lib/spotlight";
+import { whatsappHref } from "@/lib/whatsapp";
 import {
   getBanners,
   getCategories,
   getFeaturedPaintings,
   getMedia,
+  getPainting,
   getTestimonials,
   type Locale,
+  type PaintingDetail,
 } from "@/services/catalog";
 
 const HOME_FAQ_COUNT = 6;
@@ -90,10 +96,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale: raw } = await params;
   setRequestLocale(raw);
   const locale: Locale = raw === "hi" ? "hi" : "en";
-  const [t, tn, ts, ta, tf, settings, banners, featured, categories, media, testimonials] =
+  const [t, tn, tp, ts, ta, tf, settings, banners, featured, categories, media, testimonials] =
     await Promise.all([
       getTranslations("home"),
       getTranslations("nav"),
+      getTranslations("painting"),
       getTranslations("shop"),
       getTranslations("about"),
       getTranslations("faq"),
@@ -112,6 +119,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   }));
   const artistsStory = withoutSampleMarker(localized(settings["home.artistsStory"], locale));
   const themes = categories.filter((category) => category.count > 0);
+  // Artist's pick: the owners' choice, else the first available featured painting.
+  let spotlight: PaintingDetail | null = null;
+  for (const slug of spotlightCandidates(settings["home.spotlightSlug"], featured)) {
+    const painting = await getPainting(slug, locale);
+    if (painting && !painting.sold) {
+      spotlight = painting;
+      break;
+    }
+  }
   const tagline = localized(settings["site.tagline"], locale);
 
   const jsonLd = await organizationJsonLd(locale);
@@ -158,31 +174,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {trust.length > 0 ? (
-        <section className="border-y border-border bg-surface-muted/60">
-          <ul
-            className={cn(
-              "container grid gap-4 py-6 md:py-8",
-              trust.length >= 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-1 sm:grid-cols-3",
-            )}
-          >
-            {trust.map((item, index) => (
-              <Reveal
-                as="li"
-                key={item.label}
-                delay={index * 80}
-                className="flex flex-col items-center gap-2 text-center"
-              >
-                <span className="inline-flex size-12 items-center justify-center rounded-full bg-surface text-primary shadow-sm">
-                  <item.icon className="size-6" strokeWidth={1.5} aria-hidden />
-                </span>
-                <span className="text-sm font-medium">{item.label}</span>
-              </Reveal>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
       {themes.length > 0 ? (
         <Section title={t("categoriesTitle")} intro={t("themesIntro")}>
           <ThemeTiles
@@ -216,6 +207,33 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           />
         </Section>
       ) : null}
+
+      {spotlight ? (
+        <Section title={t("spotlightTitle")} className="pt-0 md:pt-0">
+          <Spotlight
+            painting={spotlight}
+            buyLabel={t("spotlightBuy", { price: formatINR(spotlight.price) })}
+            ask={(() => {
+              const href = whatsappHref(
+                settings["site.whatsappNumber"],
+                tp("whatsappMessage", {
+                  title: spotlight.title,
+                  url: absoluteUrl(`${locale === "hi" ? "/hi" : ""}/shop/${spotlight.slug}`),
+                }),
+              );
+              return href ? { href, label: tp("askWhatsApp") } : null;
+            })()}
+          />
+        </Section>
+      ) : null}
+
+      <AwardsBand
+        title={t("awardsTitle")}
+        awards={settings["home.awards"]
+          .map((award) => localized(award, locale))
+          .filter((award) => award.trim())}
+        promises={trust}
+      />
 
       {/* Deep navy in both themes (the navy token turns light in dark mode, for text). */}
       <section className="bg-[#1e2347] text-white dark:bg-[#151933]">

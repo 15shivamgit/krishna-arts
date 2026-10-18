@@ -257,6 +257,28 @@ export const SETTING_DEFINITIONS = {
       { en: "Secure online payment", hi: "सुरक्षित ऑनलाइन भुगतान" },
     ],
   },
+  // "Artist's pick" on Home: a painting's web address (slug); empty = first available featured.
+  "home.spotlightSlug": {
+    schema: z
+      .string()
+      .trim()
+      .max(160)
+      .regex(/^[a-z0-9-]+$/, "Choose a painting from the list.")
+      .nullable(),
+    default: null,
+  },
+  // Awards band on Home. Defaults from the owners' visiting card (2026-10-18).
+  "home.awards": {
+    schema: z.array(bilingual(80)).max(6),
+    default: [
+      { en: "Patna Saras Praman Patra, 2022", hi: "पटना सरस प्रमाण पत्र, 2022" },
+      { en: "NRLM Award and Puraskar, 2025", hi: "एनआरएलएम अवार्ड और पुरस्कार, 2025" },
+      {
+        en: "Artisan card, Ministry of Textiles, Government of India",
+        hi: "कारीगर पहचान पत्र, वस्त्र मंत्रालय, भारत सरकार",
+      },
+    ],
+  },
   "home.artistsImageUrl": { schema: nullableUrl, default: null }, // [OWNER]
   "home.artistsStory": {
     schema: bilingual(1200),

@@ -13,6 +13,14 @@ function defaults(): AllSettings {
   ) as unknown as AllSettings;
 }
 
+/**
+ * Fills keys missing from a cached copy with their defaults. The cache outlives a deploy, so a
+ * copy saved before a new setting existed would otherwise hand the page `undefined`.
+ */
+export function withDefaults(cached: Partial<AllSettings>): AllSettings {
+  return { ...defaults(), ...cached };
+}
+
 const cachedSettings = unstable_cache(
   async () => withBuildFallback(readAllSettings, defaults()),
   ["site-settings"],
@@ -20,11 +28,11 @@ const cachedSettings = unstable_cache(
 );
 
 export async function getSettings(): Promise<AllSettings> {
-  return cachedSettings();
+  return withDefaults(await cachedSettings());
 }
 
 export async function getSetting<K extends SettingKey>(key: K): Promise<AllSettings[K]> {
-  return (await cachedSettings())[key];
+  return (await getSettings())[key];
 }
 
 /** Picks the visitor's language from an { en, hi } pair; empty Hindi falls back to English. */
