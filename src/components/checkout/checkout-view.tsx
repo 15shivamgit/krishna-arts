@@ -11,6 +11,7 @@ import { StoreImage } from "@/components/storefront/store-image";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FormAlert } from "@/components/ui/form-alert";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiRequest, type ApiErrorInfo } from "@/lib/client-api";
@@ -65,6 +66,9 @@ export function CheckoutView({
   const [busy, setBusy] = useState<"pay" | "retry" | "cancel" | null>(null);
   const [message, setMessage] = useState<{ tone: "error" | "info"; text: string } | null>(null);
   const [openOrder, setOpenOrder] = useState<OpenOrder | null>(initialOpenOrder);
+  // Coupon: what is typed, and the code the quotes are asked for (owner request 2026-10-18).
+  const [couponInput, setCouponInput] = useState("");
+  const [couponCode, setCouponCode] = useState("");
   const key = useRef(newKey());
 
   const errorText = useCallback(
@@ -78,13 +82,16 @@ export function CheckoutView({
   );
 
   const loadQuote = useCallback(
-    async (id: string) => {
+    async (id: string, code: string = couponCode) => {
       if (!id) {
         setLoading(false);
         return;
       }
       setLoading(true);
-      const result = await apiRequest<Quote>("/api/checkout/quote", "POST", { addressId: id });
+      const result = await apiRequest<Quote>("/api/checkout/quote", "POST", {
+        addressId: id,
+        ...(code ? { couponCode: code } : {}),
+      });
       setLoading(false);
       if (result.ok) {
         setQuote(result.data);
@@ -94,8 +101,19 @@ export function CheckoutView({
         setQuoteError(errorText(result.error));
       }
     },
-    [errorText],
+    [errorText, couponCode],
   );
+
+  function applyCoupon(code: string) {
+    setCouponCode(code);
+    setMessage(null);
+    key.current = newKey();
+    void loadQuote(addressId, code);
+  }
+
+  const couponProblemText = quote?.couponProblem
+    ? t(`coupon.${quote.couponProblem}`, { amount: formatINR(quote.couponMinOrder ?? 0) })
+    : null;
 
   // First merge a guest cart (any cart request does), then price it for the chosen address.
   useEffect(() => {
@@ -137,10 +155,16 @@ export function CheckoutView({
       expectedTotal: quote.total,
       idempotencyKey: key.current,
       ...(note.trim() ? { note: note.trim() } : {}),
+      ...(quote.coupon ? { couponCode: quote.coupon.code } : {}),
     });
     if (!result.ok) {
       setBusy(null);
-      if (result.error.fields?.expectedTotal) {
+      if (result.error.fields?.couponCode) {
+        // The coupon stopped working after it was applied: show the new total and why.
+        key.current = newKey();
+        await loadQuote(addressId);
+        setMessage({ tone: "error", text: t("coupon.stopped") });
+      } else if (result.error.fields?.expectedTotal) {
         key.current = newKey();
         await loadQuote(addressId);
         setMessage({ tone: "error", text: t("totalChanged") });
@@ -300,12 +324,73 @@ export function CheckoutView({
                     <span className="line-clamp-2">{line.title.replace(/^\[Sample\]\s*/, "")}</span>
                     <span className="text-xs text-muted-foreground">
                       {line.quantity} × {formatINR(line.unitPrice)}
+                      {line.listPrice ? (
+                        <>
+                          {" "}
+                          <s>
+                            <span className="sr-only">{t("regularPrice")} </span>
+                            {formatINR(line.listPrice)}
+                          </s>
+                        </>
+                      ) : null}
                     </span>
                   </span>
                   <span className="tabular-nums">{formatINR(line.unitPrice * line.quantity)}</span>
                 </li>
               ))}
             </ul>
+            {quote.coupon ? (
+              <div className="flex items-center justify-between gap-3 rounded-btn border border-success/40 bg-success/5 px-3 py-2 text-sm">
+                <span className="font-medium text-success">
+                  {t("coupon.applied", { code: quote.coupon.code })}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setCouponInput("");
+                    applyCoupon("");
+                  }}
+                >
+                  {t("coupon.remove")}
+                </Button>
+              </div>
+            ) : (
+              <form
+                className="space-y-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (couponInput.trim()) applyCoupon(couponInput.trim());
+                }}
+              >
+                <label htmlFor="coupon-code" className="text-sm font-medium">
+                  {t("coupon.label")}
+                </label>
+                <div className="flex gap-2">
+                  <Input
+                    id="coupon-code"
+                    value={couponInput}
+                    onChange={(event) => setCouponInput(event.target.value.toUpperCase())}
+                    placeholder={t("coupon.placeholder")}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    maxLength={30}
+                    aria-invalid={couponProblemText ? true : undefined}
+                    aria-describedby={couponProblemText ? "coupon-problem" : undefined}
+                    className="font-mono"
+                  />
+                  <Button type="submit" variant="outline" disabled={!couponInput.trim()}>
+                    {t("coupon.apply")}
+                  </Button>
+                </div>
+                {couponProblemText ? (
+                  <p id="coupon-problem" role="alert" className="text-sm text-destructive">
+                    {couponProblemText}
+                  </p>
+                ) : null}
+              </form>
+            )}
             <dl className="space-y-1 border-t border-border pt-3 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{tc("subtotal")}</dt>
@@ -315,6 +400,12 @@ export function CheckoutView({
                 <dt className="text-muted-foreground">{t("shipping", { zone: t(quote.zone) })}</dt>
                 <dd className="tabular-nums">{formatINR(quote.shipping)}</dd>
               </div>
+              {quote.discount > 0 && quote.coupon ? (
+                <div className="flex justify-between text-success">
+                  <dt>{t("coupon.discount", { code: quote.coupon.code })}</dt>
+                  <dd className="tabular-nums">−{formatINR(quote.discount)}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between pt-1 text-lg font-semibold">
                 <dt>{t("total")}</dt>
                 <dd className="tabular-nums">{formatINR(quote.total)}</dd>

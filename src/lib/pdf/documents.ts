@@ -35,6 +35,9 @@ export interface DocumentOrder {
   lines: { title: string; size: string; material: string; quantity: number; unitPrice: number }[];
   subtotal: number;
   shippingCharge: number;
+  /** Coupon discount (0 without a coupon) and its code. */
+  discount: number;
+  couponCode: string | null;
   total: number;
   paymentStatus: string;
   paymentReference: string | null;
@@ -167,6 +170,13 @@ export async function invoicePdf(order: DocumentOrder, shop: ShopInfo): Promise<
   const totals: [string, string, boolean][] = [
     ["Subtotal", rupees(order.subtotal), false],
     ["Shipping", order.shippingCharge === 0 ? "Free" : rupees(order.shippingCharge), false],
+    ...(order.discount > 0
+      ? ([[`Coupon ${order.couponCode ?? ""}`.trim(), `- ${rupees(order.discount)}`, false]] as [
+          string,
+          string,
+          boolean,
+        ][])
+      : []),
     ["Total", rupees(order.total), true],
   ];
   for (const [label, value, strong] of totals) {

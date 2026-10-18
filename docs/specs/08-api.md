@@ -25,8 +25,8 @@ Storefront pages read services directly on the server; these routes serve client
 - The merge happens inside every cart request once the visitor is signed in (no separate merge route).
 
 ## Checkout and payments
-- POST /api/checkout/quote (U): totals for the chosen address
-- POST /api/checkout/place-order (U, rate limited): `{ addressId, expectedTotal, idempotencyKey }` -> order + Razorpay order
+- POST /api/checkout/quote (U) `{ addressId, couponCode? }`: totals for the chosen address; lines carry `unitPrice` (offer price while an offer runs) and `listPrice`; `discount`, `coupon`, or `couponProblem` (+ `couponMinOrder`) when the code cannot be used
+- POST /api/checkout/place-order (U, rate limited): `{ addressId, expectedTotal, idempotencyKey, note?, couponCode? }` -> order + Razorpay order; a coupon that stopped working gives CONFLICT with `fields.couponCode` = the problem
 - POST /api/payments/razorpay/verify (U)
 - POST /api/payments/razorpay/failed (U)
 - POST /api/payments/razorpay/retry (U) `{ orderNumber }`: pay again for the customer's own PENDING order (30 min)
@@ -70,6 +70,7 @@ Requests are addressed by their number (`KAC-2026-0001`); another customer's num
 | Banners | GET, POST /banners; PATCH, DELETE /banners/[id]; POST /banners/reorder |
 | Media | GET, POST /media; PATCH, DELETE /media/[id]; POST /media/reorder |
 | Testimonials | GET, POST /testimonials; PATCH, DELETE /testimonials/[id]; POST /testimonials/reorder |
+| Coupons | GET, POST /coupons; PATCH, DELETE /coupons/[id] (PATCH `{ enabled }` switches it on/off; DELETE only when no order used it) |
 | Orders | GET /orders (`search, status, payment, zone, from, to`; no status = all except unpaid); GET, PATCH /orders/[id] (`{ from, to, courierName?, trackingNumber?, note? }`, `{ courierName, trackingNumber }` or `{ note }`); POST /orders/[id]/cancel; POST /orders/[id]/mark-refunded; GET /orders/[id]/invoice; GET /orders/[id]/packing-slip; GET /orders/[id]/certificate/[itemId] |
 | Custom requests | GET /custom-requests; GET, PATCH /custom-requests/[id] (`{ from, to, courierName?, trackingNumber? }` or `{ note }`); POST /custom-requests/[id]/quote `{ quotedPrice, advancePercent, estimatedDays, message? }`; POST /custom-requests/[id]/cancel `{ from, reason }` |
 | Customers | GET /customers; GET, PATCH /customers/[id] (isActive, role) |

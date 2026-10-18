@@ -32,7 +32,7 @@ Patterns taken from reference sites are explained in 10-reference-sites.md.
 
 ## Painting detail
 - Image gallery with tap-to-zoom. Owners should upload a close-up of the foil and a photo on a wall.
-- Title, price, availability (Available / Sold).
+- Title, price, availability (Available / Sold). While an offer runs: the offer price, the regular price struck through, a gold "N% off" badge and "Offer ends <date>" when it has an end (cards show the badge and struck price too).
 - Facts list: size in cm and inches, material (e.g. gold foil on canvas), framed or unframed, weight, artists, dispatch time ("Ships in N days").
 - Description (EN or HI by language).
 - Buttons: Add to cart, Buy now (adds to cart and opens checkout), Ask on WhatsApp (prefilled with the painting name and link).
@@ -45,7 +45,7 @@ Patterns taken from reference sites are explained in 10-reference-sites.md.
 Items with image, title, price; remove button. Quantity is capped by stock (usually 1, so no quantity picker when stock is 1). Shipping estimate ("from ₹X, final charge at checkout"), subtotal. Items that sold out since being added are flagged and cannot go to checkout.
 
 ## Checkout
-Login required (guest cart merges at login). Steps on one page: address (pick saved or add new) -> order summary with shipping charge for the zone -> Pay with Razorpay. After payment: confirmation page with order number, and an email.
+Login required (guest cart merges at login). Steps on one page: address (pick saved or add new) -> order summary with shipping charge for the zone and a "Have a coupon?" box (applied code with Remove, the discount line, or the reason it cannot be used) -> Pay with Razorpay. After payment: confirmation page with order number, and an email.
 
 ## Custom order
 Short explainer (how it works in 4 steps, typical time, advance payment) then the form from 01-requirements.md. Login required to submit; the form can be filled first and kept while logging in.

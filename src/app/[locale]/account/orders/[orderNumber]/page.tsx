@@ -186,6 +186,12 @@ export default async function OrderPage({ params }: Props) {
               </dt>
               <dd className="tabular-nums">{formatINR(order.shippingCharge)}</dd>
             </div>
+            {order.discount > 0 ? (
+              <div className="flex justify-between text-success">
+                <dt>{tc("coupon.discount", { code: order.couponCode ?? "" })}</dt>
+                <dd className="tabular-nums">−{formatINR(order.discount)}</dd>
+              </div>
+            ) : null}
             <div className="flex justify-between text-base font-semibold">
               <dt>{t("total")}</dt>
               <dd className="tabular-nums">{formatINR(order.total)}</dd>

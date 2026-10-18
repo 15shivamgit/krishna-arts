@@ -53,6 +53,8 @@ export interface AdminOrderDetail extends AdminOrderRow {
   address: OrderAddress;
   subtotal: number;
   shippingCharge: number;
+  discount: number;
+  couponCode: string | null;
   courierName: string | null;
   trackingNumber: string | null;
   customerNote: string | null;
@@ -211,6 +213,8 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail> {
     address: order.addressSnapshot as unknown as OrderAddress,
     subtotal: order.subtotal,
     shippingCharge: order.shippingCharge,
+    discount: order.discount,
+    couponCode: order.couponCode,
     courierName: order.courierName,
     trackingNumber: order.trackingNumber,
     customerNote: order.customerNote,

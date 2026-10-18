@@ -59,8 +59,14 @@ export function CartLines({
               >
                 {line.title}
               </Link>
-              <p className="text-sm font-semibold tabular-nums text-primary">
+              <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold tabular-nums text-primary">
                 {formatINR(line.price * line.quantity)}
+                {line.listPrice && line.available ? (
+                  <s className="text-xs font-normal text-muted-foreground">
+                    <span className="sr-only">{t("regularPrice")} </span>
+                    {formatINR(line.listPrice * line.quantity)}
+                  </s>
+                ) : null}
               </p>
               {!line.available ? (
                 <p className="text-xs text-destructive">{t("unavailable")}</p>

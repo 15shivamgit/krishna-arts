@@ -19,7 +19,7 @@
 
 ## Catalog
 - **Category**: id, nameEn, nameHi?, slug (unique), imageUrl?, sortOrder, isActive, deletedAt?, createdAt, updatedAt
-- **Painting**: id, slug (unique), titleEn, titleHi?, descriptionEn?, descriptionHi?, categoryId, price (Int paise), widthCm (Decimal 5,1), heightCm (Decimal 5,1), sizeNote?, material, isFramed, weightGrams?, dispatchDays (default 3), stock (default 1), isFeatured, isPublished, metaTitle?, metaDescription?, deletedAt?, createdAt, updatedAt. Index (categoryId, isPublished, deletedAt), (isFeatured, isPublished). Sold = `stock = 0`.
+- **Painting**: id, slug (unique), titleEn, titleHi?, descriptionEn?, descriptionHi?, categoryId, price (Int paise), offerPrice? (paise, below price), offerStartsAt?, offerEndsAt? (2026-10-18), widthCm (Decimal 5,1), heightCm (Decimal 5,1), sizeNote?, material, isFramed, weightGrams?, dispatchDays (default 3), stock (default 1), isFeatured, isPublished, metaTitle?, metaDescription?, deletedAt?, createdAt, updatedAt. Index (categoryId, isPublished, deletedAt), (isFeatured, isPublished). Sold = `stock = 0`.
 - **PaintingImage**: id, paintingId, url, publicId? (Cloudinary, for deletion), alt?, sortOrder. First by sortOrder is the cover.
 - **StockMovement**: id, paintingId, change (Int, + or -), reason, note?, orderId?, adminId?, createdAt
 
@@ -29,8 +29,9 @@
 
 ## Orders and payments
 - **SequenceCounter**: name (PK, e.g. `order-2026`, `custom-2026`, `certificate-2026`), lastNumber. Incremented atomically by `src/services/sequences.ts`.
-- **Order**: id, orderNumber (unique, `KA-2026-000001`), userId, status, paymentStatus, addressSnapshot (Json), shippingZone, subtotal, shippingCharge, total (all paise), courierName?, trackingNumber?, customerNote?, idempotencyKey (unique), placedAt?, packedAt?, shippedAt?, deliveredAt?, cancelledAt?, cancelReason?, createdAt, updatedAt. Index (userId, createdAt), (status, createdAt).
-- **OrderItem**: id, orderId, paintingId, titleSnapshot, slugSnapshot, imageSnapshot?, sizeSnapshot, materialSnapshot, unitPrice, quantity, certificateNumber? (unique, set at DELIVERED, `KA-COA-2026-000123`)
+- **Order**: id, orderNumber (unique, `KA-2026-000001`), userId, status, paymentStatus, addressSnapshot (Json), shippingZone, subtotal (after offers), shippingCharge, discount (coupon, default 0), couponId? (SetNull), couponCode? (as used), total = subtotal + shippingCharge - discount (all paise, CHECK), courierName?, trackingNumber?, customerNote?, idempotencyKey (unique), placedAt?, packedAt?, shippedAt?, deliveredAt?, cancelledAt?, cancelReason?, createdAt, updatedAt. Index (userId, createdAt), (status, createdAt).
+- **Coupon** (2026-10-18): id, code (unique, upper case), note?, kind (PERCENT | FLAT), value (1-90 % or paise), maxDiscount? (paise, PERCENT), minOrder? (paise, on paintings not on offer), startsAt?, endsAt?, firstOrderOnly, usageLimit?, perCustomerLimit? (default 1), isActive, createdAt, updatedAt. A use = an order with it that is not cancelled.
+- **OrderItem**: id, orderId, paintingId, titleSnapshot, slugSnapshot, imageSnapshot?, sizeSnapshot, materialSnapshot, unitPrice (what was charged), listPrice? (regular price when an offer applied), quantity, certificateNumber? (unique, set at DELIVERED, `KA-COA-2026-000123`)
 - **OrderStatusHistory**: id, orderId, fromStatus?, toStatus, note?, adminId?, createdAt. Notes starting `[internal] ` are hidden from customers.
 - **Payment**: id, orderId?, customRequestId? (exactly one is set; enforced by the payment services and tested, because MySQL refuses CHECKs on cascading foreign-key columns), kind, amount, status, razorpayOrderId (unique), razorpayPaymentId? (unique), failureReason?, paidAt?, createdAt, updatedAt
 - **WebhookEvent**: id, eventId (unique), type, receivedAt

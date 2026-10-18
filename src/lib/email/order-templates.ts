@@ -189,11 +189,21 @@ export function orderConfirmationEmail(
     orderNumber: string;
     lines: OrderEmailLine[];
     shipping: number;
+    /** Coupon discount (0 without one) and its code. */
+    discount?: number;
+    couponCode?: string | null;
     total: number;
     address: string;
     accountUrl: string;
   },
 ) {
+  const coupon =
+    input.discount && input.discount > 0
+      ? ` Coupon ${input.couponCode ?? ""}: -${formatINR(input.discount)}.`.replace(
+          "Coupon :",
+          "Coupon:",
+        )
+      : "";
   return build(input.to, `Order ${input.orderNumber} confirmed - thank you!`, {
     siteName: ctx.siteName,
     heading: "Thank you, your order is confirmed",
@@ -202,7 +212,7 @@ export function orderConfirmationEmail(
       ...input.lines.map(
         (line) => `${line.quantity} × ${line.title}: ${formatINR(line.unitPrice * line.quantity)}`,
       ),
-      `Shipping: ${formatINR(input.shipping)}. Total paid: ${formatINR(input.total)}.`,
+      `Shipping: ${formatINR(input.shipping)}.${coupon} Total paid: ${formatINR(input.total)}.`,
       `Delivering to: ${input.address}`,
       "We will pack your painting with care and email you the courier tracking number once it ships.",
     ],

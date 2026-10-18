@@ -312,6 +312,12 @@ export function OrderView({ initial }: { initial: AdminOrderDetail }) {
                 <dt className="text-muted-foreground">Shipping ({ZONE_LABELS[order.zone]})</dt>
                 <dd className="tabular-nums">{formatINR(order.shippingCharge)}</dd>
               </div>
+              {order.discount > 0 ? (
+                <div className="flex justify-between text-success">
+                  <dt>Coupon {order.couponCode}</dt>
+                  <dd className="tabular-nums">−{formatINR(order.discount)}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between text-base font-semibold">
                 <dt>Total</dt>
                 <dd className="tabular-nums">{formatINR(order.total)}</dd>

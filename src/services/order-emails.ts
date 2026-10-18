@@ -33,6 +33,8 @@ export async function sendOrderPlacedEmails(orderId: string): Promise<void> {
       orderNumber: order.orderNumber,
       lines,
       shipping: order.shippingCharge,
+      discount: order.discount,
+      couponCode: order.couponCode,
       total: order.total,
       address: `${a.fullName}, ${a.line1}, ${a.city}, ${a.state} ${a.pincode}`,
       accountUrl: `${ctx.siteUrl}/account/orders/${order.orderNumber}`,

@@ -12,6 +12,7 @@ import { ShareButton } from "@/components/storefront/share-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { formatINR } from "@/lib/money";
+import { percentOff } from "@/lib/pricing";
 import { getSettings } from "@/lib/settings";
 import { whatsappHref } from "@/lib/whatsapp";
 import {
@@ -97,6 +98,7 @@ export default async function PaintingPage({ params }: Props) {
       url,
       priceCurrency: "INR",
       price: (painting.price / 100).toFixed(2),
+      ...(painting.offerEndsAt ? { priceValidUntil: painting.offerEndsAt.slice(0, 10) } : {}),
       availability: painting.sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
     },
   };
@@ -138,6 +140,17 @@ export default async function PaintingPage({ params }: Props) {
                 <span className="font-sans text-3xl font-semibold tabular-nums text-primary">
                   {formatINR(painting.price)}
                 </span>
+                {painting.listPrice !== null && !painting.sold ? (
+                  <>
+                    <s className="text-lg tabular-nums text-muted-foreground">
+                      <span className="sr-only">{t("regularPrice")} </span>
+                      {formatINR(painting.listPrice)}
+                    </s>
+                    <span className="rounded-full bg-highlight px-3 py-0.5 text-sm font-semibold text-highlight-foreground">
+                      {t("percentOff", { percent: percentOff(painting.listPrice, painting.price) })}
+                    </span>
+                  </>
+                ) : null}
                 <span
                   className={
                     painting.sold
@@ -148,6 +161,19 @@ export default async function PaintingPage({ params }: Props) {
                   {painting.sold ? t("sold") : t("available")}
                 </span>
               </p>
+              {painting.offerEndsAt && !painting.sold ? (
+                <p className="text-sm font-medium text-secondary">
+                  {t("offerEnds", {
+                    date: new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
+                      timeZone: "Asia/Kolkata",
+                      day: "numeric",
+                      month: "long",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    }).format(new Date(painting.offerEndsAt)),
+                  })}
+                </p>
+              ) : null}
             </div>
 
             {painting.sold ? (

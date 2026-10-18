@@ -72,6 +72,9 @@ export interface CustomerOrderDetail {
   paymentStatus: string;
   subtotal: number;
   shippingCharge: number;
+  /** Coupon discount and code (0 / null without a coupon). */
+  discount: number;
+  couponCode: string | null;
   total: number;
   zone: string;
   courierName: string | null;
@@ -130,6 +133,8 @@ export async function getCustomerOrder(
     paymentStatus: order.paymentStatus,
     subtotal: order.subtotal,
     shippingCharge: order.shippingCharge,
+    discount: order.discount,
+    couponCode: order.couponCode,
     total: order.total,
     zone: order.shippingZone,
     courierName: order.courierName,

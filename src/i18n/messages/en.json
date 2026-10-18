@@ -312,7 +312,10 @@
     "images": "{title}: {count} photos",
     "breadcrumb": "Breadcrumb",
     "youMayLike": "You may also like",
-    "youMayLikeText": "More handmade gold foil paintings chosen for you: the same theme first, then similar prices."
+    "youMayLikeText": "More handmade gold foil paintings chosen for you: the same theme first, then similar prices.",
+    "percentOff": "{percent}% off",
+    "regularPrice": "Regular price",
+    "offerEnds": "Offer ends {date}"
   },
   "about": {
     "title": "Our story",
@@ -372,7 +375,8 @@
     "continue": "Continue shopping",
     "open": "Open cart, {count, plural, =0 {empty} one {# painting} other {# paintings}}",
     "error": "Could not update your cart. Please try again.",
-    "loginNote": "You will log in or create an account at checkout. Your cart is kept."
+    "loginNote": "You will log in or create an account at checkout. Your cart is kept.",
+    "regularPrice": "Regular price"
   },
   "checkout": {
     "title": "Checkout",
@@ -410,7 +414,26 @@
     "paidAfterCancel": "Your payment arrived after the order was cancelled. We will refund it in full within 7 working days, or contact us to keep the order.",
     "myOrders": "My orders",
     "keepShopping": "Continue shopping",
-    "calculating": "Working out your total"
+    "calculating": "Working out your total",
+    "regularPrice": "Regular price",
+    "coupon": {
+      "label": "Have a coupon?",
+      "placeholder": "Coupon code",
+      "apply": "Apply",
+      "remove": "Remove",
+      "applied": "{code} applied",
+      "discount": "Coupon {code}",
+      "stopped": "Your coupon can no longer be used, so the total changed. Please check it and pay again.",
+      "notFound": "This coupon code does not exist. Please check the spelling.",
+      "inactive": "This coupon is not active.",
+      "notStarted": "This coupon is not active yet.",
+      "expired": "This coupon has ended.",
+      "firstOrderOnly": "This coupon is only for your first order.",
+      "usedUp": "This coupon has been fully used.",
+      "alreadyUsed": "You have already used this coupon.",
+      "onlyOfferItems": "Coupons do not apply to paintings that are already on offer.",
+      "minOrder": "This coupon needs paintings worth at least {amount}. Paintings on offer do not count."
+    }
   },
   "orders": {
     "title": "My orders",

@@ -56,6 +56,8 @@ async function loadOrder(orderId: string): Promise<DocumentOrder & { status: str
     })),
     subtotal: order.subtotal,
     shippingCharge: order.shippingCharge,
+    discount: order.discount,
+    couponCode: order.couponCode,
     total: order.total,
     paymentStatus: order.paymentStatus,
     paymentReference: order.payments[0]?.razorpayPaymentId ?? null,

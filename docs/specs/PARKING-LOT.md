@@ -4,7 +4,8 @@
 - Customer-written reviews and ratings, customer photos
 - Wishlist
 - Automatic courier integration (Shiprocket)
-- Discount coupons, prepaid discount
+- Prepaid discount
+- Shop filters and sort by the offer price (they use the regular price; offers only lower prices, so a painting can miss a cheaper price range while on offer)
 - Blog / art stories
 - Video of painting process on product pages
 - Instagram feed on home page

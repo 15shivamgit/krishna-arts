@@ -64,12 +64,15 @@ Built in Phases 4 and 5, before the storefront, modelled on the Kratavo admin (`
 - List: cover image, title, category, price, size, stock (Available / Sold), published, featured, updated. Filters: category, available/sold, published/hidden, featured. Search: title (EN/HI), slug. Quick toggles: published, featured. Export.
 - Form (one page, sections):
   1. Basic: title EN, title HI, slug (auto from English title, editable, unique), category, published, featured.
-  2. Price and stock: price (₹), stock (default 1), "Mark sold" button (sold offline, writes StockMovement SOLD_OFFLINE with a note).
+  2. Price and stock: price (₹), stock (default 1), "Mark sold" button (sold offline, writes StockMovement SOLD_OFFLINE with a note). Offer (optional, 2026-10-18): offer price below the price, start and end (India time, both optional), live preview "shows ₹X instead of ₹Y (N% off)". The list shows a running offer next to the struck price.
   3. Details: width cm, height cm (inches shown live), size note, material (suggestions: "Gold foil on canvas", "Gold foil on board"), framed yes/no, weight (g), dispatch days.
   4. Description EN, description HI (plain text).
   5. Images: ImageUploader, up to 10. Help text: "Add a close-up of the foil and a photo on a wall."
   6. SEO (collapsed): meta title (70 chars), meta description (160 chars), preview.
 - Rules: soft delete with confirm; a painting in any order can only be hidden or soft-deleted. Saving revalidates `paintings`, `painting:{slug}`, home. Stock edits always write a StockMovement. Images removed on save are deleted from Cloudinary if nothing else uses them.
+
+### 4a. Coupons (owner request 2026-10-18)
+List: code, status (working, starts later, ended, all used, off), discount, minimum, first order only, uses so far / limit, dates, note; on/off switch. Form: code (upper case, 3-30 letters, numbers, dashes), percent (1-90, optional maximum ₹) or rupees off, minimum order (on paintings not on offer), works from / until, total uses, uses per customer (default 1), first order only, a private note. A coupon used in any order cannot be deleted, only switched off. Never applies to paintings on offer.
 
 ### 5. Categories
 Name EN, name HI, slug, cover image, active, drag order. Delete blocked while non-deleted paintings use it (message says how many).
