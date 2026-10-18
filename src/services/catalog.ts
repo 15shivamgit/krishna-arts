@@ -177,23 +177,33 @@ export interface CategoryTile {
   count: number;
 }
 
+/** Active themes in admin order, with their painting count and tile picture. */
+export async function readCategoryTiles(locale: Locale): Promise<CategoryTile[]> {
+  const rows = await getPrisma().category.findMany({
+    where: { isActive: true, deletedAt: null },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    include: {
+      _count: { select: { paintings: { where: { isPublished: true, deletedAt: null } } } },
+      // Tile picture when the admin has not set one: the theme's best painting (featured
+      // first, then the most expensive).
+      paintings: {
+        where: { isPublished: true, deletedAt: null },
+        orderBy: [{ isFeatured: "desc" }, { price: "desc" }],
+        take: 1,
+        select: { images: { select: { url: true }, orderBy: { sortOrder: "asc" }, take: 1 } },
+      },
+    },
+  });
+  return rows.map((row) => ({
+    slug: row.slug,
+    name: pick(locale, row.nameEn, row.nameHi),
+    image: row.imageUrl ?? row.paintings[0]?.images[0]?.url ?? null,
+    count: row._count.paintings,
+  }));
+}
+
 export const getCategories = unstable_cache(
-  (locale: Locale) =>
-    withBuildFallback(async () => {
-      const rows = await getPrisma().category.findMany({
-        where: { isActive: true, deletedAt: null },
-        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-        include: {
-          _count: { select: { paintings: { where: { isPublished: true, deletedAt: null } } } },
-        },
-      });
-      return rows.map((row) => ({
-        slug: row.slug,
-        name: pick(locale, row.nameEn, row.nameHi),
-        image: row.imageUrl,
-        count: row._count.paintings,
-      }));
-    }, [] as CategoryTile[]),
+  (locale: Locale) => withBuildFallback(() => readCategoryTiles(locale), [] as CategoryTile[]),
   ["categories"],
   { tags: [CACHE_TAGS.categories, CACHE_TAGS.paintings], revalidate: REVALIDATE },
 );

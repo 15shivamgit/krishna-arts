@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPrisma } from "@/lib/prisma";
 import { shopQuerySchema } from "@/lib/validations/catalog";
 import { contactSchema } from "@/lib/validations/contact";
-import { readPainting, readShopPage } from "@/services/catalog";
+import { readCategoryTiles, readPainting, readShopPage } from "@/services/catalog";
 import { submitContactMessage } from "@/services/contact";
 import { hasDatabase } from "../helpers/db";
 
@@ -153,6 +153,43 @@ describe.skipIf(!hasDatabase)("catalog (storefront reads)", () => {
     const page = await shop({ sort: "price-asc" }, "hi");
     expect(page.items[0]).toMatchObject({ title: "छोटा कृष्ण", category: "ज़ेड टेस्ट" });
     expect(page.items[1]?.title).toBe("Zz Medium Peacock");
+  });
+
+  it("theme tiles: the admin picture, else the best public painting's first photo", async () => {
+    const theme = await prisma.category.create({
+      data: { nameEn: "Zz Tiles", slug: slug("tiles") },
+    });
+    const painting = (name: string, url: string, extra: Record<string, unknown>) =>
+      prisma.painting.create({
+        data: {
+          categoryId: theme.id,
+          slug: slug(name),
+          titleEn: `Zz ${name}`,
+          material: "Gold foil on canvas",
+          widthCm: 30,
+          heightCm: 40,
+          price: 100_000,
+          images: { create: { url, sortOrder: 0 } },
+          ...extra,
+        },
+      });
+    await painting("tile-dear", "/placeholders/painting-red.webp", { price: 9_000_000 });
+    await painting("tile-featured", "/placeholders/painting-teal.webp", { isFeatured: true });
+    await painting("tile-hidden", "/placeholders/painting-plum.webp", {
+      isFeatured: true,
+      price: 99_000_000,
+      isPublished: false,
+    });
+
+    const tile = async () => (await readCategoryTiles("en")).find((t) => t.slug === theme.slug);
+    // Featured beats a higher price; an unpublished painting is never used.
+    expect(await tile()).toMatchObject({ image: "/placeholders/painting-teal.webp", count: 2 });
+
+    await prisma.category.update({
+      where: { id: theme.id },
+      data: { imageUrl: "/placeholders/banner-1.webp" },
+    });
+    expect((await tile())?.image).toBe("/placeholders/banner-1.webp");
   });
 
   it("contact form: stores the message; a filled honeypot stores nothing", async () => {

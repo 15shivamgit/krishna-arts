@@ -79,14 +79,16 @@
     "artistsLink": "हमारी कहानी पढ़ें",
     "mediaTitle": "जहाँ हमारी चर्चा हुई",
     "mediaLink": "समाचार, मेले और मुलाकातें",
-    "customTitle": "अपने लिए पेंटिंग बनवाना चाहते हैं?",
-    "customButton": "कस्टम पेंटिंग का अनुरोध करें",
     "testimonialsTitle": "हमारे खरीदार क्या कहते हैं",
     "heroLabel": "विशेष",
     "slide": "स्लाइड {number} / {total}",
     "showSlide": "स्लाइड {number} दिखाएँ",
     "previous": "पिछला",
-    "next": "अगला"
+    "next": "अगला",
+    "themesIntro": "हर पेंटिंग अनोखी है। अपने प्रिय देवता या रूपांकन से शुरू कीजिए।",
+    "customTileTitle": "आपके लिए बनी",
+    "customTileText": "अपना विचार बताइए, हम उसे रंगेंगे",
+    "customButton": "कस्टम पेंटिंग का अनुरोध करें"
   },
   "pages": {
     "comingSoon": "यह पेज बन रहा है।",

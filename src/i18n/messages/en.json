@@ -79,14 +79,16 @@
     "artistsLink": "Read our story",
     "mediaTitle": "As seen in",
     "mediaLink": "News, melas and visits",
-    "customTitle": "Want a painting made for you?",
-    "customButton": "Request a custom painting",
     "testimonialsTitle": "What our buyers say",
     "heroLabel": "Featured",
     "slide": "Slide {number} of {total}",
     "showSlide": "Show slide {number}",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "themesIntro": "Every painting is one of a kind. Start with the deity or motif you love.",
+    "customTileTitle": "Made for you",
+    "customTileText": "Share your idea, we paint it",
+    "customButton": "Request a custom painting"
   },
   "pages": {
     "comingSoon": "This page is being built.",

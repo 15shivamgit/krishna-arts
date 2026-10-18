@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import type { HeroBanner } from "@/services/catalog";
 
 const AUTOPLAY_MS = 6000;
+// Full width on phones and tablets, 86% of the window from 1024 px (the neighbours peek in).
+const SLIDE_SIZES = "(min-width: 1024px) 86vw, 100vw";
 
 function BannerLink({
   href,
@@ -37,8 +39,10 @@ function BannerLink({
 
 /**
  * Home hero (from Kratavo): up to 3 banners on CSS scroll snap, so swiping works natively with no
- * carousel library. Autoplay (6 s) pauses on hover, focus or touch and never runs with reduced
- * motion. Only the first picture loads eagerly and it is never faded in (largest paint).
+ * carousel library. From 1024 px the current banner is centred with rounded corners and its
+ * neighbours peek in at the sides (layout idea from memeraki.com). Autoplay (6 s) pauses on hover,
+ * focus or touch and never runs with reduced motion. Only the first picture loads eagerly and it
+ * is never faded in (largest paint).
  */
 export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
   const t = useTranslations("home");
@@ -51,7 +55,11 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
       const track = trackRef.current;
       if (!track || slides.length === 0) return;
       const target = (next + slides.length) % slides.length;
-      track.scrollTo({ left: target * track.clientWidth, behavior: "smooth" });
+      const slide = track.children[target] as HTMLElement | undefined;
+      if (!slide) return;
+      // Centre the slide (full width on phones, so this is simply its start there).
+      const left = slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
+      track.scrollTo({ left, behavior: "smooth" });
       setIndex(target);
     },
     [slides.length],
@@ -64,8 +72,9 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const width = track.clientWidth;
-        if (width > 0) setIndex(Math.round(track.scrollLeft / width));
+        const [first, second] = [...track.children] as HTMLElement[];
+        const step = first && second ? second.offsetLeft - first.offsetLeft : track.clientWidth;
+        if (step > 0) setIndex(Math.round(track.scrollLeft / step));
       });
     };
     track.addEventListener("scroll", onScroll, { passive: true });
@@ -95,7 +104,7 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
     >
       <div
         ref={trackRef}
-        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:gap-4 lg:px-[7%] lg:pt-6 [&::-webkit-scrollbar]:hidden"
       >
         {slides.map((slide, slideIndex) => {
           const first = slideIndex === 0;
@@ -105,7 +114,10 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
               role="group"
               aria-roledescription="slide"
               aria-label={t("slide", { number: slideIndex + 1, total: slides.length })}
-              className="relative w-full shrink-0 snap-center"
+              className={cn(
+                "relative w-full shrink-0 snap-center transition-opacity duration-standard ease-smooth lg:w-[86%] lg:overflow-hidden lg:rounded-card",
+                slideIndex !== index && "lg:opacity-60",
+              )}
             >
               <BannerLink
                 href={slide.ctaHref}
@@ -125,7 +137,7 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
                         <StoreImage
                           src={slide.mobileImageUrl}
                           alt={slide.title}
-                          sizes="100vw"
+                          sizes={SLIDE_SIZES}
                           priority={first}
                         />
                       </span>
@@ -133,7 +145,7 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
                         <StoreImage
                           src={slide.imageUrl}
                           alt={slide.title}
-                          sizes="100vw"
+                          sizes={SLIDE_SIZES}
                           priority={first}
                         />
                       </span>
@@ -142,7 +154,7 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
                     <StoreImage
                       src={slide.imageUrl}
                       alt={slide.title}
-                      sizes="100vw"
+                      sizes={SLIDE_SIZES}
                       priority={first}
                     />
                   )}

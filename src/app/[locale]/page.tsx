@@ -10,9 +10,11 @@ import { MediaCard } from "@/components/storefront/media-card";
 import { PaintingGrid } from "@/components/storefront/painting-card";
 import { Section } from "@/components/storefront/section";
 import { StoreImage } from "@/components/storefront/store-image";
+import { ThemeTiles } from "@/components/storefront/theme-tiles";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { absoluteUrl, pageMetadata, jsonLdHtml, siteUrl } from "@/lib/seo";
+import { PRICE_RANGES, priceRangeHref, priceRangeText } from "@/lib/price-ranges";
 import { getSettings, localized } from "@/lib/settings";
 import { getSiteInfo } from "@/lib/site-info";
 import { cn } from "@/lib/utils";
@@ -88,9 +90,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale: raw } = await params;
   setRequestLocale(raw);
   const locale: Locale = raw === "hi" ? "hi" : "en";
-  const [t, ts, ta, tf, settings, banners, featured, categories, media, testimonials] =
+  const [t, tn, ts, ta, tf, settings, banners, featured, categories, media, testimonials] =
     await Promise.all([
       getTranslations("home"),
+      getTranslations("nav"),
       getTranslations("shop"),
       getTranslations("about"),
       getTranslations("faq"),
@@ -108,7 +111,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     label: localized(chip, locale),
   }));
   const artistsStory = withoutSampleMarker(localized(settings["home.artistsStory"], locale));
-  const customIntro = localized(settings["custom.intro"], locale);
+  const themes = categories.filter((category) => category.count > 0);
   const tagline = localized(settings["site.tagline"], locale);
 
   const jsonLd = await organizationJsonLd(locale);
@@ -180,8 +183,28 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       ) : null}
 
+      {themes.length > 0 ? (
+        <Section title={t("categoriesTitle")} intro={t("themesIntro")}>
+          <ThemeTiles
+            categories={themes}
+            countLabel={(count) => t("paintingsCount", { count })}
+            custom={{
+              title: t("customTileTitle"),
+              text: t("customTileText"),
+              image: settings["site.logoUrl"],
+            }}
+            priceTitle={tn("byPrice")}
+            prices={PRICE_RANGES.map((range) => ({
+              href: priceRangeHref(range),
+              label: priceRangeText(range, tn),
+            }))}
+          />
+        </Section>
+      ) : null}
+
       {featured.length > 0 ? (
         <Section
+          className="pt-0 md:pt-0"
           title={t("featuredTitle")}
           intro={t("featuredText")}
           link={{ href: "/shop", label: t("viewAll") }}
@@ -191,40 +214,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             soldLabel={ts("sold")}
             priorityCount={banners.length > 0 ? 0 : 2}
           />
-        </Section>
-      ) : null}
-
-      {categories.length > 0 ? (
-        <Section title={t("categoriesTitle")} className="pt-0 md:pt-0">
-          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {categories.map((category) => (
-              <li key={category.slug}>
-                <Link
-                  href={`/shop?category=${category.slug}`}
-                  className="group relative block aspect-square overflow-hidden rounded-card border border-border bg-surface-muted"
-                >
-                  <StoreImage
-                    src={category.image}
-                    alt=""
-                    sizes="(min-width: 1024px) 25vw, 50vw"
-                    className="transition-transform duration-standard ease-smooth motion-reduce:transform-none md:group-hover:scale-[1.04]"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"
-                  />
-                  <span className="absolute inset-x-0 bottom-0 p-3 text-white md:p-4">
-                    <span className="block font-heading text-lg font-semibold md:text-xl">
-                      {category.name}
-                    </span>
-                    <span className="block text-xs text-white/85">
-                      {t("paintingsCount", { count: category.count })}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </Section>
       ) : null}
 
@@ -263,24 +252,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </ul>
         </Section>
       ) : null}
-
-      <section className="container pb-12 md:pb-16">
-        <Reveal className="relative overflow-hidden rounded-card border border-border bg-surface-muted px-6 py-10 text-center md:px-12 md:py-14">
-          <span
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-brand to-transparent"
-          />
-          <h2 className="text-secondary">{t("customTitle")}</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">{customIntro}</p>
-          <Link
-            href="/custom-order"
-            prefetch={false}
-            className={buttonVariants({ size: "lg", className: "mt-6" })}
-          >
-            {t("customButton")}
-          </Link>
-        </Reveal>
-      </section>
 
       {testimonials.length > 0 ? (
         <Section title={t("testimonialsTitle")} className="pt-0 md:pt-0">
