@@ -183,7 +183,8 @@ export function PaintingForm({
   defaultDispatchDays,
 }: {
   painting: AdminPainting | null;
-  categories: { id: string; nameEn: string; isActive: boolean }[];
+  /** Main categories each followed by their sub-categories (listAdminCategories). */
+  categories: { id: string; nameEn: string; isActive: boolean; parentId?: string | null }[];
   cloudinaryConfigured: boolean;
   defaultDispatchDays: number;
 }) {
@@ -392,6 +393,7 @@ export function PaintingForm({
             <option value="">Choose a category</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
+                {category.parentId ? "— " : ""}
                 {category.nameEn}
                 {category.isActive ? "" : " (hidden)"}
               </option>

@@ -128,7 +128,9 @@ export async function listAdminPaintings(
       { slug: { contains: query.search.toLowerCase() } },
     ];
   }
-  if (query.category) where.categoryId = query.category;
+  // A main category also lists its sub-categories' paintings.
+  if (query.category)
+    where.category = { OR: [{ id: query.category }, { parentId: query.category }] };
   if (query.stock === "available") where.stock = { gt: 0 };
   if (query.stock === "sold") where.stock = 0;
   if (query.published !== undefined) where.isPublished = query.published;

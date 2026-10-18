@@ -6,11 +6,15 @@ import { ImageField } from "@/components/admin/image-field";
 import { SlugChangeWarning } from "@/components/admin/slug-change-warning";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { slugify } from "@/lib/slug";
 import { categoryInputSchema } from "@/lib/validations/content";
 import type { AdminCategory } from "@/services/categories";
 
 interface CategoryForm {
+  /** The category being edited ("" for a new one), so it is not offered as its own parent. */
+  selfId: string;
+  parentId: string;
   nameEn: string;
   nameHi: string;
   slug: string;
@@ -20,6 +24,8 @@ interface CategoryForm {
 }
 
 const BLANK: CategoryForm = {
+  selfId: "",
+  parentId: "",
   nameEn: "",
   nameHi: "",
   slug: "",
@@ -48,6 +54,8 @@ export function CategoriesManager({
       schema={categoryInputSchema}
       blank={BLANK}
       toForm={(item) => ({
+        selfId: item.id,
+        parentId: item.parentId ?? "",
         nameEn: item.nameEn,
         nameHi: item.nameHi ?? "",
         slug: item.slug,
@@ -61,15 +69,18 @@ export function CategoriesManager({
         // A new category gets its slug from the English name unless one was typed.
         slug: form.slug,
         imageUrl: form.imageUrl,
+        parentId: form.parentId,
         isActive: form.isActive,
       })}
       deleteDescription={(item) =>
-        item.paintingCount > 0
-          ? `${item.paintingCount} painting(s) still use "${item.nameEn}". Move them to another category first, or switch the category off instead.`
-          : `"${item.nameEn}" will be removed from the website.`
+        item.childCount > 0
+          ? `"${item.nameEn}" has ${item.childCount} sub-categor${item.childCount === 1 ? "y" : "ies"}. Move or delete them first, or switch it off instead.`
+          : item.paintingCount > 0
+            ? `${item.paintingCount} painting(s) still use "${item.nameEn}". Move them to another category first, or switch the category off instead.`
+            : `"${item.nameEn}" will be removed from the website.`
       }
       summary={(item) => (
-        <div className="flex items-center gap-3">
+        <div className={`flex items-center gap-3 ${item.parentId ? "sm:pl-8" : ""}`}>
           {item.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of any host
             <img
@@ -86,7 +97,12 @@ export function CategoriesManager({
               {item.nameHi ? <span className="text-muted-foreground"> · {item.nameHi}</span> : null}
             </p>
             <p className="text-xs text-muted-foreground">
-              {item.paintingCount} painting{item.paintingCount === 1 ? "" : "s"} · /{item.slug}
+              {item.parentName ? `Inside ${item.parentName} · ` : ""}
+              {item.paintingCount} painting{item.paintingCount === 1 ? "" : "s"}
+              {item.childCount > 0
+                ? ` · ${item.childCount} sub-categor${item.childCount === 1 ? "y" : "ies"}`
+                : ""}{" "}
+              · /{item.slug}
             </p>
             {!item.isActive ? <StatusBadge status="inactive" /> : null}
           </div>
@@ -103,6 +119,27 @@ export function CategoriesManager({
                 onChange={(event) => set("nameEn", event.target.value)}
                 maxLength={100}
               />
+            </Field>
+            <Field
+              name="parentId"
+              label="Inside a main category (optional)"
+              error={errors.parentId}
+              hint="Makes this a sub-category, e.g. Lakshmi inside Devi. Opening the main category in the shop shows its sub-categories' paintings too."
+            >
+              <Select
+                {...fieldAria("parentId", errors.parentId)}
+                value={form.parentId}
+                onChange={(event) => set("parentId", event.target.value)}
+              >
+                <option value="">None: this is a main category</option>
+                {items
+                  .filter((item) => !item.parentId && item.id !== form.selfId)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nameEn}
+                    </option>
+                  ))}
+              </Select>
             </Field>
             <Field name="nameHi" label="Name (Hindi)" error={errors.nameHi} hint="Optional.">
               <Input

@@ -22,6 +22,7 @@ import type { AdminPaintingRow } from "@/services/paintings";
 interface CategoryOption {
   id: string;
   nameEn: string;
+  parentId?: string | null;
 }
 
 const FILTER_KEYS = ["search", "category", "stock", "published", "featured"] as const;
@@ -182,6 +183,7 @@ export function PaintingsList({ categories }: { categories: CategoryOption[] }) 
           <option value="">All categories</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
+              {category.parentId ? "— " : ""}
               {category.nameEn}
             </option>
           ))}

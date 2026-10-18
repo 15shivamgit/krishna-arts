@@ -116,6 +116,19 @@ export default async function PaintingPage({ params }: Props) {
               </Link>
             </li>
             <li aria-hidden>/</li>
+            {painting.categoryParent ? (
+              <>
+                <li>
+                  <Link
+                    href={`/shop?category=${painting.categoryParent.slug}`}
+                    className="hover:underline"
+                  >
+                    {painting.categoryParent.name}
+                  </Link>
+                </li>
+                <li aria-hidden>/</li>
+              </>
+            ) : null}
             <li>
               <Link href={`/shop?category=${painting.categorySlug}`} className="hover:underline">
                 {painting.category}

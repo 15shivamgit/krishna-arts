@@ -63,7 +63,10 @@ export default async function ShopPage({ params, searchParams }: Props) {
 
       <ShopFilters
         current={filters}
-        categories={categories.map(({ slug, name }) => ({ slug, name }))}
+        categories={categories.map(({ slug, name, parentSlug }) => ({
+          slug,
+          name: parentSlug ? `— ${name}` : name,
+        }))}
         labels={{
           search: t("search"),
           searchPlaceholder: t("searchPlaceholder"),

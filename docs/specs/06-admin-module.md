@@ -75,10 +75,10 @@ Built in Phases 4 and 5, before the storefront, modelled on the Kratavo admin (`
 List: code, status (working, starts later, ended, all used, off), discount, minimum, first order only, uses so far / limit, dates, note; on/off switch. Form: code (upper case, 3-30 letters, numbers, dashes), percent (1-90, optional maximum ₹) or rupees off, minimum order (on paintings not on offer), works from / until, total uses, uses per customer (default 1), first order only, a private note. A coupon used in any order cannot be deleted, only switched off. Never applies to paintings on offer.
 
 ### 5. Categories
-Name EN, name HI, slug, cover image, active, drag order. Delete blocked while non-deleted paintings use it (message says how many).
+Name EN, name HI, slug, cover image, active, drag order, and (2026-10-18) "Inside a main category" for a sub-category, one level only. The list shows each sub-category indented under its main category with "Inside X". Delete blocked while non-deleted paintings or sub-categories use it (message says how many). Switching a main category off switches its sub-categories off too. The painting form and the paintings filter show sub-categories with a dash; filtering by a main category includes its sub-categories.
 
 ### 6. Banners (home hero)
-Image (desktop), mobile image, title / subtitle EN + HI, button label EN + HI, link, active, start/end date, drag order. Max 3 active (validation message).
+Image (desktop), mobile image, title / subtitle EN + HI, button label EN + HI, link, active, start/end date, drag order. Max 3 active (validation message). Title, subtitle and button are optional (2026-10-18): a banner can be just a picture.
 
 ### 7. Media (About page and "As seen in")
 Type (News / Mela / Visit), title EN + HI, link (news article or YouTube), image, date, published, order. YouTube links show a preview.

@@ -25,7 +25,7 @@ export default async function AdminPaintingsPage() {
       />
       <Suspense>
         <PaintingsList
-          categories={categories.map((category) => ({ id: category.id, nameEn: category.nameEn }))}
+          categories={categories.map(({ id, nameEn, parentId }) => ({ id, nameEn, parentId }))}
         />
       </Suspense>
     </>

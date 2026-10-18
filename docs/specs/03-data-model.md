@@ -18,7 +18,7 @@
 - **Address**: id, userId, fullName, phone, line1, line2?, city, state, pincode, country (ISO code, default "IN"), isDefault, createdAt, updatedAt
 
 ## Catalog
-- **Category**: id, nameEn, nameHi?, slug (unique), imageUrl?, sortOrder, isActive, deletedAt?, createdAt, updatedAt
+- **Category**: id, nameEn, nameHi?, slug (unique), imageUrl?, sortOrder, isActive, deletedAt?, createdAt, updatedAt parentId? (self relation "CategoryTree", Restrict; one level, enforced in services/categories.ts; 2026-10-18).
 - **Painting**: id, slug (unique), titleEn, titleHi?, descriptionEn?, descriptionHi?, categoryId, price (Int paise), offerPrice? (paise, below price), offerStartsAt?, offerEndsAt? (2026-10-18), widthCm (Decimal 5,1), heightCm (Decimal 5,1), sizeNote?, material, isFramed, weightGrams?, dispatchDays (default 3), stock (default 1), isFeatured, isPublished, metaTitle?, metaDescription?, deletedAt?, createdAt, updatedAt. Index (categoryId, isPublished, deletedAt), (isFeatured, isPublished). Sold = `stock = 0`.
 - **PaintingImage**: id, paintingId, url, publicId? (Cloudinary, for deletion), alt?, sortOrder. First by sortOrder is the cover.
 - **StockMovement**: id, paintingId, change (Int, + or -), reason, note?, orderId?, adminId?, createdAt

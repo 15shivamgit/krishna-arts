@@ -80,9 +80,11 @@ export default async function LocaleLayout({
     " ",
   );
   // The header menus list only themes that have paintings, and only what they show.
+  // Sub-categories follow their main category (parentSlug), so the menus can indent them.
   const menuCategories = categories
     .filter((category) => category.count > 0)
-    .map(({ slug, name }) => ({ slug, name }));
+    .map(({ slug, name, parentSlug }) => ({ slug, name, parentSlug }));
+  const footerCategories = categories.filter((category) => !category.parentSlug);
 
   return (
     // suppressHydrationWarning: next-themes sets the `dark` class before React hydrates.
@@ -117,7 +119,7 @@ export default async function LocaleLayout({
                 <main id="main" className="flex-1">
                   {children}
                 </main>
-                <Footer site={site} categories={categories} />
+                <Footer site={site} categories={footerCategories} />
                 <WhatsAppButton
                   number={site.whatsappNumber}
                   message={tw("message")}

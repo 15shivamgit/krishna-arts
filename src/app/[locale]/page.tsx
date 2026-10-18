@@ -119,7 +119,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     label: localized(chip, locale),
   }));
   const artistsStory = withoutSampleMarker(localized(settings["home.artistsStory"], locale));
-  const themes = categories.filter((category) => category.count > 0);
+  // Home tiles: main categories (their counts include sub-categories).
+  const themes = categories.filter((category) => !category.parentSlug && category.count > 0);
   // Artist's pick: the owners' choice, else the first available featured painting.
   let spotlight: PaintingDetail | null = null;
   for (const slug of spotlightCandidates(settings["home.spotlightSlug"], featured)) {

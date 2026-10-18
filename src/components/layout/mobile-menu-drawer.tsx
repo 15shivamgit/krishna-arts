@@ -72,13 +72,15 @@ export function MobileMenuDrawer({
               {t("themes")}
             </h3>
             <ul className="flex flex-wrap gap-2">
-              {categories.map((category) => (
-                <li key={category.slug}>
-                  <Link href={`/shop?category=${category.slug}`} onClick={close} className={chip}>
-                    {category.name}
-                  </Link>
-                </li>
-              ))}
+              {categories
+                .filter((category) => !category.parentSlug)
+                .map((category) => (
+                  <li key={category.slug}>
+                    <Link href={`/shop?category=${category.slug}`} onClick={close} className={chip}>
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </section>
         ) : null}

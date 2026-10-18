@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 export interface MenuCategory {
   slug: string;
   name: string;
+  /** Set for a sub-category; the list keeps it right after its main category. */
+  parentSlug: string | null;
 }
 
 /**
@@ -109,7 +111,7 @@ export function ShopMenu({ categories }: { categories: readonly MenuCategory[] }
                   <Link
                     href={`/shop?category=${category.slug}`}
                     onClick={close}
-                    className={linkClass}
+                    className={cn(linkClass, category.parentSlug && "pl-7 text-muted-foreground")}
                   >
                     {category.name}
                   </Link>

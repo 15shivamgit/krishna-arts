@@ -5,6 +5,7 @@ import { CACHE_TAGS } from "@/lib/cache";
 import type { PageMeta } from "@/lib/api-response";
 import { getPrisma } from "@/lib/prisma";
 import { effectivePrice, isOfferActive } from "@/lib/pricing";
+import { treeOrder } from "@/services/categories";
 import { formatSize } from "@/lib/size";
 import type { ShopQuery } from "@/lib/validations/catalog";
 
@@ -106,7 +107,12 @@ export function shopWhere(
 ): Prisma.PaintingWhereInput {
   const and: Prisma.PaintingWhereInput[] = [PUBLIC_PAINTING];
   if (!query.sold) and.push({ stock: { gt: 0 } });
-  if (query.category) and.push({ category: { slug: query.category } });
+  // A main category also shows its sub-categories' paintings (owner request 2026-10-18).
+  if (query.category) {
+    and.push({
+      category: { OR: [{ slug: query.category }, { parent: { slug: query.category } }] },
+    });
+  }
   if (query.size) and.push(sizeWhere(query.size));
   if (query.minPrice !== undefined) and.push({ price: { gte: query.minPrice * 100 } });
   if (query.maxPrice !== undefined) and.push({ price: { lte: query.maxPrice * 100 } });
@@ -190,15 +196,23 @@ export interface CategoryTile {
   slug: string;
   name: string;
   image: string | null;
+  /** Public paintings; a main category counts its sub-categories' paintings too. */
   count: number;
+  /** The main category's slug for a sub-category, else null. */
+  parentSlug: string | null;
 }
 
-/** Active themes in admin order, with their painting count and tile picture. */
+/**
+ * Active themes: main categories in admin order, each followed by its sub-categories, with
+ * painting counts and tile pictures. A main category adds up its sub-categories and borrows the
+ * first sub-category's picture when it has none of its own.
+ */
 export async function readCategoryTiles(locale: Locale): Promise<CategoryTile[]> {
   const rows = await getPrisma().category.findMany({
     where: { isActive: true, deletedAt: null },
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
     include: {
+      parent: { select: { slug: true } },
       _count: { select: { paintings: { where: { isPublished: true, deletedAt: null } } } },
       // Tile picture when the admin has not set one: the theme's best painting (featured
       // first, then the most expensive).
@@ -210,12 +224,25 @@ export async function readCategoryTiles(locale: Locale): Promise<CategoryTile[]>
       },
     },
   });
-  return rows.map((row) => ({
+  const own = treeOrder(rows).map((row) => ({
+    id: row.id,
+    parentId: row.parentId,
     slug: row.slug,
     name: pick(locale, row.nameEn, row.nameHi),
     image: row.imageUrl ?? row.paintings[0]?.images[0]?.url ?? null,
     count: row._count.paintings,
+    parentSlug: row.parent?.slug ?? null,
   }));
+  return own.map((tile): CategoryTile => {
+    const children = own.filter((child) => child.parentId === tile.id);
+    return {
+      slug: tile.slug,
+      name: tile.name,
+      parentSlug: tile.parentSlug,
+      count: tile.count + children.reduce((sum, child) => sum + child.count, 0),
+      image: tile.image ?? children.find((child) => child.image)?.image ?? null,
+    };
+  });
 }
 
 export const getCategories = unstable_cache(
@@ -228,6 +255,8 @@ export interface PaintingDetail extends PaintingCard {
   description: string | null;
   images: { url: string; alt: string }[];
   categorySlug: string;
+  /** The main category when the painting is in a sub-category (breadcrumb). */
+  categoryParent: { slug: string; name: string } | null;
   widthCm: number;
   heightCm: number;
   sizeNote: string | null;
@@ -243,7 +272,14 @@ export async function readPainting(slug: string, locale: Locale): Promise<Painti
   const row = await getPrisma().painting.findFirst({
     where: { ...PUBLIC_PAINTING, slug },
     include: {
-      category: { select: { slug: true, nameEn: true, nameHi: true } },
+      category: {
+        select: {
+          slug: true,
+          nameEn: true,
+          nameHi: true,
+          parent: { select: { slug: true, nameEn: true, nameHi: true } },
+        },
+      },
       images: { orderBy: { sortOrder: "asc" }, select: { url: true, alt: true } },
     },
   });
@@ -258,6 +294,12 @@ export async function readPainting(slug: string, locale: Locale): Promise<Painti
       alt: image.alt || `${card.title} ${index + 1}`,
     })),
     categorySlug: row.category.slug,
+    categoryParent: row.category.parent
+      ? {
+          slug: row.category.parent.slug,
+          name: pick(locale, row.category.parent.nameEn, row.category.parent.nameHi),
+        }
+      : null,
     widthCm: Number(row.widthCm),
     heightCm: Number(row.heightCm),
     sizeNote: row.sizeNote,

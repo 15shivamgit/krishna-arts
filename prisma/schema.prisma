@@ -150,14 +150,19 @@ model Category {
   nameHi    String?   @db.VarChar(100)
   slug      String    @unique @db.VarChar(120)
   imageUrl  String?   @db.VarChar(500)
+  // Sub-category (owner request 2026-10-18): one level only; services/categories.ts enforces it.
+  parentId  String?
   sortOrder Int       @default(0)
   isActive  Boolean   @default(true)
   deletedAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  Category[] @relation("CategoryTree")
   paintings Painting[]
 
+  @@index([parentId])
   @@index([isActive, deletedAt, sortOrder])
   @@map("categories")
 }

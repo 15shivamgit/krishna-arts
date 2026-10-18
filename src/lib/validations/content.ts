@@ -21,6 +21,13 @@ export const categoryInputSchema = z.strictObject({
   nameHi: optionalText(100),
   slug: slugSchema.optional().default(""),
   imageUrl: optionalImageUrl,
+  /** The parent category for a sub-category (one level only); empty = a main category. */
+  parentId: z
+    .string()
+    .trim()
+    .max(40)
+    .nullish()
+    .transform((value) => value || null),
   isActive: z.boolean().default(true),
 });
 
