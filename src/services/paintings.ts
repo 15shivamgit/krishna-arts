@@ -4,6 +4,7 @@ import { isUniqueViolation } from "@/lib/db-errors";
 import { AppError } from "@/lib/errors";
 import { pageArgs, toPage, type Page } from "@/lib/pagination";
 import { getPrisma } from "@/lib/prisma";
+import { isOfferActive } from "@/lib/pricing";
 import { formatSize } from "@/lib/size";
 import { slugify, withSuffix } from "@/lib/slug";
 import type { AdminPaintingQuery, PaintingInput } from "@/lib/validations/painting";
@@ -20,6 +21,8 @@ export interface AdminPaintingRow {
   categoryName: string;
   coverUrl: string | null;
   price: number;
+  /** The offer price while an offer runs now, else null (list badge). */
+  offerPrice: number | null;
   size: string;
   stock: number;
   isPublished: boolean;
@@ -42,6 +45,9 @@ export interface AdminPainting {
   isPublished: boolean;
   isFeatured: boolean;
   price: number;
+  offerPrice: number | null;
+  offerStartsAt: string | null;
+  offerEndsAt: string | null;
   stock: number;
   widthCm: number;
   heightCm: number;
@@ -65,6 +71,9 @@ const listSelect = {
   titleEn: true,
   titleHi: true,
   price: true,
+  offerPrice: true,
+  offerStartsAt: true,
+  offerEndsAt: true,
   widthCm: true,
   heightCm: true,
   stock: true,
@@ -86,6 +95,7 @@ function toRow(row: ListRow): AdminPaintingRow {
     categoryName: row.category.nameEn,
     coverUrl: row.images[0]?.url ?? null,
     price: row.price,
+    offerPrice: isOfferActive(row) ? row.offerPrice : null,
     size: formatSize(Number(row.widthCm), Number(row.heightCm)),
     stock: row.stock,
     isPublished: row.isPublished,
@@ -152,6 +162,9 @@ export async function getAdminPainting(id: string): Promise<AdminPainting> {
     isPublished: row.isPublished,
     isFeatured: row.isFeatured,
     price: row.price,
+    offerPrice: row.offerPrice,
+    offerStartsAt: row.offerStartsAt?.toISOString() ?? null,
+    offerEndsAt: row.offerEndsAt?.toISOString() ?? null,
     stock: row.stock,
     widthCm: Number(row.widthCm),
     heightCm: Number(row.heightCm),
@@ -223,6 +236,9 @@ function paintingData(input: PaintingInput) {
     isPublished: input.isPublished,
     isFeatured: input.isFeatured,
     price: input.price,
+    offerPrice: input.offerPrice,
+    offerStartsAt: input.offerPrice === null ? null : input.offerStartsAt,
+    offerEndsAt: input.offerPrice === null ? null : input.offerEndsAt,
     widthCm: input.widthCm,
     heightCm: input.heightCm,
     sizeNote: input.sizeNote,

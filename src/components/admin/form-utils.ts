@@ -77,6 +77,13 @@ export function useUnsavedChangesWarning(dirty: boolean): void {
 /** "Saved. Live on the website now." with a View link (06-admin-module.md, Live update rule). */
 export const LIVE_MESSAGE = "Saved. Live on the website now.";
 
+/** ISO -> "2026-10-16T09:30" in India time, for datetime-local inputs ("" when empty). */
+export function toIndiaDateTimeInput(iso: string | null): string {
+  if (!iso) return "";
+  const india = new Date(new Date(iso).getTime() + 5.5 * 60 * 60 * 1000);
+  return india.toISOString().slice(0, 16);
+}
+
 /** A copy of `record` without `key`. */
 export function omit<T extends Record<string, unknown>>(record: T, key: string): T {
   return Object.fromEntries(Object.entries(record).filter(([name]) => name !== key)) as T;

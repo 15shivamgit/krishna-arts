@@ -99,9 +99,20 @@ export function PaintingsList({ categories }: { categories: CategoryOption[] }) 
     </Link>
   );
 
+  // While an offer runs: the offer price, then the regular price struck through.
+  const price = (row: AdminPaintingRow) =>
+    row.offerPrice !== null ? (
+      <span className="inline-flex flex-col items-end leading-tight">
+        <span className="font-semibold text-success">{formatINR(row.offerPrice)}</span>
+        <span className="text-xs text-muted-foreground line-through">{formatINR(row.price)}</span>
+      </span>
+    ) : (
+      formatINR(row.price)
+    );
+
   const columns: Column<AdminPaintingRow>[] = [
     { key: "title", header: "Painting", cell: title, className: "max-w-xs" },
-    { key: "price", header: "Price", cell: (row) => formatINR(row.price), align: "right" },
+    { key: "price", header: "Price", cell: price, align: "right" },
     { key: "size", header: "Size", cell: (row) => row.size, showFrom: "lg", className: "text-xs" },
     {
       key: "stock",
@@ -236,7 +247,7 @@ export function PaintingsList({ categories }: { categories: CategoryOption[] }) 
           <div className="space-y-2">
             {title(row)}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-              <span className="font-semibold tabular-nums">{formatINR(row.price)}</span>
+              <span className="font-semibold tabular-nums">{price(row)}</span>
               <StatusBadge status={row.stock > 0 ? "available" : "sold"} />
               <span className="text-xs text-muted-foreground">{row.size}</span>
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { ContentManager } from "@/components/admin/content-manager";
+import { toIndiaDateTimeInput } from "@/components/admin/form-utils";
 import { Field, fieldAria } from "@/components/admin/field";
 import { ImageField } from "@/components/admin/image-field";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -37,13 +38,6 @@ const BLANK: BannerForm = {
   startsAt: "",
   endsAt: "",
 };
-
-/** ISO -> "2026-10-16T09:30" in India time, for datetime-local inputs. */
-function toLocalInput(iso: string | null): string {
-  if (!iso) return "";
-  const india = new Date(new Date(iso).getTime() + 5.5 * 60 * 60 * 1000);
-  return india.toISOString().slice(0, 16);
-}
 
 function scheduleStatus(banner: AdminBanner): "active" | "inactive" | "scheduled" | "expired" {
   if (!banner.isActive) return "inactive";
@@ -84,8 +78,8 @@ export function BannersManager({
         ctaLabelHi: item.ctaLabelHi ?? "",
         ctaHref: item.ctaHref ?? "",
         isActive: item.isActive,
-        startsAt: toLocalInput(item.startsAt),
-        endsAt: toLocalInput(item.endsAt),
+        startsAt: toIndiaDateTimeInput(item.startsAt),
+        endsAt: toIndiaDateTimeInput(item.endsAt),
       })}
       toPayload={(form) => form}
       summary={(item) => (

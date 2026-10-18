@@ -12,6 +12,7 @@ import {
   LIVE_MESSAGE,
   omit,
   serverFields,
+  toIndiaDateTimeInput,
   useUnsavedChangesWarning,
   validate,
   type FieldErrors,
@@ -35,7 +36,8 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { apiRequest } from "@/lib/client-api";
-import { paiseToInput } from "@/lib/money";
+import { formatINR, paiseToInput } from "@/lib/money";
+import { percentOff } from "@/lib/pricing";
 import { formatSize } from "@/lib/size";
 import { slugify } from "@/lib/slug";
 import {
@@ -56,6 +58,9 @@ interface FormState {
   isPublished: boolean;
   isFeatured: boolean;
   price: string;
+  offerPrice: string;
+  offerStartsAt: string;
+  offerEndsAt: string;
   stock: string;
   widthCm: string;
   heightCm: string;
@@ -80,6 +85,9 @@ function fromPainting(painting: AdminPainting): FormState {
     isPublished: painting.isPublished,
     isFeatured: painting.isFeatured,
     price: paiseToInput(painting.price),
+    offerPrice: painting.offerPrice === null ? "" : paiseToInput(painting.offerPrice),
+    offerStartsAt: toIndiaDateTimeInput(painting.offerStartsAt),
+    offerEndsAt: toIndiaDateTimeInput(painting.offerEndsAt),
     stock: String(painting.stock),
     widthCm: String(painting.widthCm),
     heightCm: String(painting.heightCm),
@@ -105,6 +113,9 @@ function blank(defaultDispatchDays: number, categoryId: string): FormState {
     isPublished: true,
     isFeatured: false,
     price: "",
+    offerPrice: "",
+    offerStartsAt: "",
+    offerEndsAt: "",
     stock: "1",
     widthCm: "",
     heightCm: "",
@@ -133,6 +144,9 @@ function toPayload(state: FormState, slug: string, expectedUpdatedAt?: string) {
     isPublished: state.isPublished,
     isFeatured: state.isFeatured,
     price: rupeesToPaise(state.price) ?? undefined,
+    offerPrice: state.offerPrice.trim() ? (rupeesToPaise(state.offerPrice) ?? undefined) : null,
+    offerStartsAt: state.offerStartsAt,
+    offerEndsAt: state.offerEndsAt,
     stock: number(state.stock),
     widthCm: number(state.widthCm),
     heightCm: number(state.heightCm),
@@ -308,6 +322,13 @@ export function PaintingForm({
   }
 
   const soldOut = saved !== null && saved.stock === 0;
+  // "Shows ₹15,999 instead of ₹18,500 (13% off)" while typing.
+  const listPaise = rupeesToPaise(state.price);
+  const offerPaise = rupeesToPaise(state.offerPrice);
+  const offerPreview =
+    listPaise && offerPaise && offerPaise < listPaise
+      ? `Shows ${formatINR(offerPaise)} instead of ${formatINR(listPaise)} (${percentOff(listPaise, offerPaise)}% off).`
+      : null;
   const seoTitle = state.metaTitle || `${state.titleEn || "Painting title"} | Krishna Arts`;
   const seoDescription =
     state.metaDescription ||
@@ -417,6 +438,41 @@ export function PaintingForm({
             <Input {...text("stock")} inputMode="numeric" />
           </Field>
         </div>
+        <fieldset className="space-y-3 rounded-card border border-border p-4">
+          <legend className="px-1 text-sm font-semibold">Offer (optional)</legend>
+          <p className="text-xs text-muted-foreground">
+            A lower price for a while. The website shows the old price struck through and the % off;
+            coupons do not apply to a painting on offer. Leave the dates empty to start now and run
+            until you clear the offer price.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field name="offerPrice" label="Offer price (₹)" error={errors.offerPrice}>
+              <MoneyInput
+                {...fieldAria("offerPrice", errors.offerPrice)}
+                value={state.offerPrice}
+                onChange={(event) => set("offerPrice", event.target.value)}
+                placeholder="15999"
+              />
+            </Field>
+            <Field name="offerStartsAt" label="Starts (optional)" error={errors.offerStartsAt}>
+              <Input
+                {...fieldAria("offerStartsAt", errors.offerStartsAt)}
+                type="datetime-local"
+                value={state.offerStartsAt}
+                onChange={(event) => set("offerStartsAt", event.target.value)}
+              />
+            </Field>
+            <Field name="offerEndsAt" label="Ends (optional)" error={errors.offerEndsAt}>
+              <Input
+                {...fieldAria("offerEndsAt", errors.offerEndsAt)}
+                type="datetime-local"
+                value={state.offerEndsAt}
+                onChange={(event) => set("offerEndsAt", event.target.value)}
+              />
+            </Field>
+          </div>
+          {offerPreview ? <p className="text-sm text-success">{offerPreview}</p> : null}
+        </fieldset>
         {saved ? (
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={soldOut ? "sold" : "available"} />

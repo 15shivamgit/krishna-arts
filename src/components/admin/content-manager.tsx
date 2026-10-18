@@ -51,6 +51,8 @@ interface ContentManagerProps<T extends { id: string }, F> {
   fields: (props: FieldsProps<F>) => ReactNode;
   viewHref: string;
   deleteDescription?: (item: T) => string;
+  /** False for lists whose order does not matter on the website (coupons): no drag handles. */
+  sortable?: boolean;
   /** Extra line under the list header, e.g. "Up to 3 banners can be active". */
   note?: ReactNode;
 }
@@ -72,6 +74,7 @@ export function ContentManager<T extends { id: string }, F>({
   viewHref,
   deleteDescription,
   note,
+  sortable = true,
 }: ContentManagerProps<T, F>) {
   const router = useRouter();
   const toast = useToast();
@@ -168,11 +171,44 @@ export function ContentManager<T extends { id: string }, F>({
     await reload();
   }
 
+  const row = (item: T) => (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">{summary(item)}</div>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2 pr-2 text-sm">
+          <Toggle
+            checked={isEnabled(item)}
+            label={`${enabledLabel}: ${itemName(item)}`}
+            disabled={busyId === item.id}
+            onChange={(next) => void setEnabled(item, next)}
+          />
+          {enabledLabel}
+        </label>
+        <Button size="sm" variant="outline" onClick={() => openEditor(item)}>
+          <Pencil className="size-4" aria-hidden />
+          Edit
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-destructive"
+          onClick={() => setDeleting(item)}
+          aria-label={`Delete ${itemName(item)}`}
+        >
+          <Trash2 className="size-4" aria-hidden />
+          <span className="sr-only sm:not-sr-only">Delete</span>
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-muted-foreground">
-          {items.length > 1 ? "Drag, or use the arrows, to change the order on the website. " : ""}
+          {sortable && items.length > 1
+            ? "Drag, or use the arrows, to change the order on the website. "
+            : ""}
           {note}
         </div>
         <Button onClick={() => openEditor(null)}>
@@ -189,43 +225,22 @@ export function ContentManager<T extends { id: string }, F>({
             Add {noun}
           </Button>
         </div>
-      ) : (
+      ) : sortable ? (
         <SortableList
           label={`${capitalize(noun)} order`}
           items={items}
           getId={(item) => item.id}
           onReorder={(next) => void reorder(next)}
-          renderItem={(item) => (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="min-w-0 flex-1">{summary(item)}</div>
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="flex items-center gap-2 pr-2 text-sm">
-                  <Toggle
-                    checked={isEnabled(item)}
-                    label={`${enabledLabel}: ${itemName(item)}`}
-                    disabled={busyId === item.id}
-                    onChange={(next) => void setEnabled(item, next)}
-                  />
-                  {enabledLabel}
-                </label>
-                <Button size="sm" variant="outline" onClick={() => openEditor(item)}>
-                  <Pencil className="size-4" aria-hidden />
-                  Edit
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-destructive"
-                  onClick={() => setDeleting(item)}
-                  aria-label={`Delete ${itemName(item)}`}
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                  <span className="sr-only sm:not-sr-only">Delete</span>
-                </Button>
-              </div>
-            </div>
-          )}
+          renderItem={(item) => row(item)}
         />
+      ) : (
+        <ul className="space-y-2">
+          {items.map((item) => (
+            <li key={item.id} className="rounded-card border border-border bg-surface p-3">
+              {row(item)}
+            </li>
+          ))}
+        </ul>
       )}
 
       <Sheet open={open} onOpenChange={(next) => !saving && setOpen(next)}>

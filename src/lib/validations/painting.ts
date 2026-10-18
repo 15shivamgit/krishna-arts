@@ -4,6 +4,7 @@ import {
   booleanQuery,
   idSchema,
   imageUrlSchema,
+  optionalDateTime,
   optionalText,
   requiredText,
   slugSchema,
@@ -51,6 +52,15 @@ export const paintingInputSchema = z
       .int("Enter a price.")
       .min(100, "The price must be at least ₹1.")
       .max(100_000_000, "The price must be under ₹10,00,000."),
+    /** Offer (owner request 2026-10-18): a lower price, optionally between two dates. */
+    offerPrice: z
+      .number("Enter the offer price.")
+      .int("Enter the offer price.")
+      .min(100, "The offer price must be at least ₹1.")
+      .nullish()
+      .transform((value) => value ?? null),
+    offerStartsAt: optionalDateTime,
+    offerEndsAt: optionalDateTime,
     stock: z
       .number("Enter the stock.")
       .int("Stock is a whole number.")
@@ -90,6 +100,27 @@ export const paintingInputSchema = z
         code: "custom",
         path: ["images"],
         message: "Add at least one image before publishing, or untick Published.",
+      });
+    }
+    if (value.offerPrice !== null && value.offerPrice >= value.price) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["offerPrice"],
+        message: "The offer price must be lower than the price.",
+      });
+    }
+    if (value.offerPrice === null && (value.offerStartsAt || value.offerEndsAt)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["offerPrice"],
+        message: "Enter the offer price, or clear the offer dates.",
+      });
+    }
+    if (value.offerStartsAt && value.offerEndsAt && value.offerEndsAt <= value.offerStartsAt) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["offerEndsAt"],
+        message: "The offer must end after it starts.",
       });
     }
     const urls = value.images.map((image) => image.url);

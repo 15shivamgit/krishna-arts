@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { adminRoute } from "@/lib/admin-route";
 import { ok } from "@/lib/api-response";
+import { AppError } from "@/lib/errors";
 import { readJson } from "@/lib/request";
 import {
   revalidateBanners,
@@ -16,8 +17,10 @@ import {
   publishToggleSchema,
   testimonialInputSchema,
 } from "@/lib/validations/content";
+import { couponInputSchema } from "@/lib/validations/coupon";
 import * as banners from "@/services/banners";
 import * as categories from "@/services/categories";
+import * as coupons from "@/services/coupons";
 import * as media from "@/services/media";
 import * as testimonials from "@/services/testimonials";
 
@@ -33,7 +36,8 @@ interface ContentService<S extends z.ZodType> {
   update: (id: string, input: z.output<S>) => Promise<{ id: string }>;
   setEnabled: (id: string, enabled: boolean) => Promise<void>;
   remove: (id: string) => Promise<void>;
-  reorder: (ids: string[]) => Promise<void>;
+  /** Areas without an order on the website (coupons) leave it out and get no reorder route. */
+  reorder?: (ids: string[]) => Promise<void>;
   revalidate: () => void;
 }
 
@@ -70,6 +74,7 @@ export function contentRoutes<S extends z.ZodType>(service: ContentService<S>) {
   const reorder = {
     POST: adminRoute(async ({ request }) => {
       const { ids } = reorderSchema.parse(await readJson(request, 20_000));
+      if (!service.reorder) throw new AppError("NOT_FOUND", "This list has no order.");
       await service.reorder(ids);
       service.revalidate();
       return ok({ ids });
@@ -121,4 +126,16 @@ export const testimonialRoutes = contentRoutes({
   remove: testimonials.deleteTestimonial,
   reorder: testimonials.reorderTestimonials,
   revalidate: revalidateTestimonials,
+});
+
+// Coupons have no order on the website and nothing cached: checkout reads them from the
+// database each time (services/checkout.ts).
+export const couponRoutes = contentRoutes({
+  schema: couponInputSchema,
+  list: coupons.listAdminCoupons,
+  create: coupons.createCoupon,
+  update: coupons.updateCoupon,
+  setEnabled: coupons.setCouponActive,
+  remove: coupons.deleteCoupon,
+  revalidate: () => undefined,
 });

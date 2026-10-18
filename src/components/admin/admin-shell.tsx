@@ -17,6 +17,7 @@ import {
   Settings,
   ShoppingCart,
   Store,
+  TicketPercent,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -62,6 +63,7 @@ const NAV: NavItem[] = [
   },
   { href: "/admin/paintings", label: "Paintings", icon: Palette },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
+  { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/blog", label: "Blog", icon: BookOpen },
   { href: "/admin/media", label: "Media", icon: Newspaper },
