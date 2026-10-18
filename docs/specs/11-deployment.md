@@ -2,6 +2,14 @@
 
 One Next.js app (store + admin + API), so client and API are always on the same origin.
 
+## Now: local only, then Option A (owner, 2026-10-18)
+No hosting for now: the site runs on the developer's computer until the owners buy a VPS
+(DECISIONS.md 2026-10-18). Then Option A below, step by step in `docs/guides/05-vps-setup.md`.
+Scripts in `deploy/` (any Ubuntu 24.04 server): `setup-server.sh` (packages, firewall, database
+and user, deploy key), `setup-https.sh` (Nginx + Let's Encrypt), `deploy.sh` (release steps
+below), `install-cron.sh` and `backup.sh`; PM2 reads `ecosystem.config.cjs`. Backups stay on the
+server until an off-server copy is set up.
+
 ## Option A (recommended): one small VPS
 - VPS with 2 GB RAM in Mumbai (Hostinger / DigitalOcean / Lightsail).
 - Node 22, `npm run build`, run `next start` with PM2; Nginx in front (HTTPS with Let's Encrypt, gzip, `client_max_body_size` small since uploads go straight to Cloudinary).
