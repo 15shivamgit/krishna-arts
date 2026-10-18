@@ -33,6 +33,7 @@ Built in Phases 4 and 5, before the storefront, modelled on the Kratavo admin (`
 ## Modules
 
 ### 1. Dashboard
+Sales report (2026-10-18): filters for period (today, 7 days, 30 days, this month, last month, this year, own dates) and category (sub-categories included), kept in the address; sales, paid orders, paintings sold, average order, chart per day or month, sales per category, link to the orders.
 - Cards: sales today, sales this month, sales all time (PAID orders not cancelled + paid custom-order payments), orders to pack (PLACED), custom requests waiting for a quote (REQUESTED) or waiting for work (ACCEPTED with advance paid), unread messages, paintings available / sold.
 - Sales chart: daily sales for the last 30 days (IST days).
 - Recent orders (10) and recent custom requests (5) with links.

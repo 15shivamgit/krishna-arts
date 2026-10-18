@@ -18,7 +18,8 @@ import {
   markOrderRefunded,
 } from "@/services/admin-orders";
 import { updateCustomer } from "@/services/customers";
-import { computeDashboard, istDay } from "@/services/dashboard";
+import { resolveReportRange } from "@/lib/report-range";
+import { computeDashboard, computeSalesReport, istDay } from "@/services/dashboard";
 import { orderCertificate, orderInvoice, orderPackingSlip } from "@/services/documents";
 import { buildExportTable } from "@/services/exports";
 import { hasDatabase } from "../helpers/db";
@@ -262,8 +263,11 @@ describe.skipIf(!hasDatabase)("admin orders, custom requests and customers", () 
     expect(dashboard.ordersToPack).toBeGreaterThanOrEqual(toPack.items.length);
     // Today's sales include the paid test orders that were not cancelled (2 × ₹10,150).
     expect(dashboard.sales.today).toBeGreaterThanOrEqual(2 * 1_015_000);
-    expect(dashboard.chart).toHaveLength(30);
-    expect(dashboard.chart.at(-1)?.day).toBe(istDay(new Date()));
+    // The filtered report (owner request 2026-10-18) counts the same paid orders today.
+    const report = await computeSalesReport(resolveReportRange({ period: "today" }));
+    expect(report.total).toBeGreaterThanOrEqual(2 * 1_015_000);
+    expect(report.chart).toHaveLength(1);
+    expect(report.chart[0]?.key).toBe(istDay(new Date()));
   });
 
   it("custom request: quote, edit quote, work steps, ship only when fully paid, cancel", async () => {

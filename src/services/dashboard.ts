@@ -3,6 +3,7 @@ import { CACHE_TAGS } from "@/lib/cache";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { getEnv } from "@/lib/env";
 import { getPrisma } from "@/lib/prisma";
+import { bucketOf, rangeBuckets, type ReportRange } from "@/lib/report-range";
 import { isSampleValue, OWNER_KEYS, type SettingKey } from "@/lib/settings-schema";
 import { readAllSettings } from "@/services/settings";
 
@@ -32,7 +33,6 @@ export interface DashboardData {
   unreadMessages: number;
   paintingsAvailable: number;
   paintingsSold: number;
-  chart: { day: string; total: number }[];
   recentOrders: {
     id: string;
     orderNumber: string;
@@ -93,7 +93,6 @@ async function sales(since?: Date): Promise<{ at: Date; amount: number }[]> {
 
 export async function computeDashboard(now: Date = new Date()): Promise<DashboardData> {
   const prisma = getPrisma();
-  const chartStart = istDayStartBefore(now, 29);
   const todayKey = istDay(now);
   const monthKey = todayKey.slice(0, 7);
 
@@ -145,7 +144,6 @@ export async function computeDashboard(now: Date = new Date()): Promise<Dashboar
     readAllSettings(),
   ]);
 
-  const byDay = new Map<string, number>();
   let today = 0;
   let month = 0;
   let allTime = 0;
@@ -154,12 +152,7 @@ export async function computeDashboard(now: Date = new Date()): Promise<Dashboar
     allTime += sale.amount;
     if (key === todayKey) today += sale.amount;
     if (key.startsWith(monthKey)) month += sale.amount;
-    if (sale.at >= chartStart) byDay.set(key, (byDay.get(key) ?? 0) + sale.amount);
   }
-  const chart = Array.from({ length: 30 }, (_, index) => {
-    const day = istDay(new Date(chartStart.getTime() + index * DAY_MS + 12 * 3600_000));
-    return { day, total: byDay.get(day) ?? 0 };
-  });
 
   const warnings: DashboardData["warnings"] = [];
   for (const key of OWNER_KEYS) {
@@ -190,7 +183,6 @@ export async function computeDashboard(now: Date = new Date()): Promise<Dashboar
     unreadMessages,
     paintingsAvailable,
     paintingsSold,
-    chart,
     recentOrders: recentOrders.map((order) => ({
       id: order.id,
       orderNumber: order.orderNumber,
@@ -214,3 +206,124 @@ export const getDashboard = unstable_cache(() => computeDashboard(), ["admin-das
   tags: [CACHE_TAGS.dashboard],
   revalidate: 60,
 });
+
+export interface SalesReport {
+  /** Sales in the range: order totals plus custom-order payments, or with a category, the value
+   * of that category's paintings sold (before coupons). */
+  total: number;
+  orders: number;
+  paintingsSold: number;
+  /** Average paid order (orders only). */
+  averageOrder: number;
+  /** Custom-order payments in the range (none with a category filter: they have no category). */
+  customPayments: number;
+  chart: { key: string; total: number }[];
+  /** Value of the paintings sold per category, largest first (main categories; with a
+   * category filter, its sub-categories). */
+  byCategory: { name: string; total: number; paintings: number }[];
+}
+
+/**
+ * The dashboard's filtered sales (owner request 2026-10-18): paid orders that are not cancelled,
+ * by the time they were paid, plus paid custom-order payments, within `range`. A category filter
+ * includes its sub-categories and counts only those paintings.
+ */
+export async function computeSalesReport(
+  range: ReportRange,
+  categoryId?: string | null,
+): Promise<SalesReport> {
+  const prisma = getPrisma();
+  const categoryIds = categoryId
+    ? [
+        categoryId,
+        ...(
+          await prisma.category.findMany({ where: { parentId: categoryId }, select: { id: true } })
+        ).map((row) => row.id),
+      ]
+    : null;
+
+  const [orders, payments] = await Promise.all([
+    prisma.order.findMany({
+      where: {
+        paymentStatus: "PAID",
+        status: { not: "CANCELLED" },
+        placedAt: { gte: range.from, lt: range.to },
+      },
+      select: {
+        placedAt: true,
+        total: true,
+        items: {
+          select: {
+            quantity: true,
+            unitPrice: true,
+            painting: {
+              select: {
+                categoryId: true,
+                category: { select: { nameEn: true, parent: { select: { nameEn: true } } } },
+              },
+            },
+          },
+        },
+      },
+    }),
+    categoryIds
+      ? Promise.resolve([])
+      : prisma.payment.findMany({
+          where: {
+            customRequestId: { not: null },
+            status: "PAID",
+            paidAt: { gte: range.from, lt: range.to },
+          },
+          select: { paidAt: true, amount: true },
+        }),
+  ]);
+
+  const buckets = new Map(rangeBuckets(range).map((key) => [key, 0]));
+  const add = (at: Date, amount: number) => {
+    const key = bucketOf(range, at);
+    buckets.set(key, (buckets.get(key) ?? 0) + amount);
+  };
+  const categories = new Map<string, { total: number; paintings: number }>();
+  let orderTotal = 0;
+  let orderCount = 0;
+  let paintingsSold = 0;
+
+  for (const order of orders) {
+    const items = categoryIds
+      ? order.items.filter((item) => categoryIds.includes(item.painting.categoryId))
+      : order.items;
+    if (items.length === 0) continue;
+    const value = categoryIds
+      ? items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
+      : order.total;
+    orderTotal += value;
+    orderCount += 1;
+    add(order.placedAt!, value);
+    for (const item of items) {
+      paintingsSold += item.quantity;
+      const category = item.painting.category;
+      const name = categoryIds ? category.nameEn : (category.parent?.nameEn ?? category.nameEn);
+      const entry = categories.get(name) ?? { total: 0, paintings: 0 };
+      entry.total += item.unitPrice * item.quantity;
+      entry.paintings += item.quantity;
+      categories.set(name, entry);
+    }
+  }
+  let customPayments = 0;
+  for (const payment of payments) {
+    customPayments += payment.amount;
+    add(payment.paidAt!, payment.amount);
+  }
+
+  return {
+    total: orderTotal + customPayments,
+    orders: orderCount,
+    paintingsSold,
+    averageOrder: orderCount > 0 ? Math.round(orderTotal / orderCount) : 0,
+    customPayments,
+    chart: [...buckets].map(([key, total]) => ({ key, total })),
+    byCategory: [...categories]
+      .map(([name, entry]) => ({ name, ...entry }))
+      .sort((a, b) => b.total - a.total),
+  };
+}

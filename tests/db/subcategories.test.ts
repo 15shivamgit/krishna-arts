@@ -11,6 +11,8 @@ import {
   treeOrder,
   updateCategory,
 } from "@/services/categories";
+import { resolveReportRange } from "@/lib/report-range";
+import { computeSalesReport } from "@/services/dashboard";
 import { hasDatabase } from "../helpers/db";
 
 // Sub-categories, one level (owner request 2026-10-18), on real rows ("zz-test-" prefix,
@@ -79,12 +81,58 @@ describe.skipIf(!hasDatabase)("sub-categories", () => {
   });
 
   afterAll(async () => {
+    await prisma.order.deleteMany({ where: { orderNumber: { startsWith: `ZZSC-${run}` } } });
+    await prisma.user.deleteMany({ where: { email: { startsWith: PREFIX } } });
     await prisma.painting.deleteMany({ where: { slug: { startsWith: PREFIX } } });
     await prisma.category.updateMany({
       where: { slug: { startsWith: PREFIX } },
       data: { parentId: null },
     });
     await prisma.category.deleteMany({ where: { slug: { startsWith: PREFIX } } });
+  });
+
+  it("dashboard report: a category counts its sub-categories' paintings, not the rest of the order", async () => {
+    const user = await prisma.user.create({
+      data: { email: `${PREFIX}buyer-${run}@example.com`, name: "Zz buyer" },
+    });
+    const lakshmi = await prisma.painting.findUniqueOrThrow({
+      where: { slug: slug("in-lakshmi") },
+    });
+    const outside = await painting("outside", ids.other);
+    const item = (paintingId: string, unitPrice: number) => ({
+      paintingId,
+      titleSnapshot: "Zz",
+      slugSnapshot: "zz",
+      sizeSnapshot: "30 × 40 cm",
+      materialSnapshot: "Gold foil",
+      unitPrice,
+      quantity: 1,
+    });
+    await prisma.order.create({
+      data: {
+        orderNumber: `ZZSC-${run}-1`,
+        userId: user.id,
+        status: "PLACED",
+        paymentStatus: "PAID",
+        placedAt: new Date(),
+        addressSnapshot: {},
+        shippingZone: "BIHAR",
+        subtotal: 300_000,
+        shippingCharge: 15_000,
+        total: 315_000,
+        items: { create: [item(lakshmi.id, 100_000), item(outside.id, 200_000)] },
+      },
+    });
+    const today = resolveReportRange({ period: "today" });
+    const devi = await computeSalesReport(today, ids.devi);
+    // Only the Lakshmi painting (a sub-category of Devi), before shipping.
+    expect(devi).toMatchObject({ total: 100_000, orders: 1, paintingsSold: 1, customPayments: 0 });
+    expect(devi.byCategory).toEqual([{ name: "Zz lakshmi", total: 100_000, paintings: 1 }]);
+    expect((await computeSalesReport(today, ids.other)).total).toBe(200_000);
+    // Without a category the whole order total counts, and categories group by main category.
+    const all = await computeSalesReport(today);
+    expect(all.total).toBeGreaterThanOrEqual(315_000);
+    expect(all.byCategory.find((row) => row.name === "Zz devi")?.total).toBe(100_000);
   });
 
   it("the shop: a main category includes its sub-categories, a sub-category only itself", async () => {
@@ -101,7 +149,8 @@ describe.skipIf(!hasDatabase)("sub-categories", () => {
     expect(tiles.map((tile) => [tile.slug, tile.count, tile.parentSlug])).toEqual([
       [slug("devi"), 2, null],
       [slug("lakshmi"), 1, slug("devi")],
-      [slug("other"), 0, null],
+      // "outside" was added to it by the report test above.
+      [slug("other"), 1, null],
     ]);
   });
 

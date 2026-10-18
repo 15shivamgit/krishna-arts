@@ -13,11 +13,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { SalesChart } from "@/components/admin/sales-chart";
+import { SalesReport } from "@/components/admin/sales-report";
 import { CustomStatusBadge, OrderStatusBadge } from "@/components/admin/status-badge";
 import { formatINR } from "@/lib/money";
 import type { CustomStatus, OrderStatus } from "@/lib/order-status";
-import { getDashboard } from "@/services/dashboard";
+import { resolveReportRange } from "@/lib/report-range";
+import { listAdminCategories } from "@/services/categories";
+import { computeSalesReport, getDashboard } from "@/services/dashboard";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -73,9 +75,24 @@ function shortDate(iso: string): string {
   });
 }
 
-// Numbers are cached for 60 seconds and refreshed at once by any order or content change.
-export default async function AdminDashboard() {
-  const data = await getDashboard();
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+// The cards are cached for 60 seconds and refreshed at once by any order or content change. The
+// sales report follows the filters in the address (period, dates, category) and is always fresh.
+export default async function AdminDashboard({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const range = resolveReportRange({
+    period: one(params.period),
+    from: one(params.from),
+    to: one(params.to),
+  });
+  const categories = await listAdminCategories();
+  const category = categories.find((item) => item.id === one(params.category)) ?? null;
+  const [data, report] = await Promise.all([
+    getDashboard(),
+    computeSalesReport(range, category?.id),
+  ]);
 
   return (
     <>
@@ -116,9 +133,12 @@ export default async function AdminDashboard() {
         />
       </div>
 
-      <section className="mt-4 rounded-card border border-border bg-surface p-4 md:p-6">
-        <SalesChart data={data.chart} />
-      </section>
+      <SalesReport
+        report={report}
+        range={range}
+        category={category}
+        categories={categories.map(({ id, nameEn, parentId }) => ({ id, nameEn, parentId }))}
+      />
 
       {data.warnings.length > 0 ? (
         <section className="mt-4 rounded-card border border-warning bg-surface p-4 md:p-6">
