@@ -4,8 +4,9 @@ Rule: any customer should be able to buy within a few clicks. Large painting ima
 Patterns taken from reference sites are explained in 10-reference-sites.md.
 
 ## Header and footer (every page)
-- Header: logo and name, main menu (Home, Shop, Custom Order, About, Blog, Contact) from 1280 px, search box with suggestions (from 1024 px; a search icon opens a full-width bar below), EN / हिं toggle, theme toggle, wishlist heart with count, account button (profile photo, or the first letter and first name when signed in), cart icon with count.
-- Below 1280 px: menu button (drawer with the links and My account), logo, search icon, heart, cart; the account button shows from 640 px.
+- Announcement bar (owner request 2026-10-18, layout idea from memeraki.com): one line above the header from Settings > Brand, optional link; hidden while empty. Not sticky.
+- Header from 1024 px, two rows: (1) logo and name, a wide search box with suggestions in the middle, EN / हिं toggle, theme toggle, wishlist heart with count, account button (profile photo, or the first letter and first name when signed in), cart icon with count; (2) a maroon menu row: "Shop" menu (themes = categories that have paintings, price ranges Under ₹10,000 / ₹10,000–₹25,000 / ₹25,000–₹1,00,000 / Above ₹1,00,000, "All paintings", "Get one made for you"), then Custom Order, About, Blog, Contact. The Shop menu opens on hover with a mouse and on click / Enter; Escape closes it.
+- Below 1024 px: menu button (drawer with the links, My account, themes and price ranges as chips), logo, search icon (opens a full-width bar below), heart, cart; the account button shows from 640 px.
 - Footer (layout from Kratavo, maroon band): brand and short line; Quick links (menu pages, Track order, My account); Shop (first 5 categories, "View all paintings"); Help & policies (FAQ and the four policies); "Join our community" (email sign-up, stored for the owners) with round social icons (Instagram, Facebook, YouTube, X, Pinterest, LinkedIn, Threads when set, plus WhatsApp); a contact row (email, phone, address or city, hours) and the legal details (grievance officer, GSTIN) only when filled in Settings > Legal; bottom bar with copyright, "Secure payments by Razorpay" and the tagline.
 - Floating WhatsApp button, bottom right, on every page except checkout.
 

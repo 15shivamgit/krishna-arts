@@ -4,6 +4,7 @@ import { Menu } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import type { MenuCategory } from "@/components/layout/shop-menu";
 import { useIdlePreload } from "@/components/layout/use-idle-preload";
 import { Button } from "@/components/ui/button";
 
@@ -14,8 +15,14 @@ const MobileMenuDrawer = dynamic(() => loadDrawer().then((m) => m.MobileMenuDraw
   ssr: false,
 });
 
-/** Drawer menu below 1280px (docs/specs/07-pages.md, Header): the header has search and icons too. */
-export function MobileMenu({ hidden = [] }: { hidden?: readonly string[] }) {
+/** Drawer menu below 1024px (docs/specs/07-pages.md, Header): links, themes and price ranges. */
+export function MobileMenu({
+  hidden = [],
+  categories,
+}: {
+  hidden?: readonly string[];
+  categories: readonly MenuCategory[];
+}) {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
@@ -28,7 +35,7 @@ export function MobileMenu({ hidden = [] }: { hidden?: readonly string[] }) {
         ref={buttonRef}
         variant="ghost"
         size="icon"
-        className="xl:hidden"
+        className="lg:hidden"
         aria-label={t("openMenu")}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -44,6 +51,7 @@ export function MobileMenu({ hidden = [] }: { hidden?: readonly string[] }) {
           open={open}
           onOpenChange={setOpen}
           hidden={hidden}
+          categories={categories}
           returnFocusTo={buttonRef}
         />
       ) : null}

@@ -71,6 +71,9 @@ export const SETTING_DEFINITIONS = {
   "site.logoUrl": { schema: nullableUrl, default: "/brand/logo-emblem.webp" },
   "site.logoFullUrl": { schema: nullableUrl, default: "/brand/logo-full.webp" },
   "site.faviconUrl": { schema: nullableUrl, default: null },
+  // Thin bar above the header on every storefront page; hidden while the English text is empty.
+  "header.announcement": { schema: bilingual(140), default: { en: "", hi: "" } },
+  "header.announcementHref": { schema: nullableUrl, default: null },
 
   // ---------- Contact ----------
   "site.whatsappNumber": { schema: phone, default: null }, // [OWNER]

@@ -19,7 +19,14 @@
     "switchLanguage": "View in English",
     "languageShort": "EN",
     "blog": "ब्लॉग",
-    "accountOf": "मेरा खाता, {name}"
+    "accountOf": "मेरा खाता, {name}",
+    "themes": "थीम से खरीदें",
+    "byPrice": "कीमत से खरीदें",
+    "priceUnder": "{amount} से कम",
+    "priceBetween": "{from} – {to}",
+    "priceAbove": "{amount} से ज़्यादा",
+    "allPaintings": "सभी पेंटिंग",
+    "madeForYou": "अपने लिए बनवाएँ"
   },
   "footer": {
     "contact": "संपर्क",

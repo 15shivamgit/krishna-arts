@@ -19,7 +19,14 @@
     "switchLanguage": "हिंदी में देखें",
     "languageShort": "हिं",
     "blog": "Blog",
-    "accountOf": "My account, {name}"
+    "accountOf": "My account, {name}",
+    "themes": "Shop by theme",
+    "byPrice": "Shop by price",
+    "priceUnder": "Under {amount}",
+    "priceBetween": "{from} – {to}",
+    "priceAbove": "Above {amount}",
+    "allPaintings": "All paintings",
+    "madeForYou": "Get one made for you"
   },
   "footer": {
     "contact": "Contact",

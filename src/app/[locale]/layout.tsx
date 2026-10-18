@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { ViewerProvider } from "@/components/account/viewer-provider";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { Analytics } from "@/components/layout/analytics";
+import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
@@ -78,6 +79,10 @@ export default async function LocaleLayout({
   const fonts = [body.variable, heading.variable, locale === "hi" ? devanagari.variable : ""].join(
     " ",
   );
+  // The header menus list only themes that have paintings, and only what they show.
+  const menuCategories = categories
+    .filter((category) => category.count > 0)
+    .map(({ slug, name }) => ({ slug, name }));
 
   return (
     // suppressHydrationWarning: next-themes sets the `dark` class before React hydrates.
@@ -104,7 +109,11 @@ export default async function LocaleLayout({
                 >
                   {t("skipToContent")}
                 </a>
-                <Header site={site} />
+                <AnnouncementBar
+                  text={localized(settings["header.announcement"], locale)}
+                  href={settings["header.announcementHref"]}
+                />
+                <Header site={site} categories={menuCategories} />
                 <main id="main" className="flex-1">
                   {children}
                 </main>

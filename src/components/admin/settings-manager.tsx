@@ -95,6 +95,20 @@ const TABS: TabDef[] = [
         nullable: true,
         hint: "Square PNG, at least 192 × 192 px. The logo is used when empty.",
       },
+      {
+        key: "header.announcement",
+        label: "Announcement bar (top of every page)",
+        kind: "bilingual",
+        max: 140,
+        hint: 'One short line, e.g. "Diwali orders: last dispatch on 25 October". Leave English empty to hide the bar.',
+      },
+      {
+        key: "header.announcementHref",
+        label: "Announcement link (optional)",
+        kind: "url",
+        nullable: true,
+        hint: "Where a click on the bar goes: a page of this site like /shop, or a full https:// link.",
+      },
     ],
   },
   {

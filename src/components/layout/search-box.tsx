@@ -165,7 +165,7 @@ export function SearchBox({ className }: { className?: string }) {
     <div ref={rootRef} className={cn("contents", className)}>
       <button
         type="button"
-        className="inline-flex size-11 items-center justify-center rounded-btn text-foreground transition-colors duration-micro hover:bg-surface-muted hover:text-primary lg:hidden"
+        className="ml-auto inline-flex size-11 items-center justify-center rounded-btn text-foreground transition-colors duration-micro hover:bg-surface-muted hover:text-primary lg:hidden"
         aria-label={open ? t("close") : t("open")}
         aria-expanded={open}
         onClick={() => {
@@ -185,7 +185,7 @@ export function SearchBox({ className }: { className?: string }) {
           open
             ? "absolute inset-x-0 top-full z-40 border-b border-border bg-background p-3 shadow-md lg:static lg:border-0 lg:p-0 lg:shadow-none"
             : "hidden lg:block",
-          "lg:w-full lg:min-w-40 lg:max-w-xs lg:flex-1",
+          "lg:mx-auto lg:w-full lg:min-w-40 lg:max-w-xl lg:flex-1",
         )}
       >
         <form role="search" onSubmit={onSubmit} className="relative">

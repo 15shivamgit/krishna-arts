@@ -9,7 +9,7 @@ function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Main menu links; `vertical` is the mobile drawer layout. */
+/** Main menu links: the header's maroon menu row, or the mobile drawer (`vertical`). */
 export function NavLinks({
   vertical = false,
   onNavigate,
@@ -37,9 +37,13 @@ export function NavLinks({
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex min-h-11 items-center whitespace-nowrap rounded-btn px-3 text-[0.95rem] font-medium transition-colors duration-micro ease-smooth xl:px-2.5 2xl:px-3",
-                  vertical ? "w-full text-lg" : "",
-                  active ? "text-secondary" : "text-foreground hover:text-primary",
+                  "relative inline-flex min-h-11 items-center whitespace-nowrap rounded-btn px-3 text-[0.95rem] font-medium transition-colors duration-micro ease-smooth",
+                  vertical
+                    ? cn(
+                        "w-full text-lg",
+                        active ? "text-secondary" : "text-foreground hover:text-primary",
+                      )
+                    : "text-footer-foreground hover:bg-white/10",
                 )}
               >
                 {t(item.key)}
