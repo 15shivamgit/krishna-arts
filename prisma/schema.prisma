@@ -489,16 +489,18 @@ model MediaItem {
 }
 
 model Testimonial {
-  id          String   @id @default(cuid())
-  name        String   @db.VarChar(100)
-  city        String?  @db.VarChar(100)
-  quoteEn     String   @db.Text
-  quoteHi     String?  @db.Text
-  photoUrl    String?  @db.VarChar(500)
-  isPublished Boolean  @default(true)
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(100)
+  city         String?  @db.VarChar(100)
+  quoteEn      String   @db.Text
+  quoteHi      String?  @db.Text
+  photoUrl     String?  @db.VarChar(500)
+  homePhotoUrl String?  @db.VarChar(500) // the painting on the buyer's wall (home page)
+  rating       Int?     @db.TinyInt // 1-5 stars, optional
+  isPublished  Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([isPublished, sortOrder])
   @@map("testimonials")

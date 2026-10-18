@@ -451,6 +451,8 @@ export interface TestimonialEntry {
   city: string | null;
   quote: string;
   photoUrl: string | null;
+  homePhotoUrl: string | null;
+  rating: number | null;
 }
 
 export const getTestimonials = unstable_cache(
@@ -467,6 +469,8 @@ export const getTestimonials = unstable_cache(
         city: row.city,
         quote: pick(locale, row.quoteEn, row.quoteHi),
         photoUrl: row.photoUrl,
+        homePhotoUrl: row.homePhotoUrl,
+        rating: row.rating,
       }));
     }, [] as TestimonialEntry[]),
   ["testimonials"],

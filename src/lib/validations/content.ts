@@ -84,6 +84,15 @@ export const testimonialInputSchema = z.strictObject({
   quoteEn: requiredText("what they said (English)", 1000, 5),
   quoteHi: optionalText(1000),
   photoUrl: optionalImageUrl,
+  /** The painting on the buyer's wall, shown large on the home page. */
+  homePhotoUrl: optionalImageUrl,
+  rating: z
+    .number()
+    .int("Choose 1 to 5 stars.")
+    .min(1, "Choose 1 to 5 stars.")
+    .max(5, "Choose 1 to 5 stars.")
+    .nullish()
+    .transform((value) => value ?? null),
   isPublished: z.boolean().default(true),
 });
 

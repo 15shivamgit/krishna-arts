@@ -91,7 +91,10 @@
     "customButton": "Request a custom painting",
     "spotlightTitle": "Artist's pick",
     "spotlightBuy": "Buy for {price}",
-    "awardsTitle": "Awards and recognition"
+    "awardsTitle": "Awards and recognition",
+    "homesTitle": "In our buyers' homes",
+    "homesIntro": "Our paintings on real walls, and what their owners say.",
+    "ratedStars": "Rated {rating} out of 5"
   },
   "pages": {
     "comingSoon": "This page is being built.",

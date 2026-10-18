@@ -91,7 +91,10 @@
     "customButton": "कस्टम पेंटिंग का अनुरोध करें",
     "spotlightTitle": "कलाकार की पसंद",
     "spotlightBuy": "{price} में खरीदें",
-    "awardsTitle": "सम्मान और पहचान"
+    "awardsTitle": "सम्मान और पहचान",
+    "homesTitle": "हमारे ख़रीदारों के घरों में",
+    "homesIntro": "असली दीवारों पर हमारी पेंटिंग, और उनके मालिक क्या कहते हैं।",
+    "ratedStars": "5 में से {rating} रेटिंग"
   },
   "pages": {
     "comingSoon": "यह पेज बन रहा है।",

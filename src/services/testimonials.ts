@@ -14,6 +14,8 @@ export interface AdminTestimonial {
   quoteEn: string;
   quoteHi: string | null;
   photoUrl: string | null;
+  homePhotoUrl: string | null;
+  rating: number | null;
   isPublished: boolean;
   sortOrder: number;
 }
@@ -31,6 +33,8 @@ export async function listAdminTestimonials(): Promise<AdminTestimonial[]> {
     quoteEn: row.quoteEn,
     quoteHi: row.quoteHi,
     photoUrl: row.photoUrl,
+    homePhotoUrl: row.homePhotoUrl,
+    rating: row.rating,
     isPublished: row.isPublished,
     sortOrder: row.sortOrder,
   }));
@@ -57,7 +61,9 @@ export async function updateTestimonial(
     data: input,
     select: { id: true },
   });
-  await cleanupImages(removedUrls([current.photoUrl], [input.photoUrl]));
+  await cleanupImages(
+    removedUrls([current.photoUrl, current.homePhotoUrl], [input.photoUrl, input.homePhotoUrl]),
+  );
   return updated;
 }
 
@@ -74,7 +80,7 @@ export async function deleteTestimonial(id: string): Promise<void> {
   const current = await prisma.testimonial.findUnique({ where: { id } });
   if (!current) throw new AppError("NOT_FOUND", NOT_FOUND);
   await prisma.testimonial.delete({ where: { id } });
-  await cleanupImages([current.photoUrl]);
+  await cleanupImages([current.photoUrl, current.homePhotoUrl]);
 }
 
 export async function reorderTestimonials(ids: string[]): Promise<void> {

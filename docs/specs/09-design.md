@@ -49,4 +49,4 @@ Button (primary gold, secondary outline), input with label and error text, paint
 Same tokens as the store, layout and components from Kratavo (06-admin-module.md). Big buttons, plain labels, confirmation before delete, success toast after save. Works on a phone, because owners will use it on mobile.
 
 ## Don't
-Pop-ups, auto-playing carousels with many slides, fake countdowns or fake discounts, more than 8 home sections, long filter lists.
+Pop-ups, auto-playing carousels with many slides, fake countdowns or fake discounts, made-up numbers ("24,000+ sold"), more than 9 home sections (owner decision 2026-10-18), long filter lists.

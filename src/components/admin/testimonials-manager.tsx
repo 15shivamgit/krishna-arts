@@ -5,6 +5,7 @@ import { Field, fieldAria } from "@/components/admin/field";
 import { ImageField } from "@/components/admin/image-field";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { testimonialInputSchema } from "@/lib/validations/content";
 import type { AdminTestimonial } from "@/services/testimonials";
@@ -15,6 +16,9 @@ interface TestimonialForm {
   quoteEn: string;
   quoteHi: string;
   photoUrl: string;
+  homePhotoUrl: string;
+  /** "" = no stars, else "1" to "5". */
+  rating: string;
   isPublished: boolean;
 }
 
@@ -24,6 +28,8 @@ const BLANK: TestimonialForm = {
   quoteEn: "",
   quoteHi: "",
   photoUrl: "",
+  homePhotoUrl: "",
+  rating: "",
   isPublished: true,
 };
 
@@ -53,9 +59,11 @@ export function TestimonialsManager({
         quoteEn: item.quoteEn,
         quoteHi: item.quoteHi ?? "",
         photoUrl: item.photoUrl ?? "",
+        homePhotoUrl: item.homePhotoUrl ?? "",
+        rating: item.rating ? String(item.rating) : "",
         isPublished: item.isPublished,
       })}
-      toPayload={(form) => form}
+      toPayload={(form) => ({ ...form, rating: form.rating ? Number(form.rating) : null })}
       summary={(item) => (
         <div className="flex items-start gap-3">
           {item.photoUrl ? (
@@ -76,6 +84,13 @@ export function TestimonialsManager({
               {item.city ? <span className="text-muted-foreground"> · {item.city}</span> : null}
             </p>
             <p className="line-clamp-2 text-sm text-muted-foreground">“{item.quoteEn}”</p>
+            {item.rating || item.homePhotoUrl ? (
+              <p className="text-xs text-muted-foreground">
+                {item.rating ? `${"★".repeat(item.rating)} ${item.rating}/5` : null}
+                {item.rating && item.homePhotoUrl ? " · " : null}
+                {item.homePhotoUrl ? "Photo of the painting at home" : null}
+              </p>
+            ) : null}
             {!item.isPublished ? <StatusBadge status="hidden" /> : null}
           </div>
         </div>
@@ -137,6 +152,35 @@ export function TestimonialsManager({
               cloudinaryConfigured={cloudinaryConfigured}
               invalid={Boolean(errors.photoUrl)}
             />
+          </Field>
+          <Field
+            name="homePhotoUrl"
+            label="Photo of the painting in their home (optional)"
+            error={errors.homePhotoUrl}
+            hint={`Shown large on the home page under "In our buyers' homes". Ask the buyer first.`}
+          >
+            <ImageField
+              id="homePhotoUrl"
+              value={form.homePhotoUrl}
+              onChange={(value) => set("homePhotoUrl", value)}
+              cloudinaryConfigured={cloudinaryConfigured}
+              invalid={Boolean(errors.homePhotoUrl)}
+            />
+          </Field>
+          <Field name="rating" label="Stars (optional)" error={errors.rating}>
+            <Select
+              {...fieldAria("rating", errors.rating)}
+              value={form.rating}
+              onChange={(event) => set("rating", event.target.value)}
+              className="sm:max-w-xs"
+            >
+              <option value="">No stars</option>
+              {[5, 4, 3, 2, 1].map((stars) => (
+                <option key={stars} value={String(stars)}>
+                  {"★".repeat(stars)} {stars} of 5
+                </option>
+              ))}
+            </Select>
           </Field>
         </>
       )}

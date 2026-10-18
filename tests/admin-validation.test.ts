@@ -6,6 +6,7 @@ import {
   bannerInputSchema,
   categoryInputSchema,
   mediaInputSchema,
+  testimonialInputSchema,
 } from "@/lib/validations/content";
 import { paintingInputSchema, paintingStockSchema } from "@/lib/validations/painting";
 import { youtubeId } from "@/lib/youtube";
@@ -135,6 +136,24 @@ describe("content input", () => {
         url: "https://youtu.be/dQw4w9WgXcQ",
       }).success,
     ).toBe(true);
+  });
+
+  it("testimonial: optional home photo and 1-5 stars", () => {
+    const base = { name: "Priya S.", quoteEn: "Beautiful painting, safely packed." };
+    expect(testimonialInputSchema.parse(base)).toMatchObject({ homePhotoUrl: null, rating: null });
+    expect(
+      testimonialInputSchema.parse({
+        ...base,
+        homePhotoUrl: "https://res.cloudinary.com/demo/image/upload/wall.jpg",
+        rating: 5,
+      }),
+    ).toMatchObject({ rating: 5 });
+    expect(issues(testimonialInputSchema.safeParse({ ...base, rating: 6 })).rating).toBe(
+      "Choose 1 to 5 stars.",
+    );
+    expect(testimonialInputSchema.safeParse({ ...base, homePhotoUrl: "not a link" }).success).toBe(
+      false,
+    );
   });
 });
 

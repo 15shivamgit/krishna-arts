@@ -11,15 +11,15 @@ Patterns taken from reference sites are explained in 10-reference-sites.md.
 - Floating WhatsApp button, bottom right, on every page except checkout.
 
 ## Home
-At most 8 sections, in this order:
-1. Hero banner: one large featured painting, short line, "Shop now" and "Order a custom painting" buttons. Image and text come from settings.
-2. Trust row: 4 icons (Handmade original, Certificate of authenticity, Safe packaging, Secure online payment).
+9 sections, in this order (layout ideas from memeraki.com, owner request 2026-10-18; DECISIONS.md):
+1. Hero banner (Admin > Banners, up to 3): from 1024 px the current banner is centred with rounded corners and the neighbours peek in; full width on phones.
+2. Shop by theme: picture tiles (4:3) for themes that have paintings, name and count on a maroon band (picture from Admin > Categories, else the theme's best painting), a last "Made for you" tile to Custom order; under them "Shop by price" chips (the four price ranges).
 3. Featured paintings: up to 8 with `isFeatured`.
-4. Categories: tiles with one image each.
-5. Meet the artists: photo of the couple, 3–4 lines of their story, link to About.
-6. As seen in: news channel logos/photos, mela and CM visit photos (from MediaItem), link to About.
-7. Custom order banner: "Want a painting made for you?" with a button.
-8. Testimonials: 3–6 admin-entered quotes (name, city, optional photo). Hidden if there are none.
+4. Artist's pick: one painting large with its first paragraph, "Buy for ₹…" and "Ask on WhatsApp" (Settings > Home and About; Automatic = first available featured). Hidden when there is none.
+5. Awards and recognition (Settings, up to 6) with the four promises (Handmade original, Certificate of authenticity, Safe packaging, Secure online payment) under them.
+6. Meet the artists: photo of the couple, 3–4 lines of their story, link to About.
+7. Reviews (Admin > Testimonials, up to 6): stars when given; with a photo of the painting in a buyer's home the cards lead with it and the section is "In our buyers' homes", else "What our buyers say". Swipe row on phones. Hidden if there are none.
+8. As seen in: news channel logos/photos, mela and CM visit photos (from MediaItem), link to About.
 9. FAQ (owner request 2026-10-17), just above the footer: the first 6 questions from Settings > FAQ in two accordion columns, "All questions" link to /faq. Hidden if there are none.
 
 ## Shop

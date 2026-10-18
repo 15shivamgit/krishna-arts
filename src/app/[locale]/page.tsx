@@ -1,4 +1,4 @@
-import { BadgeCheck, CreditCard, Package, Paintbrush, Quote, type LucideIcon } from "lucide-react";
+import { BadgeCheck, CreditCard, Package, Paintbrush, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -10,6 +10,7 @@ import { MediaCard } from "@/components/storefront/media-card";
 import { PaintingGrid } from "@/components/storefront/painting-card";
 import { Section } from "@/components/storefront/section";
 import { AwardsBand } from "@/components/storefront/awards-band";
+import { BuyerReviews } from "@/components/storefront/buyer-reviews";
 import { Spotlight } from "@/components/storefront/spotlight";
 import { StoreImage } from "@/components/storefront/store-image";
 import { ThemeTiles } from "@/components/storefront/theme-tiles";
@@ -91,7 +92,7 @@ async function organizationJsonLd(locale: string) {
   ];
 }
 
-// Home (07-pages.md): at most 8 sections, all from admin data. Static, revalidated by tag.
+// Home (07-pages.md): 9 sections, all from admin data. Static, revalidated by tag.
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   setRequestLocale(raw);
@@ -259,47 +260,34 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </Reveal>
       </section>
 
+      {testimonials.length > 0 ? (
+        testimonials.some((item) => item.homePhotoUrl) ? (
+          <Section title={t("homesTitle")} intro={t("homesIntro")}>
+            <BuyerReviews
+              items={testimonials}
+              starsLabel={(rating) => t("ratedStars", { rating })}
+            />
+          </Section>
+        ) : (
+          <Section title={t("testimonialsTitle")}>
+            <BuyerReviews
+              items={testimonials}
+              starsLabel={(rating) => t("ratedStars", { rating })}
+            />
+          </Section>
+        )
+      ) : null}
+
       {media.length > 0 ? (
-        <Section title={t("mediaTitle")} link={{ href: "/about#media", label: t("mediaLink") }}>
+        <Section
+          title={t("mediaTitle")}
+          link={{ href: "/about#media", label: t("mediaLink") }}
+          className="pt-0 md:pt-0"
+        >
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {media.slice(0, 3).map((item) => (
               <li key={item.id}>
                 <MediaCard item={item} typeLabel={ta(item.type)} locale={locale} />
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-
-      {testimonials.length > 0 ? (
-        <Section title={t("testimonialsTitle")} className="pt-0 md:pt-0">
-          <ul className="grid gap-4 md:grid-cols-3">
-            {testimonials.map((item) => (
-              <li
-                key={item.id}
-                className="flex h-full flex-col rounded-card border border-border bg-surface p-5"
-              >
-                <Quote className="size-6 text-brand" strokeWidth={1.5} aria-hidden />
-                <blockquote className="mt-3 flex-1 text-base leading-relaxed">
-                  {item.quote}
-                </blockquote>
-                <div className="mt-4 flex items-center gap-3">
-                  {item.photoUrl ? (
-                    <span className="relative size-10 overflow-hidden rounded-full border border-border">
-                      <StoreImage src={item.photoUrl} alt="" sizes="40px" />
-                    </span>
-                  ) : (
-                    <span className="inline-flex size-10 items-center justify-center rounded-full bg-surface-muted font-heading text-secondary">
-                      {item.name.charAt(0)}
-                    </span>
-                  )}
-                  <p className="text-sm">
-                    <span className="font-semibold">{item.name}</span>
-                    {item.city ? (
-                      <span className="text-muted-foreground">, {item.city}</span>
-                    ) : null}
-                  </p>
-                </div>
               </li>
             ))}
           </ul>

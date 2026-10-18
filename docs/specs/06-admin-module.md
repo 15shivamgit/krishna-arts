@@ -87,7 +87,7 @@ List: cover, title, type, date; filters type and published; quick switches Publi
 Emails from the footer sign-up: list with search, language and date; export CSV / Excel / PDF; remove an address (e.g. on request). The site sends no newsletters itself.
 
 ### 8. Testimonials
-Name, city, quote EN + HI, photo (optional), published, order. Home shows the section only when at least one is published.
+Name, city, quote EN + HI, photo (optional), photo of the painting in their home (optional), stars 1-5 (optional), published, order. Home shows the section only when at least one is published; with at least one home photo it is called "In our buyers' homes".
 
 ### 9. Customers
 - List: name, email, phone, orders count, total spent, joined, role, active. Search, filter by role. Export.
