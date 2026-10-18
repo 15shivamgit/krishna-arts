@@ -2,7 +2,7 @@
 
 This folder is the single source of truth for the project. AI tools must read it before writing any code.
 
-- `guides/`  : How to work (workflow, coding rules, prompting tips, definition of done) and hosting (05-oracle-cloud)
+- `guides/`  : How to work (workflow, coding rules, prompting tips, definition of done) and hosting (05-vps-setup)
 - `specs/`   : What to build (requirements, pages, architecture, data model, API, admin, design, roadmap)
 - `tasks/`   : Step-by-step build plan, one file per phase (1–11)
 - `logo/`    : Logo candidates (final choice is an open question)

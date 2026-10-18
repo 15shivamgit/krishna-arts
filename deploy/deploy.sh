@@ -9,7 +9,7 @@ APP_DIR=$(cd "$(dirname "$0")/.." && pwd)
 cd "$APP_DIR"
 
 if [ ! -f .env ]; then
-  echo "No .env in $APP_DIR. Create it first (docs/guides/05-oracle-cloud.md, step 7)." >&2
+  echo "No .env in $APP_DIR. Create it first (docs/guides/05-vps-setup.md, step 5)." >&2
   exit 1
 fi
 

@@ -43,4 +43,4 @@ Sample paintings, banners, media and testimonials are marked "(Sample)" / "[Samp
 `src/app` pages and API routes, `src/components` UI, `src/lib` helpers, `src/i18n` English/Hindi text, `src/services` business logic, `prisma` schema, migrations and seed, `public/brand` logo files, `public/placeholders` sample images, `tests` unit and database tests, `deploy` server scripts.
 
 ## Hosting
-Production runs on one Linux server (Node 22, PM2, Nginx, MySQL), for now an Oracle Cloud Always Free machine: see `docs/guides/05-oracle-cloud.md`. Updates: `bash ~/krishna-arts/deploy/deploy.sh` on the server.
+For now the site runs only locally. Production will run on one Ubuntu VPS (Node 22, PM2, Nginx, MySQL): see `docs/guides/05-vps-setup.md`. Updates then: `bash ~/krishna-arts/deploy/deploy.sh` on the server.

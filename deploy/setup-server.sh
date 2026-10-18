@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# One-time setup of an Ubuntu 24.04 server for Krishna Arts (docs/guides/05-oracle-cloud.md,
+# One-time setup of an Ubuntu 24.04 VPS for Krishna Arts (docs/guides/05-vps-setup.md,
 # docs/specs/11-deployment.md). Safe to run again: every step checks what is already there.
 #
-# Usage, as the default "ubuntu" user (not root):
+# Usage, as a normal user with sudo rights (not root; the guide creates one):
 #   bash setup-server.sh
 #
-# Installs Node 22, PM2, Nginx, Certbot and MySQL; opens ports 80/443 in the server firewall;
+# Installs Node 22, PM2, Nginx, Certbot and MySQL; turns on the firewall (SSH, HTTP, HTTPS only);
 # creates the database and its own user; creates a read-only GitHub deploy key.
 set -euo pipefail
 
@@ -39,8 +39,7 @@ fi
 step "System packages"
 sudo apt-get update -y
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-  ca-certificates curl git nginx mysql-server certbot python3-certbot-nginx \
-  iptables-persistent netfilter-persistent
+  ca-certificates curl git ufw nginx mysql-server certbot python3-certbot-nginx
 
 step "Node.js 22 and PM2"
 if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
@@ -51,14 +50,12 @@ node -v
 command -v pm2 >/dev/null || sudo npm install -g pm2
 pm2 -v
 
-step "Firewall: allow web traffic (Oracle's Ubuntu image blocks everything except SSH)"
-for port in 80 443; do
-  if ! sudo iptables -C INPUT -p tcp --dport "$port" -m state --state NEW -j ACCEPT 2>/dev/null; then
-    # Insert before Oracle's final REJECT rule.
-    sudo iptables -I INPUT 5 -p tcp --dport "$port" -m state --state NEW -j ACCEPT
-  fi
-done
-sudo netfilter-persistent save
+step "Firewall: only SSH, HTTP and HTTPS from outside (MySQL and the app stay private)"
+# SSH first, so turning the firewall on never locks us out.
+sudo ufw allow OpenSSH
+sudo ufw allow "Nginx Full"
+sudo ufw --force enable
+sudo ufw status
 
 step "MySQL: database ${APP_DB} and user ${APP_DB_USER} (rights on this database only)"
 sudo mysql -e "CREATE DATABASE IF NOT EXISTS ${APP_DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
@@ -89,9 +86,9 @@ sort -u -o "$HOME/.ssh/known_hosts" "$HOME/.ssh/known_hosts"
 step "Done"
 cat <<EOF
 
-Next steps (docs/guides/05-oracle-cloud.md):
+Next steps (docs/guides/05-vps-setup.md):
 1. Add this key in GitHub: repository > Settings > Deploy keys > Add deploy key
-   (title "oracle-server", leave "Allow write access" OFF):
+   (title "vps", leave "Allow write access" OFF):
 
 $(cat "${DEPLOY_KEY}.pub")
 
