@@ -23,7 +23,7 @@ export default async function AccountLayout({
   const t = await getTranslations("account");
 
   return (
-    <ClientMessages namespaces={["account", "auth", "orders", "custom"]}>
+    <ClientMessages namespaces={["account", "auth", "orders", "custom", "reviews"]}>
       <div className="container grid grid-cols-1 gap-6 py-8 md:grid-cols-[14rem_1fr] md:gap-10 md:py-12">
         {/* min-w-0: lets the account menu scroll sideways on phones instead of widening the page. */}
         <aside className="min-w-0">
