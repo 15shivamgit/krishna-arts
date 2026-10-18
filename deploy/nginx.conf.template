@@ -1,0 +1,34 @@
+# Nginx site for Krishna Arts; deploy/setup-https.sh fills in DOMAIN and Certbot adds HTTPS.
+# The app listens on 127.0.0.1:3000 only (ecosystem.config.cjs); Nginx is the one public door.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name DOMAIN;
+
+    # Uploads go straight from the browser to Cloudinary; API bodies are small.
+    client_max_body_size 2m;
+
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_proxied any;
+    gzip_types text/plain text/css application/javascript application/json application/xml image/svg+xml;
+
+    # Hashed build files never change: cache them for a year.
+    location /_next/static/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # The app trusts exactly one proxy hop (TRUSTED_PROXY_HOPS=1) for rate limits.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+}

@@ -2,6 +2,14 @@
 
 One Next.js app (store + admin + API), so client and API are always on the same origin.
 
+## Now: Option A on an Oracle Cloud Always Free machine (owner, 2026-10-18)
+The Option A setup below on a free Oracle Cloud VM (Ampere A1, 2 OCPU / 4 GB, Ubuntu 24.04, Mumbai
+or Hyderabad) until the shop pays for a VPS; then the same steps run on the VPS. Step-by-step
+guide: `docs/guides/05-oracle-cloud.md`. Scripts in `deploy/`: `setup-server.sh` (packages,
+firewall, database and user, deploy key), `setup-https.sh` (Nginx + Let's Encrypt), `deploy.sh`
+(release steps below), `install-cron.sh` and `backup.sh`; PM2 reads `ecosystem.config.cjs`.
+Address until a domain is bought: a free DuckDNS subdomain. Backups stay on the machine for now.
+
 ## Option A (recommended): one small VPS
 - VPS with 2 GB RAM in Mumbai (Hostinger / DigitalOcean / Lightsail).
 - Node 22, `npm run build`, run `next start` with PM2; Nginx in front (HTTPS with Let's Encrypt, gzip, `client_max_body_size` small since uploads go straight to Cloudinary).
