@@ -30,7 +30,8 @@ Storefront pages never read cookies while rendering; cart count and account icon
 
 ## JavaScript and assets
 - Server Components by default; client components only for cart, filters, gallery, forms.
-- Dynamic import: image zoom, admin charts, Razorpay script (checkout only), YouTube embeds (click-to-load thumbnail).
+- Dynamic import: image zoom, admin charts, Razorpay script (checkout only), YouTube embeds (click-to-load thumbnail), menu and cart drawers (downloaded when idle after load, or on first tap).
+- The stylesheet is one cached CSS file, not inlined (inlining duplicated it in the React payload).
 - No animation library on the storefront; CSS only.
 - Fonts via `next/font`, self-hosted, `display: swap`, only the weights used.
 - Google Analytics with `next/script` `lazyOnload`.
