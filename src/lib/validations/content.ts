@@ -32,7 +32,8 @@ export const bannerInputSchema = z
       .min(1, "Add the banner image.")
       .pipe(imageUrlSchema),
     mobileImageUrl: optionalImageUrl,
-    titleEn: requiredText("the English title", 120, 2),
+    // Owner request 2026-10-18: a banner can be just a picture; every text is optional.
+    titleEn: optionalText(120),
     titleHi: optionalText(120),
     subtitleEn: optionalText(200),
     subtitleHi: optionalText(200),

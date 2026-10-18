@@ -118,6 +118,16 @@ describe("content input", () => {
     expect(fields.endsAt).toBe("The end must be after the start.");
   });
 
+  it("banner: a picture alone is enough (no title, subtitle or button)", () => {
+    const parsed = bannerInputSchema.parse({
+      imageUrl: "/placeholders/banner-1.webp",
+      titleEn: "",
+      subtitleEn: "",
+      ctaLabelEn: "",
+    });
+    expect(parsed).toMatchObject({ titleEn: null, subtitleEn: null, ctaLabelEn: null });
+  });
+
   it("banner: datetime-local values are India time", () => {
     const parsed = bannerInputSchema.parse({
       imageUrl: "/placeholders/banner.webp",

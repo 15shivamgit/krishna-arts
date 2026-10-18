@@ -108,6 +108,12 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
       >
         {slides.map((slide, slideIndex) => {
           const first = slideIndex === 0;
+          // A picture-only banner (owner request 2026-10-18) has no overlay or gradient.
+          const hasText = Boolean(
+            slide.title || slide.subtitle || (slide.ctaLabel && slide.ctaHref),
+          );
+          // The picture still needs a name for screen readers when the banner links somewhere.
+          const alt = slide.title || t("slide", { number: slideIndex + 1, total: slides.length });
           return (
             <div
               key={slide.id}
@@ -136,7 +142,7 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
                       <span className="absolute inset-0 sm:hidden">
                         <StoreImage
                           src={slide.mobileImageUrl}
-                          alt={slide.title}
+                          alt={alt}
                           sizes={SLIDE_SIZES}
                           priority={first}
                         />
@@ -144,7 +150,7 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
                       <span className="absolute inset-0 hidden sm:block">
                         <StoreImage
                           src={slide.imageUrl}
-                          alt={slide.title}
+                          alt={alt}
                           sizes={SLIDE_SIZES}
                           priority={first}
                         />
@@ -153,35 +159,44 @@ export function HeroSlider({ slides }: { slides: HeroBanner[] }) {
                   ) : (
                     <StoreImage
                       src={slide.imageUrl}
-                      alt={slide.title}
+                      alt={alt}
                       sizes={SLIDE_SIZES}
                       priority={first}
                     />
                   )}
                 </span>
                 {/* Dark gradient at the bottom keeps the white copy readable on any photo. */}
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
-                />
+                {hasText ? (
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
+                  />
+                ) : null}
               </BannerLink>
-              <div className="pointer-events-none absolute inset-x-0 bottom-0">
-                <div className="container pb-12 sm:pb-14">
-                  <div className="max-w-xl space-y-2 text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
-                    <h2 className="text-balance text-white">{slide.title}</h2>
-                    {slide.subtitle ? (
-                      <p className="text-base text-white/90 md:text-lg">{slide.subtitle}</p>
-                    ) : null}
-                    {slide.ctaLabel && slide.ctaHref ? (
-                      <div className="pointer-events-auto pt-2 [text-shadow:none]">
-                        <BannerLink href={slide.ctaHref} className={buttonVariants({ size: "lg" })}>
-                          {slide.ctaLabel}
-                        </BannerLink>
-                      </div>
-                    ) : null}
+              {hasText ? (
+                <div className="pointer-events-none absolute inset-x-0 bottom-0">
+                  <div className="container pb-12 sm:pb-14">
+                    <div className="max-w-xl space-y-2 text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
+                      {slide.title ? (
+                        <h2 className="text-balance text-white">{slide.title}</h2>
+                      ) : null}
+                      {slide.subtitle ? (
+                        <p className="text-base text-white/90 md:text-lg">{slide.subtitle}</p>
+                      ) : null}
+                      {slide.ctaLabel && slide.ctaHref ? (
+                        <div className="pointer-events-auto pt-2 [text-shadow:none]">
+                          <BannerLink
+                            href={slide.ctaHref}
+                            className={buttonVariants({ size: "lg" })}
+                          >
+                            {slide.ctaLabel}
+                          </BannerLink>
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : null}
             </div>
           );
         })}

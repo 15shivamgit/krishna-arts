@@ -421,7 +421,7 @@ export const getBanners = unstable_cache(
         id: row.id,
         imageUrl: row.imageUrl,
         mobileImageUrl: row.mobileImageUrl,
-        title: pick(locale, row.titleEn, row.titleHi),
+        title: row.titleEn ? pick(locale, row.titleEn, row.titleHi) : "",
         subtitle: row.subtitleEn ? pick(locale, row.subtitleEn, row.subtitleHi) : null,
         ctaLabel: row.ctaLabelEn ? pick(locale, row.ctaLabelEn, row.ctaLabelHi) : null,
         ctaHref: row.ctaHref,

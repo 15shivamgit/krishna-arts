@@ -10,7 +10,7 @@ export interface AdminBanner {
   id: string;
   imageUrl: string;
   mobileImageUrl: string | null;
-  titleEn: string;
+  titleEn: string | null;
   titleHi: string | null;
   subtitleEn: string | null;
   subtitleHi: string | null;

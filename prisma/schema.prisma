@@ -469,7 +469,7 @@ model Banner {
   id             String    @id @default(cuid())
   imageUrl       String    @db.VarChar(500)
   mobileImageUrl String?   @db.VarChar(500)
-  titleEn        String    @db.VarChar(120)
+  titleEn        String?   @db.VarChar(120) // optional: a banner can be just a picture
   titleHi        String?   @db.VarChar(120)
   subtitleEn     String?   @db.VarChar(200)
   subtitleHi     String?   @db.VarChar(200)

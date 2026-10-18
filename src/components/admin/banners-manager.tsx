@@ -61,7 +61,7 @@ export function BannersManager({
       items={items}
       isEnabled={(item) => item.isActive}
       enabledLabel="Active"
-      itemName={(item) => item.titleEn}
+      itemName={(item) => item.titleEn ?? "Banner without text"}
       empty="No banners yet. Add a big photo for the top of the home page."
       viewHref="/"
       note={`Up to ${MAX_ACTIVE_BANNERS} banners can be active at once; they slide one after another.`}
@@ -70,7 +70,7 @@ export function BannersManager({
       toForm={(item) => ({
         imageUrl: item.imageUrl,
         mobileImageUrl: item.mobileImageUrl ?? "",
-        titleEn: item.titleEn,
+        titleEn: item.titleEn ?? "",
         titleHi: item.titleHi ?? "",
         subtitleEn: item.subtitleEn ?? "",
         subtitleHi: item.subtitleHi ?? "",
@@ -91,7 +91,11 @@ export function BannersManager({
             className="aspect-[16/7] w-28 shrink-0 rounded-media border border-border object-cover"
           />
           <div className="min-w-0 space-y-1">
-            <p className="truncate font-medium">{item.titleEn}</p>
+            <p className="truncate font-medium">
+              {item.titleEn ?? (
+                <span className="text-muted-foreground">Picture only (no text)</span>
+              )}
+            </p>
             {item.subtitleEn ? (
               <p className="truncate text-xs text-muted-foreground">{item.subtitleEn}</p>
             ) : null}
@@ -142,7 +146,12 @@ export function BannersManager({
                 invalid={Boolean(errors.mobileImageUrl)}
               />
             </Field>
-            {text("titleEn", "Title (English)", 120)}
+            {text(
+              "titleEn",
+              "Title (English)",
+              120,
+              "Optional. Leave all texts empty for a picture-only banner.",
+            )}
             {text("titleHi", "Title (Hindi)", 120, "Optional.")}
             {text("subtitleEn", "Subtitle (English)", 200, "Optional.")}
             {text("subtitleHi", "Subtitle (Hindi)", 200, "Optional.")}
