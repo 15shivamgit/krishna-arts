@@ -34,8 +34,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Meta tags in <head> for every client, including WhatsApp and smaller crawlers.
   htmlLimitedBots: /.*/,
-  // Inline the small Tailwind stylesheet so it does not block rendering (14-performance-and-motion.md).
-  experimental: { inlineCss: true },
+  // The stylesheet stays a cached file: inlining it also copied it into the React payload, so every
+  // page carried it twice (HTML 51 -> 25 KB gzip on Home, less main-thread work; DECISIONS.md).
   // PDFs read the Noto fonts from assets/fonts at runtime; keep them in traced server output.
   outputFileTracingIncludes: { "/api/**": ["./assets/fonts/**"] },
   images: {

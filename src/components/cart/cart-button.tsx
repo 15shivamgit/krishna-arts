@@ -1,11 +1,17 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
-import { CartDrawer } from "@/components/cart/cart-drawer";
+import { useIdlePreload } from "@/components/layout/use-idle-preload";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+// Like the menu drawer: out of the first load, fetched when idle or when the cart first opens.
+const loadDrawer = () => import("@/components/cart/cart-drawer");
+const CartDrawer = dynamic(() => loadDrawer().then((m) => m.CartDrawer), { ssr: false });
 
 /**
  * Header cart icon with the count. It is a link to /cart (works without JavaScript); with
@@ -13,7 +19,13 @@ import { cn } from "@/lib/utils";
  */
 export function CartButton({ className }: { className: string }) {
   const t = useTranslations("cart");
-  const { count, bump, setOpen } = useCart();
+  const { count, bump, open, setOpen } = useCart();
+  const [used, setUsed] = useState(false);
+  useIdlePreload(loadDrawer);
+  useEffect(() => {
+    if (open) setUsed(true);
+  }, [open]);
+
   return (
     <>
       <Link
@@ -42,7 +54,7 @@ export function CartButton({ className }: { className: string }) {
           </span>
         ) : null}
       </Link>
-      <CartDrawer />
+      {used || open ? <CartDrawer /> : null}
     </>
   );
 }

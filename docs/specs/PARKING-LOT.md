@@ -24,3 +24,4 @@
 - Hindi labels in the admin panel
 - "Create painting from this custom request" in admin
 - Automatic Razorpay refund from the admin Cancel action
+- Upgrade to Next.js 16: lets next-intl precompile the translations, about 11 KB less JS (gzip) on every page (its message formatter is the largest part of our own first-load JS)
