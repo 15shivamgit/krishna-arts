@@ -50,6 +50,7 @@
 - **WishlistItem**: id, userId, paintingId, createdAt. Unique (userId, paintingId); deleted with the user or the painting.
 - **NewsletterSubscriber**: id, email (unique), locale (en/hi), createdAt
 - **Testimonial**: id, name, city?, quoteEn, quoteHi?, photoUrl? (the buyer), homePhotoUrl? (the painting on their wall, 2026-10-18), rating? (1-5 stars, 2026-10-18), isPublished, sortOrder, createdAt, updatedAt
+- **Review** (2026-10-18): id, paintingId, userId, orderItemId (unique; the delivered order line that proves the purchase), rating (1-5, DB CHECK), body, photoUrl? (Cloudinary `krishna-arts/reviews` only), status PENDING | APPROVED | REJECTED, displayName ("Asha D.", captured when written), city? (from the order address), approvedAt?, createdAt, updatedAt. Unique (userId, paintingId): one review per buyer and painting. Cascades with the painting, user or order line.
 - **ContactMessage**: id, name, email, phone?, message, isRead, createdAt
 - **Setting**: key (PK), value (Json), updatedAt. Keys listed in 06-admin-module.md (Settings).
 

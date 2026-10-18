@@ -18,7 +18,7 @@ Patterns taken from reference sites are explained in 10-reference-sites.md.
 4. Artist's pick: one painting large with its first paragraph, "Buy for ₹…" and "Ask on WhatsApp" (Settings > Home and About; Automatic = first available featured). Hidden when there is none.
 5. Awards and recognition (Settings, up to 6) with the four promises (Handmade original, Certificate of authenticity, Safe packaging, Secure online payment) under them.
 6. Meet the artists: photo of the couple, 3–4 lines of their story, link to About.
-7. Reviews (Admin > Testimonials, up to 6): stars when given; with a photo of the painting in a buyer's home the cards lead with it and the section is "In our buyers' homes", else "What our buyers say". Swipe row on phones. Hidden if there are none.
+7. Reviews (Admin > Testimonials plus approved buyer reviews, up to 6: the 3 newest buyer reviews first, then testimonials, then more buyer reviews; 2026-10-18): stars when given; buyer reviews say "Verified buyer · <painting>" with a link; with a photo of the painting in a buyer's home the cards lead with it and the section is "In our buyers' homes", else "What our buyers say". Swipe row on phones. Hidden if there are none.
 8. As seen in: news channel logos/photos, mela and CM visit photos (from MediaItem), link to About.
 9. FAQ (owner request 2026-10-17), just above the footer: the first 6 questions from Settings > FAQ in two accordion columns, "All questions" link to /faq. Hidden if there are none.
 
@@ -39,6 +39,7 @@ Patterns taken from reference sites are explained in 10-reference-sites.md.
 - Buttons: Add to cart, Buy now (adds to cart and opens checkout), Ask on WhatsApp (prefilled with the painting name and link).
 - Share button (WhatsApp, copy link).
 - Short notes: "Comes with a certificate of authenticity", returns summary with link to the returns policy.
+- Buyer reviews (2026-10-18): under the title "★ 4.8 out of 5 · 5 reviews" links to a "Buyer reviews" section below the details: the average, then up to 20 approved reviews (stars, words, the buyer's photo, "Asha D., Patna", "Verified buyer", month). Hidden when there are none. Product JSON-LD gets aggregateRating and up to 5 reviews.
 - Sold paintings stay visible with a "Sold" badge and a "Order a similar custom painting" button instead of Add to cart.
 - Below: "You may also like" (up to 8): available paintings from the same category, then other categories at a similar price (half to double, closest first), then any other available painting, and last sold ones from the same category; a swipeable row on phones, a 4-column grid from 1024 px; link "More from <category>".
 
@@ -67,7 +68,7 @@ All questions from Settings > FAQ as one accordion (native details/summary, no J
 Form (name, email, phone, message), WhatsApp button, phone, email, social links, city/state (no full address unless owners want it).
 
 ## Account (customer dashboard, /account)
-Wishlist (saved paintings as shop cards; the heart removes one), profile photo on the Profile page, My Orders (status timeline, courier and tracking number, certificate download after delivery), My Custom Requests (status, quote, admin message, accept/decline, pay), Saved Addresses, Profile (name, phone, change password).
+Wishlist (saved paintings as shop cards; the heart removes one), profile photo on the Profile page, My Orders (status timeline, courier and tracking number, certificate download after delivery; after delivery each painting has "Write a review": 1-5 stars, at least 10 characters, an optional photo; it then shows "Waiting for approval" / "Shown on the website" / "Not shown" and "Edit review", and an edit waits for approval again), My Custom Requests (status, quote, admin message, accept/decline, pay), Saved Addresses, Profile (name, phone, change password).
 
 ## Auth
 Login, Register, Forgot password, Reset password. Simple forms, show/hide password, clear error messages.

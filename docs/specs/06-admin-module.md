@@ -10,7 +10,7 @@ Built in Phases 4 and 5, before the storefront, modelled on the Kratavo admin (`
 ## Layout (AdminShell)
 - Top bar: menu button (mobile), "Krishna Arts admin", "Signed in as <name>", logout.
 - Sidebar (desktop, collapsible to icons, choice remembered) / drawer (below 1024px):
-  Dashboard, Orders, Custom requests, Paintings, Categories, Banners, Media, Testimonials, Customers, Messages, Settings, View store.
+  Dashboard, Orders, Custom requests, Paintings, Categories, Banners, Media, Testimonials, Reviews (badge: reviews waiting, 2026-10-18), Customers, Messages, Settings, View store.
 - Sidebar shows counts as badges: orders to pack, new custom requests, unread messages.
 
 ## Shared components (copy from Kratavo, restyle with our tokens)
@@ -92,6 +92,9 @@ Emails from the footer sign-up: list with search, language and date; export CSV 
 
 ### 8. Testimonials
 Name, city, quote EN + HI, photo (optional), photo of the painting in their home (optional), stars 1-5 (optional), published, order. Home shows the section only when at least one is published; with at least one home photo it is called "In our buyers' homes".
+
+### 8a. Reviews (owner request 2026-10-18)
+Buyer reviews of delivered paintings in three tabs: To approve, On the website, Hidden. Each shows the stars, words, photo, painting (opens the shop page), customer name, email and order number, and the public name ("Asha D., Patna"). Approve shows it on the painting page and the home reviews section; Hide / Don't show takes it off; Delete (confirm) removes it and lets the buyer write a new one. The owners get an email for every new or changed review.
 
 ### 9. Customers
 - List: name, email, phone, orders count, total spent, joined, role, active. Search, filter by role. Export.

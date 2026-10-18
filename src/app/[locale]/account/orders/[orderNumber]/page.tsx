@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CancelOrderButton, CopyText } from "@/components/account/order-actions";
 import { OrderProgress, OrderStatusChip } from "@/components/account/order-status-badge";
+import { ReviewForm } from "@/components/account/review-form";
 import { StoreImage } from "@/components/storefront/store-image";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -13,6 +14,7 @@ import { requireUserPage } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { whatsappHref } from "@/lib/whatsapp";
 import { getCustomerOrder } from "@/services/customer-orders";
+import { myReviews } from "@/services/reviews";
 
 type Props = { params: Promise<{ locale: string; orderNumber: string }> };
 
@@ -39,10 +41,18 @@ export default async function OrderPage({ params }: Props) {
   const user = await requireUserPage(locale, `/account/orders/${orderNumber}`);
   const order = await getCustomerOrder(user.id, orderNumber);
   if (!order) notFound();
-  const [t, tc, settings] = await Promise.all([
+  const delivered = order.status === "DELIVERED";
+  const [t, tc, settings, reviews] = await Promise.all([
     getTranslations("orders"),
     getTranslations("checkout"),
     getSettings(),
+    // Buyers review a painting once it is delivered (owner request 2026-10-18).
+    delivered
+      ? myReviews(
+          user.id,
+          order.lines.map((line) => line.paintingId),
+        )
+      : ({} as Awaited<ReturnType<typeof myReviews>>),
   ]);
 
   const labels = Object.fromEntries(STATUSES.map((status) => [status, t(status)])) as Record<
@@ -170,6 +180,13 @@ export default async function OrderPage({ params }: Props) {
                     </a>
                   ) : order.status !== "CANCELLED" ? (
                     <p className="text-xs text-muted-foreground">{t("certificateSoon")}</p>
+                  ) : null}
+                  {delivered ? (
+                    <ReviewForm
+                      orderItemId={line.id}
+                      title={line.title}
+                      review={reviews[line.paintingId] ?? null}
+                    />
                   ) : null}
                 </div>
               </li>

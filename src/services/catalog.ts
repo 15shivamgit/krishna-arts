@@ -5,8 +5,10 @@ import { CACHE_TAGS } from "@/lib/cache";
 import type { PageMeta } from "@/lib/api-response";
 import { getPrisma } from "@/lib/prisma";
 import { effectivePrice, isOfferActive } from "@/lib/pricing";
+import { HOME_REVIEWS_LIMIT, mergeHomeReviews } from "@/lib/home-reviews";
 import { normalizeTag } from "@/lib/tags";
 import { treeOrder } from "@/services/categories";
+import { readLatestReviews } from "@/services/reviews";
 import { formatSize } from "@/lib/size";
 import type { ShopQuery } from "@/lib/validations/catalog";
 
@@ -519,17 +521,23 @@ export interface TestimonialEntry {
   photoUrl: string | null;
   homePhotoUrl: string | null;
   rating: number | null;
+  /** Set for an approved buyer review (owner request 2026-10-18): the painting they bought. */
+  painting: { slug: string; title: string } | null;
 }
 
+/** Home reviews: approved buyer reviews and the owners' testimonials (lib/home-reviews.ts). */
 export const getTestimonials = unstable_cache(
   (locale: Locale) =>
     withBuildFallback(async () => {
-      const rows = await getPrisma().testimonial.findMany({
-        where: { isPublished: true },
-        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-        take: 6,
-      });
-      return rows.map((row) => ({
+      const [rows, reviews] = await Promise.all([
+        getPrisma().testimonial.findMany({
+          where: { isPublished: true },
+          orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+          take: HOME_REVIEWS_LIMIT,
+        }),
+        readLatestReviews(HOME_REVIEWS_LIMIT),
+      ]);
+      const testimonials: TestimonialEntry[] = rows.map((row) => ({
         id: row.id,
         name: pick(locale, row.name, null),
         city: row.city,
@@ -537,8 +545,23 @@ export const getTestimonials = unstable_cache(
         photoUrl: row.photoUrl,
         homePhotoUrl: row.homePhotoUrl,
         rating: row.rating,
+        painting: null,
       }));
+      const buyers: TestimonialEntry[] = reviews.map((review) => ({
+        id: `review-${review.id}`,
+        name: review.name,
+        city: review.city,
+        quote: review.body,
+        photoUrl: null,
+        homePhotoUrl: review.photoUrl,
+        rating: review.rating,
+        painting: {
+          slug: review.painting.slug,
+          title: pick(locale, review.painting.titleEn, review.painting.titleHi),
+        },
+      }));
+      return mergeHomeReviews(buyers, testimonials);
     }, [] as TestimonialEntry[]),
   ["testimonials"],
-  { tags: [CACHE_TAGS.testimonials], revalidate: REVALIDATE },
+  { tags: [CACHE_TAGS.testimonials, CACHE_TAGS.reviews], revalidate: REVALIDATE },
 );

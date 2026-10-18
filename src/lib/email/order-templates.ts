@@ -352,3 +352,29 @@ export function customDeclinedAlertEmail(
     action: { label: "Open the request", url: input.adminUrl },
   });
 }
+
+export function reviewAlertEmail(
+  ctx: TemplateContext,
+  input: {
+    to: string;
+    customer: string;
+    painting: string;
+    rating: number;
+    body: string;
+    hasPhoto: boolean;
+    edited: boolean;
+    adminUrl: string;
+  },
+) {
+  return build(input.to, `New ${input.rating}★ review: ${input.painting}`, {
+    siteName: ctx.siteName,
+    heading: input.edited ? "A buyer changed their review" : "New painting review",
+    paragraphs: [
+      `${input.customer} gave ${input.painting} ${input.rating} out of 5 stars.`,
+      input.body.length > 400 ? `${input.body.slice(0, 400)}…` : input.body,
+      input.hasPhoto ? "A photo is attached." : "",
+      "It shows on the website only after you approve it.",
+    ].filter(Boolean),
+    action: { label: "Open reviews", url: input.adminUrl },
+  });
+}

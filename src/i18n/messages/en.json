@@ -240,7 +240,10 @@
     "dateInvalid": "Choose a date.",
     "dateFuture": "Choose a date after today.",
     "imagesMax": "Add at most 3 photos.",
-    "imagesUpload": "A photo did not upload. Remove it and add it again."
+    "imagesUpload": "A photo did not upload. Remove it and add it again.",
+    "ratingRequired": "Choose 1 to 5 stars.",
+    "reviewMin": "Write at least 10 characters.",
+    "reviewNotAllowed": "You can review a painting once it has been delivered to you."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -317,7 +320,13 @@
     "percentOff": "{percent}% off",
     "regularPrice": "Regular price",
     "offerEnds": "Offer ends {date}",
-    "tags": "Hashtags"
+    "tags": "Hashtags",
+    "reviewsTitle": "Buyer reviews",
+    "reviewsSummary": "{average} out of 5 · {count, plural, one {# review} other {# reviews}}",
+    "reviewsCount": "Based on {count, plural, one {# review} other {# reviews}} from buyers",
+    "ratedStars": "Rated {rating} out of 5",
+    "verifiedBuyer": "Verified buyer",
+    "reviewPhoto": "The buyer's photo of this painting"
   },
   "about": {
     "title": "Our story",
@@ -672,5 +681,34 @@
     "seeAll": "See all results for “{term}”",
     "none": "No paintings match “{term}”. Press Enter to search the whole shop.",
     "min": "Type at least 2 characters to search."
+  },
+  "reviews": {
+    "write": "Write a review",
+    "edit": "Edit review",
+    "writeFor": "Write a review of {title}",
+    "editFor": "Edit your review of {title}",
+    "formLabel": "Your review of {title}",
+    "rating": "Your rating",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "body": "Your review",
+    "bodyHint": "How does the painting look in your home? At least 10 characters.",
+    "photo": "Photo of the painting (optional)",
+    "photoHint": "A photo of the painting on your wall helps other buyers. JPG, PNG or WebP.",
+    "photoAlt": "Your photo",
+    "addPhoto": "Add photo",
+    "removePhoto": "Remove photo",
+    "uploading": "Uploading…",
+    "uploadFailed": "That photo could not be uploaded. Use a JPG, PNG or WebP photo and try again.",
+    "uploadsOff": "Photo upload is not available right now. You can send your review without it.",
+    "editNote": "After you change it, your review waits for our approval again.",
+    "send": "Send review",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "thanks": "Thank you! Your review will appear on the website after we check it.",
+    "status": {
+      "PENDING": "Waiting for approval",
+      "APPROVED": "Shown on the website",
+      "REJECTED": "Not shown on the website"
+    }
   }
 }

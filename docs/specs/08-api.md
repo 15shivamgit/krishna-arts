@@ -40,6 +40,10 @@ Storefront pages read services directly on the server; these routes serve client
 - GET /api/orders/[orderNumber]/invoice (PDF download)
 - GET /api/orders/[orderNumber]/certificate/[itemId] (PDF download, after DELIVERED; otherwise 409)
 
+## Reviews (U, 2026-10-18)
+- POST /api/uploads/review/sign (signed upload to `krishna-arts/reviews`, 30 per hour)
+- POST /api/reviews `{ orderItemId, rating (1-5), body (10-1500), photoUrl? (only our reviews folder) }` (10 per hour). The line must be in the caller's own DELIVERED order, otherwise 403 with `fields._ = "validation.reviewNotAllowed"`. A second review of the same painting edits the first; every new or edited review is PENDING. Returns `{ id, paintingId, rating, body, photoUrl, status }` (201).
+
 ## Custom requests (U)
 Requests are addressed by their number (`KAC-2026-0001`); another customer's number is a 404.
 - POST /api/uploads/custom-request/sign (signed upload to `krishna-arts/custom-requests`, 30 per hour)
@@ -76,6 +80,7 @@ Requests are addressed by their number (`KAC-2026-0001`); another customer's num
 | Custom requests | GET /custom-requests; GET, PATCH /custom-requests/[id] (`{ from, to, courierName?, trackingNumber? }` or `{ note }`); POST /custom-requests/[id]/quote `{ quotedPrice, advancePercent, estimatedDays, message? }`; POST /custom-requests/[id]/cancel `{ from, reason }` |
 | Customers | GET /customers; GET, PATCH /customers/[id] (isActive, role) |
 | Messages | GET /messages; PATCH, DELETE /messages/[id] |
+| Reviews | GET /reviews?status=PENDING|APPROVED|REJECTED (cursor); PATCH /reviews/[id] `{ status: APPROVED | REJECTED }`; DELETE /reviews/[id] (all revalidate `reviews` and the painting) |
 | Subscribers | GET /subscribers (`search`); DELETE /subscribers/[id] |
 | Settings | GET, PUT /settings (only the keys sent; each validated); GET /settings/sample-certificate (PDF) |
 | Export | GET /export/[resource]?format=csv\|xlsx\|pdf&<list filters> (orders, paintings, customers, custom-requests, subscribers; up to 10,000 rows) |

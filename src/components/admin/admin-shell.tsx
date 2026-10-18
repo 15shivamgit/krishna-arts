@@ -16,6 +16,7 @@ import {
   Palette,
   Settings,
   ShoppingCart,
+  Star,
   Store,
   TicketPercent,
   Users,
@@ -42,6 +43,8 @@ export interface AdminBadges {
   ordersToPack: number;
   newCustomRequests: number;
   unreadMessages: number;
+  /** Buyer reviews waiting for approval. */
+  pendingReviews: number;
 }
 
 interface NavItem {
@@ -68,6 +71,7 @@ const NAV: NavItem[] = [
   { href: "/admin/blog", label: "Blog", icon: BookOpen },
   { href: "/admin/media", label: "Media", icon: Newspaper },
   { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+  { href: "/admin/reviews", label: "Reviews", icon: Star, badge: "pendingReviews" },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/messages", label: "Messages", icon: Mail, badge: "unreadMessages" },
   { href: "/admin/subscribers", label: "Subscribers", icon: MailPlus },
@@ -195,7 +199,8 @@ export function AdminShell({
     });
   }
 
-  const waiting = badges.ordersToPack + badges.newCustomRequests + badges.unreadMessages;
+  const waiting =
+    badges.ordersToPack + badges.newCustomRequests + badges.unreadMessages + badges.pendingReviews;
 
   return (
     <ToastProvider>

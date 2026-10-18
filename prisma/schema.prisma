@@ -53,6 +53,12 @@ enum CustomStatus {
   CANCELLED
 }
 
+enum ReviewStatus {
+  PENDING // waiting for the owners
+  APPROVED // shown on the website
+  REJECTED
+}
+
 enum CouponKind {
   PERCENT
   FLAT
@@ -99,6 +105,7 @@ model User {
   passwordResets PasswordResetToken[]
   cart           Cart?
   orders         Order[]
+  reviews        Review[]
   wishlistItems  WishlistItem[]
   customRequests CustomRequest[]
 
@@ -199,6 +206,7 @@ model Painting {
   category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images         PaintingImage[]
   tags           PaintingTag[]
+  reviews        Review[]
   stockMovements StockMovement[]
   cartItems      CartItem[]
   orderItems     OrderItem[]
@@ -343,6 +351,7 @@ model OrderItem {
 
   order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   painting Painting @relation(fields: [paintingId], references: [id], onDelete: Restrict)
+  review   Review?
 
   @@index([orderId])
   @@index([paintingId])
@@ -681,4 +690,35 @@ model PaintingTag {
   @@id([paintingId, tagId])
   @@index([tagId])
   @@map("painting_tags")
+}
+
+// A buyer's review of a painting they received (owner request 2026-10-18): 1-5 stars, text and an
+// optional photo, shown only after the owners approve it. One per buyer and painting; the order
+// item is the proof of purchase.
+model Review {
+  id          String       @id @default(cuid())
+  paintingId  String
+  userId      String
+  orderItemId String       @unique
+  rating      Int          @db.TinyInt
+  body        String       @db.Text
+  photoUrl    String?      @db.VarChar(500)
+  status      ReviewStatus @default(PENDING)
+  /**
+   * Shown to the public as "Asha D., Patna" (captured when written).
+   */
+  displayName String       @db.VarChar(80)
+  city        String?      @db.VarChar(100)
+  approvedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  painting  Painting  @relation(fields: [paintingId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, paintingId])
+  @@index([paintingId, status, createdAt])
+  @@index([status, createdAt])
+  @@map("reviews")
 }

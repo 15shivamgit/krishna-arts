@@ -11,6 +11,8 @@ export const CACHE_TAGS = {
   banners: "banners",
   media: "media",
   testimonials: "testimonials",
+  /** Approved buyer reviews (painting pages and the home reviews section). */
+  reviews: "reviews",
   settings: "settings",
   dashboard: "dashboard",
   blog: "blog",
@@ -58,6 +60,16 @@ export function revalidateBlog(slugs: readonly (string | null | undefined)[] = [
 
 export function revalidateTestimonials(): void {
   revalidateTag(CACHE_TAGS.testimonials);
+  revalidateHome();
+}
+
+/** A review was approved, hidden or deleted: its painting page and the home page change. */
+export function revalidateReviews(slugs: readonly (string | null | undefined)[] = []): void {
+  revalidateTag(CACHE_TAGS.reviews);
+  for (const slug of new Set(slugs)) {
+    if (slug) revalidateTag(CACHE_TAGS.painting(slug));
+  }
+  revalidateTag(CACHE_TAGS.dashboard);
   revalidateHome();
 }
 

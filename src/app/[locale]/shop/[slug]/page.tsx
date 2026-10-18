@@ -1,10 +1,11 @@
-import { BadgeCheck, MessageCircle, RotateCcw } from "lucide-react";
+import { BadgeCheck, MessageCircle, RotateCcw, Star } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { WhatsAppTopic } from "@/components/layout/whatsapp-button";
 import { PaintingGallery } from "@/components/storefront/painting-gallery";
+import { PaintingReviewsList } from "@/components/storefront/painting-reviews";
 import { Section } from "@/components/storefront/section";
 import { WishlistButton } from "@/components/account/wishlist-button";
 import { SimilarPaintings } from "@/components/storefront/similar-paintings";
@@ -22,6 +23,7 @@ import {
   type Locale,
 } from "@/services/catalog";
 import { pageMetadata, sharingImage, jsonLdHtml, siteUrl } from "@/lib/seo";
+import { getPaintingReviews } from "@/services/reviews";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -54,12 +56,17 @@ export default async function PaintingPage({ params }: Props) {
   const painting = await getPainting(slug, locale);
   if (!painting) notFound();
 
-  const [t, ts, settings, related] = await Promise.all([
+  const [t, ts, settings, related, reviews] = await Promise.all([
     getTranslations("painting"),
     getTranslations("shop"),
     getSettings(),
     getSimilarPaintings(painting.slug, painting.categorySlug, painting.price, locale),
+    getPaintingReviews(painting.slug, painting.id),
   ]);
+  const ratingText =
+    reviews.average !== null
+      ? t("reviewsSummary", { average: reviews.average.toFixed(1), count: reviews.count })
+      : null;
   const url = `${siteUrl()}${locale === "hi" ? "/hi" : ""}/shop/${painting.slug}`;
   const message = t("whatsappMessage", { title: painting.title, url });
   const ask = whatsappHref(settings["site.whatsappNumber"], message);
@@ -101,6 +108,25 @@ export default async function PaintingPage({ params }: Props) {
       ...(painting.offerEndsAt ? { priceValidUntil: painting.offerEndsAt.slice(0, 10) } : {}),
       availability: painting.sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
     },
+    // Approved buyer reviews (owner request 2026-10-18).
+    ...(reviews.average !== null
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: reviews.average.toFixed(1),
+            reviewCount: reviews.count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          review: reviews.items.slice(0, 5).map((review) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: review.name },
+            datePublished: review.createdAt.slice(0, 10),
+            reviewBody: review.body,
+            reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5 },
+          })),
+        }
+      : {}),
   };
 
   return (
@@ -149,6 +175,15 @@ export default async function PaintingPage({ params }: Props) {
           <div className="space-y-6">
             <div className="space-y-3">
               <h1 className="text-secondary">{painting.title}</h1>
+              {ratingText ? (
+                <a
+                  href="#reviews"
+                  className="inline-flex min-h-9 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+                >
+                  <Star className="size-4 fill-current text-brand" aria-hidden />
+                  {ratingText}
+                </a>
+              ) : null}
               <p className="flex flex-wrap items-center gap-3">
                 <span className="font-sans text-3xl font-semibold tabular-nums text-primary">
                   {formatINR(painting.price)}
@@ -317,6 +352,21 @@ export default async function PaintingPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      {reviews.count > 0 ? (
+        <Section title={t("reviewsTitle")} id="reviews" className="pt-4 md:pt-8">
+          <PaintingReviewsList
+            reviews={reviews}
+            locale={locale}
+            labels={{
+              summary: t("reviewsCount", { count: reviews.count }),
+              stars: (rating) => t("ratedStars", { rating }),
+              verified: t("verifiedBuyer"),
+              photo: t("reviewPhoto"),
+            }}
+          />
+        </Section>
+      ) : null}
 
       {/* "You may also like": same category first, then similar prices (services/catalog.ts). */}
       {related.length > 0 ? (

@@ -48,12 +48,14 @@ export async function getAdminBadges(): Promise<{
   ordersToPack: number;
   newCustomRequests: number;
   unreadMessages: number;
+  pendingReviews: number;
 }> {
   const prisma = getPrisma();
-  const [ordersToPack, newCustomRequests, unreadMessages] = await Promise.all([
+  const [ordersToPack, newCustomRequests, unreadMessages, pendingReviews] = await Promise.all([
     prisma.order.count({ where: { status: "PLACED" } }),
     prisma.customRequest.count({ where: { status: "REQUESTED" } }),
     prisma.contactMessage.count({ where: { isRead: false } }),
+    prisma.review.count({ where: { status: "PENDING" } }),
   ]);
-  return { ordersToPack, newCustomRequests, unreadMessages };
+  return { ordersToPack, newCustomRequests, unreadMessages, pendingReviews };
 }

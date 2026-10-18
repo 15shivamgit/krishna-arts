@@ -11,6 +11,8 @@ export const UPLOAD_FOLDER = "krishna-arts/media";
 export const CUSTOM_UPLOAD_FOLDER = "krishna-arts/custom-requests";
 /** Customers' profile photos (header avatar). */
 export const AVATAR_UPLOAD_FOLDER = "krishna-arts/avatars";
+/** Buyers' photos of a painting they received, sent with a review. */
+export const REVIEW_UPLOAD_FOLDER = "krishna-arts/reviews";
 export const ALLOWED_FORMATS = ["jpg", "jpeg", "png", "webp", "avif"] as const;
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -127,6 +129,17 @@ export function isAvatarUrl(url: string, env = getEnv()): boolean {
   const prefix = `https://res.cloudinary.com/${cloud}/image/upload/`;
   if (!url.startsWith(prefix) || url.includes("..")) return false;
   return /^(?:v\d+\/)?krishna-arts\/avatars\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|avif)$/.test(
+    url.slice(prefix.length),
+  );
+}
+
+/** A review photo uploaded to our cloud's reviews folder (the only kind a buyer may attach). */
+export function isReviewImageUrl(url: string, env = getEnv()): boolean {
+  const cloud = env.CLOUDINARY_CLOUD_NAME;
+  if (!cloud) return false;
+  const prefix = `https://res.cloudinary.com/${cloud}/image/upload/`;
+  if (!url.startsWith(prefix) || url.includes("..")) return false;
+  return /^(?:v\d+\/)?krishna-arts\/reviews\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|avif)$/.test(
     url.slice(prefix.length),
   );
 }

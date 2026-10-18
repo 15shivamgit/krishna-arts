@@ -92,6 +92,7 @@ export interface CustomerOrderDetail {
   };
   lines: {
     id: string;
+    paintingId: string;
     slug: string;
     title: string;
     image: string | null;
@@ -143,6 +144,7 @@ export async function getCustomerOrder(
     address: order.addressSnapshot as unknown as CustomerOrderDetail["address"],
     lines: order.items.map((item) => ({
       id: item.id,
+      paintingId: item.paintingId,
       slug: item.slugSnapshot,
       title: clean(item.titleSnapshot),
       image: item.imageSnapshot,

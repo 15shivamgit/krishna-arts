@@ -1,9 +1,10 @@
-import { Quote, Star } from "lucide-react";
+import { BadgeCheck, Quote, Star } from "lucide-react";
 import { StoreImage } from "@/components/storefront/store-image";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { TestimonialEntry } from "@/services/catalog";
 
-function Stars({ rating, label }: { rating: number; label: string }) {
+export function Stars({ rating, label }: { rating: number; label: string }) {
   return (
     <p className="flex items-center gap-0.5 text-brand">
       {Array.from({ length: 5 }, (_, index) => (
@@ -20,17 +21,21 @@ function Stars({ rating, label }: { rating: number; label: string }) {
 }
 
 /**
- * Home reviews (Admin > Testimonials). With a photo of the painting on the buyer's wall the card
+ * Home reviews (Admin > Testimonials, plus approved buyer reviews marked "Verified buyer" with
+ * a link to the painting they bought). With a photo of the painting on the buyer's wall the card
  * leads with it ("In our buyers' homes", layout idea from memeraki.com); stars when given. A row
  * that swipes on phones, three columns from 768 px.
  */
 export function BuyerReviews({
   items,
   starsLabel,
+  verifiedLabel,
   label,
 }: {
   items: readonly TestimonialEntry[];
   starsLabel: (rating: number) => string;
+  /** "Verified buyer", shown on buyer reviews. */
+  verifiedLabel: string;
   /** Name of the swipe row; it takes keyboard focus so arrow keys can scroll it. */
   label: string;
 }) {
@@ -71,10 +76,26 @@ export function BuyerReviews({
                     {item.name.charAt(0)}
                   </span>
                 )}
-                <p className="text-sm">
-                  <span className="font-semibold">{item.name}</span>
-                  {item.city ? <span className="text-muted-foreground">, {item.city}</span> : null}
-                </p>
+                <div className="min-w-0 text-sm">
+                  <p>
+                    <span className="font-semibold">{item.name}</span>
+                    {item.city ? (
+                      <span className="text-muted-foreground">, {item.city}</span>
+                    ) : null}
+                  </p>
+                  {item.painting ? (
+                    <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+                      <BadgeCheck className="size-3.5 text-success" aria-hidden />
+                      {verifiedLabel} ·{" "}
+                      <Link
+                        href={`/shop/${item.painting.slug}`}
+                        className="text-primary underline-offset-2 hover:underline"
+                      >
+                        {item.painting.title}
+                      </Link>
+                    </p>
+                  ) : null}
+                </div>
               </div>
             </div>
           </li>

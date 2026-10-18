@@ -267,6 +267,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <BuyerReviews
               items={testimonials}
               starsLabel={(rating) => t("ratedStars", { rating })}
+              verifiedLabel={tp("verifiedBuyer")}
               label={t("reviewsLabel")}
             />
           </Section>
@@ -275,6 +276,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <BuyerReviews
               items={testimonials}
               starsLabel={(rating) => t("ratedStars", { rating })}
+              verifiedLabel={tp("verifiedBuyer")}
               label={t("reviewsLabel")}
             />
           </Section>
